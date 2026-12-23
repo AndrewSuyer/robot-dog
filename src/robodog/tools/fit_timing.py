@@ -52,6 +52,17 @@ def read_samples(session: Path) -> dict[str, list[tuple[float, float]]]:
     return out
 
 
+def latest_timing_session(folder: Path) -> Path | None:
+    """Newest session file with timing measurements (later shows or tests don't count)."""
+    for path in sorted(Path(folder).glob("*.jsonl"), reverse=True):
+        try:
+            if read_samples(path):
+                return path
+        except (json.JSONDecodeError, KeyError):
+            continue
+    return None
+
+
 def _rate(samples: list[tuple[float, float]]) -> float:
     if len({t for t, _ in samples}) >= 2:
         return fit_line(samples).rate

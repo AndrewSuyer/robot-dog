@@ -554,12 +554,12 @@ def _cmd_fit_timing(args: argparse.Namespace) -> int:
     from robodog.tools import fit_timing
 
     session = Path(args.session)
-    if args.session == "latest":  # the newest recorded session, usually the one just run
-        found = sorted(Path("data/sessions").glob("*.jsonl"))
-        if not found:
-            print("no sessions in data/sessions/")
+    if args.session == "latest":  # the newest session that holds timing measurements
+        found = fit_timing.latest_timing_session(Path("data/sessions"))
+        if found is None:
+            print("no timing measurements in data/sessions/ (run dog-test --plan timing first)")
             return 1
-        session = found[-1]
+        session = found
         print(f"using {session}")
     return fit_timing.run(session, Path(args.out))
 

@@ -72,3 +72,15 @@ def test_measured_sim_params(tmp_path):
     p = measured_sim_params(out)
     assert p.forward_speed == pytest.approx(0.14)
     assert p.turn_rate == pytest.approx(math.radians(40))
+
+
+def test_latest_timing_session_skips_later_non_timing_sessions(tmp_path):
+    from robodog.tools.fit_timing import latest_timing_session
+
+    timing = _session(tmp_path, NOTES)
+    (tmp_path / "20261223T100000Z.jsonl").write_text(timing.read_text())
+    tricks = {"type": "observation", "plan": "tricks", "step": "dance", "note": "danced 20 s"}
+    (tmp_path / "20261223T110000Z.jsonl").write_text(json.dumps(tricks) + "\n")
+    timing.unlink()
+    assert latest_timing_session(tmp_path).name == "20261223T100000Z.jsonl"
+    assert latest_timing_session(tmp_path / "empty") is None
