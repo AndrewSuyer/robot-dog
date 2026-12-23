@@ -1,0 +1,31 @@
+# Demos: things to run and watch
+
+Every demo works in the **simulator** (no hardware) and, where it says so, on the **real dog**.
+Run the commands in a terminal in the project folder (direnv loads the environment, or run
+`nix develop` first). For the real dog, switch it on **just before** running the command: the
+command first sends the pairing code for 3 seconds, like the phone app's "connect" button.
+
+| Demo | Simulator | Real dog | What you'll see |
+|---|---|---|---|
+| Narrated show | `just show-sim` | `just show` | Lights, hello, a short walk, sit, dance, push-ups, bow, each step printed as it runs (~70 s) |
+| Voice control | `just voice-sim` | `just voice-dog` | Say "sit", "pee", "come here", "turn left", "shut up"; the terminal shows what it heard |
+| Keyboard driving | `just sim-teleop` | `just teleop` | Arrows walk/turn (keep going until Space), letters do tricks (shown on screen) |
+| Browser dashboard | `just web-sim` | `just web-dog` | Hold-to-drive arrows, trick buttons, **Demo show** buttons, map; open http://127.0.0.1:8000 |
+| Camera-guided navigation | `just sim-demo` | (needs a live room camera: H27) | The sim dog visits 4 waypoints using only what the overhead camera sees; saved as a video |
+| Guided hardware tests | | `uv run robodog dog-test --plan first\|tricks\|timing\|program --pair` | One command at a time; you type what the dog did |
+
+## How each one works (for the curious)
+
+- **Every real-dog command** travels as a disguised Bluetooth advertisement that the dog's
+  2.4 GHz toy radio understands (`docs/protocols/fengma-ble.md`). There's no reply. The laptop
+  can't know whether the dog heard, which is why the plans ask *you*.
+- **Safety:** each program sends Stop first, when it ends, and on Ctrl-C. Walking always has a
+  timer (the "deadman"): if the program stops renewing a walk command, the dog is told to stop.
+- **Voice** runs fully offline. A small speech model (Vosk, 40 MB) only listens for the
+  ~40 phrases in `src/robodog/voice/commands.py`, which makes it fast and robust. "Stop",
+  "shut up" and "no" act before you've even finished the word.
+- **The show** is a list of steps in `src/robodog/demo/show.py`. Edit it to make your own
+  routine: each step is a trick or a walk with a duration.
+- **Navigation** needs to *see* the dog. That's the job of the room camera (the Insta360 X3,
+  once H27 works) plus the printed markers (H13). `robodog room-calib` then works out where the
+  camera is, and the dashboard can send the dog to any spot you click.

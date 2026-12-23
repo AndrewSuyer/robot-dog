@@ -29,6 +29,9 @@ just test            # run the test suite (no hardware needed)
 Everything is declared in `flake.nix` (system tools) and `pyproject.toml` / `uv.lock`
 (Python packages), so any Linux machine with Nix can reproduce the environment.
 
+**Demos** (simulator and real dog): see [`docs/demos.md`](docs/demos.md). Try `just show-sim`
+or `just voice-sim`.
+
 ## What works so far
 
 ![Simulated dog visiting 4 waypoints, steered only by the overhead camera](docs/media/sim-nav-demo.gif)
