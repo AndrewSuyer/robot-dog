@@ -8,6 +8,7 @@ sheet with a ruler: it must be 100 mm. If not, tell Claude the measured length.
 |---|---|---|
 | `dog-marker-id7-120mm.pdf` | ArUco id 7, 120 mm black square, with cut line | Taped flat on the dog's back so a room camera can track it (goal G7) |
 | `floor-markers-id0-3-150mm.pdf` | 4 pages, ArUco ids 0–3, 150 mm | Laid on the floor at measured spots, so the camera can work out where it is in the room |
+| `wall-markers-id10-14-150mm.pdf` | 5 pages, ArUco ids 10–14, 150 mm | Taped to the walls at the height of the X3 on the dog, so the dog can work out where it is by itself (`vision/self_localize.py`) |
 | `checkerboard-9x6-20mm.pdf` | 10×7 squares of 20 mm (9×6 inner corners) | Lens calibration: photographed from ~15 angles to measure the lens distortion |
 
 Why these sizes: a simulated sweep (logbook 003) showed a 10 cm marker is missed often by a

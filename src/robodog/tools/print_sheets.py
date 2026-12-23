@@ -89,7 +89,7 @@ def dog_marker_sheet(marker_id: int = 7, side_mm: float = 120, quiet_mm: float =
     return img
 
 
-def floor_marker_sheet(marker_id: int, side_mm: float = 150) -> Image.Image:
+def floor_marker_sheet(marker_id: int, side_mm: float = 150, wall: bool = False) -> Image.Image:
     img, draw = _page()
     cx, cy = LETTER[0] // 2, mm(47) + mm(side_mm) // 2
     m = _marker(marker_id, side_mm)
@@ -101,13 +101,19 @@ def floor_marker_sheet(marker_id: int, side_mm: float = 150) -> Image.Image:
         x1, y1 = cx + sx * (half + mm(35)), cy + sy * (half + mm(35))
         draw.line([x0, y0, x1, y1], fill=0, width=5)
     f = _font(45)
-    draw.text((cx + mm(8), mm(13)), "<- top edge (marker heading)", font=f)
+    draw.text((cx + mm(8), mm(13)), "<- top edge" + ("" if wall else " (marker heading)"), font=f)
     y = cy + half + mm(41)
     lines = [
         f"robodog floor marker id {marker_id} (ArUco DICT_4X4_50), black square {side_mm:.0f} mm",
         "Lay flat on the floor. The 4 tick marks point at the marker's centre:",
         "measure the centre's position from two walls and note which way the arrow faces.",
     ]
+    if wall:
+        lines = [
+            f"robodog WALL marker id {marker_id} (ArUco DICT_4X4_50), square {side_mm:.0f} mm",
+            "Tape flat to a wall, top edge up, centre at the height of the camera on the dog.",
+            "Measure: centre's distance along the wall from a corner, and its height.",
+        ]
     for i, line in enumerate(lines):
         draw.text((mm(25), y + i * mm(7)), line, font=f)
     _scale_bar(draw, mm(25), LETTER[1] - mm(19))
@@ -145,6 +151,10 @@ def write_all(out_dir: Path = OUT_DIR) -> list[Path]:
     paths.append(p)
     pages = [floor_marker_sheet(i) for i in range(4)]
     p = out_dir / "floor-markers-id0-3-150mm.pdf"
+    pages[0].save(p, resolution=DPI, save_all=True, append_images=pages[1:])
+    paths.append(p)
+    pages = [floor_marker_sheet(i, wall=True) for i in range(10, 15)]
+    p = out_dir / "wall-markers-id10-14-150mm.pdf"
     pages[0].save(p, resolution=DPI, save_all=True, append_images=pages[1:])
     paths.append(p)
     p = out_dir / "checkerboard-9x6-20mm.pdf"
