@@ -121,9 +121,10 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ Closed-loop `go_to(x, y)` / `turn_to(heading)` (stop-and-look, online speed adaptation)
 - ⏳ Needs: dog control confirmed (H10), webcam (H14), printed sheets (H13)
 
-### Phase 5: Web dashboard (G4, full version)
-- ⬜ FastAPI + WebSocket backend; browser UI with live video, arrow-key driving, leg poses,
-  action buttons, a top-down map with the tracked pose, and a big STOP button
+### Phase 5: Web dashboard (G4, full version) 🔄
+- ✅ FastAPI + WebSocket backend; browser UI with live MJPEG video, hold-to-drive arrows
+  (deadman-backed), trick buttons, top-down map (click = go to), big STOP; stop on disconnect
+- ⬜ Leg poses, session recording controls, calibration wizard, multiple cameras
 
 ### Phase 6: Intelligence (G5)
 - ⬜ Room mapping: obstacle detection from the fixed camera → occupancy grid

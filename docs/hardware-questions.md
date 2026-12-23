@@ -21,7 +21,7 @@ Thanks for round 1 (answers kept below). Big news: I decompiled the dog's phone 
 how it talks to the dog (`docs/protocols/fengma-ble.md`). The laptop can now send the same
 signals with its own Bluetooth, so **the next test is controlling the dog from the laptop**.
 
-**Order of value:** H10 (dog) > H13 (print sheets) > H14 (buy webcam) > H11 (dash cam) > H12.
+**Order of value:** H10 (dog) > H15 (try dashboard) > H13 (print sheets) > H14 (buy webcam) > H11 (dash cam) > H12.
 
 ## H10. First contact: control the dog from the laptop (15 minutes, highest value)
 
@@ -122,6 +122,21 @@ very useful, because the camera will sit high up and the laptop on a table.
 bookshelf, taped to a door frame, or on a tripod. I'll write exact steps then.
 
 **Send back:** the product name/link when ordered. Nothing else yet.
+
+## H15. Try the dashboard (5 minutes, no hardware, just for fun and feedback)
+
+**Why:** this is how you'll drive and watch the dog from now on, so your opinion counts.
+
+**Steps:**
+1. In a terminal in the repo: `just web-sim`
+2. Open **http://127.0.0.1:8000** in a browser.
+3. Hold the arrow keys to drive the simulated dog; press Space to stop. Try trick buttons.
+4. Click somewhere on the map: the dog should walk there by itself, guided by the camera.
+5. Ctrl-C in the terminal to quit.
+6. **Once H10 has worked** (the real dog responds), you can also try `just web-dog` to drive
+   the real dog from the browser (no camera yet). Legs-free test first, same as H10.
+
+**Send back:** anything confusing, broken or missing. A screenshot is welcome.
 
 ## Purchases, updated
 

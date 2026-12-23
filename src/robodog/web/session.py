@@ -1,0 +1,254 @@
+"""RobotSession: everything the dashboard controls, in one place, with one owner per device.
+
+- The **dog driver** sends Stop on connect and on close (driver rules). Browser driving uses a
+  short hold (`DRIVE_HOLD`) that the browser keeps renewing while a key is held. If the browser,
+  network or tab dies, the deadman stops the dog within that hold.
+- The **camera** is read only by `_capture_loop`. It keeps the latest JPEG for the video
+  stream and the latest tracked pose. Navigation asks for a pose *newer than* the moment the dog
+  stopped (`fresh_pose`), so it never acts on a stale frame.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import contextlib
+import logging
+import math
+import time
+from dataclasses import dataclass, field
+
+import cv2
+import numpy as np
+
+from robodog.camera.model import CameraModel
+from robodog.camera.source import CameraSource, SimCameraSource
+from robodog.dog.commands import Command, Motion, Trick
+from robodog.dog.driver import DogDriver
+from robodog.dog.motion import MotionController
+from robodog.nav.navigator import NavigationError, Navigator
+from robodog.nav.pose_source import TrackingLost
+from robodog.sim.dog_model import DogModel
+from robodog.sim.world import Box, Disc, World
+from robodog.vision.aruco_tracker import MarkerTracker, Pose
+
+log = logging.getLogger(__name__)
+
+DRIVE_HOLD = 0.4  # s; the browser renews every 0.15 s while a key is held
+
+
+@dataclass
+class SessionStatus:
+    nav: str = "idle"  # idle | running | done | error
+    nav_message: str = ""
+    goal: tuple[float, float] | None = None
+    last_commands: list[dict] = field(default_factory=list)
+
+
+class _FreshPoses:
+    """PoseSource for the navigator, backed by the capture loop's tracker results."""
+
+    def __init__(self, session: RobotSession, timeout: float = 2.0) -> None:
+        self.session = session
+        self.timeout = timeout
+
+    async def get(self) -> Pose:
+        return await self.session.fresh_pose(time.monotonic(), self.timeout)
+
+
+class RobotSession:
+    def __init__(
+        self,
+        dog: DogDriver,
+        camera: CameraSource | None = None,
+        camera_model: CameraModel | None = None,
+        tracker: MarkerTracker | None = None,
+        world: World | None = None,
+        sim_model: DogModel | None = None,
+        fps: float = 10.0,
+    ) -> None:
+        self.dog = dog
+        self.camera = camera
+        self.camera_model = camera_model
+        self.tracker = tracker
+        self.world = world or World()
+        self.sim_model = sim_model
+        self.fps = fps
+        self.status = SessionStatus()
+        self.jpeg: bytes | None = None
+        self.frame_seq = 0
+        self.tracked: Pose | None = None
+        self.tracked_at = 0.0  # monotonic time of the frame that produced `tracked`
+        self._new_frame = asyncio.Event()
+        self._tasks: list[asyncio.Task] = []
+        self._nav_task: asyncio.Task | None = None
+        self.motion = MotionController(dog)
+        self.dog.add_listener(self._on_command)
+
+    # ---------------------------------------------------------------- lifecycle
+    async def start(self) -> None:
+        await self.dog.connect()  # sends Stop first
+        if self.camera is not None:
+            self._tasks.append(asyncio.create_task(self._capture_loop()))
+
+    async def close(self) -> None:
+        await self.cancel_nav()
+        for t in self._tasks:
+            t.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await t
+        await self.dog.close()  # sends Stop
+        if self.camera is not None:
+            self.camera.close()
+
+    # ---------------------------------------------------------------- controls
+    def _on_command(self, cmd: Command) -> None:
+        entry = {"t": round(time.monotonic(), 2), "cmd": str(cmd.kind), "source": cmd.source}
+        self.status.last_commands = [entry, *self.status.last_commands[:9]]
+
+    async def drive(self, motion: Motion) -> None:
+        if motion is Motion.STOP:
+            await self.stop()
+            return
+        await self.cancel_nav()  # manual driving overrides navigation
+        self.dog.move(motion, hold=DRIVE_HOLD, source="web")
+
+    async def trick(self, trick: Trick) -> None:
+        await self.cancel_nav()
+        self.dog.trick(trick, source="web")
+
+    async def stop(self) -> None:
+        await self.cancel_nav()
+        self.dog.stop(source="web")
+
+    async def cancel_nav(self) -> None:
+        task, self._nav_task = self._nav_task, None
+        if task and not task.done():
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+            self.status.nav, self.status.nav_message = "idle", "cancelled"
+
+    async def go_to(self, x: float, y: float) -> None:
+        await self.cancel_nav()
+        if self.tracker is None:
+            self.status.nav, self.status.nav_message = "error", "no calibrated camera"
+            return
+        self.status.goal = (x, y)
+        self.status.nav, self.status.nav_message = "running", f"going to ({x:.2f}, {y:.2f})"
+        self._nav_task = asyncio.create_task(self._run_nav(x, y))
+
+    async def _run_nav(self, x: float, y: float) -> None:
+        nav = Navigator(self.motion, _FreshPoses(self))
+        try:
+            pose = await nav.go_to(x, y)
+            self.status.nav = "done"
+            self.status.nav_message = f"arrived at ({pose.x:.2f}, {pose.y:.2f})"
+        except (NavigationError, TrackingLost) as e:
+            self.status.nav, self.status.nav_message = "error", str(e)
+        finally:
+            self.dog.stop(source="nav")
+
+    # ---------------------------------------------------------------- camera
+    async def fresh_pose(self, after: float, timeout: float = 2.0) -> Pose:
+        """Wait for a tracked pose from a frame captured after `after` (monotonic seconds)."""
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if self.tracked is not None and self.tracked_at > after:
+                return self.tracked
+            self._new_frame.clear()
+            with contextlib.suppress(TimeoutError):
+                await asyncio.wait_for(self._new_frame.wait(), deadline - time.monotonic())
+        raise TrackingLost("no fresh marker sighting from the camera")
+
+    def _process(self, img: np.ndarray) -> tuple[bytes, Pose | None]:
+        """Runs in a worker thread: track, annotate, encode."""
+        pose = self.tracker.track(img) if self.tracker else None
+        if pose is not None and self.camera_model is not None:
+            h = self.tracker.marker_height
+            pts = np.array(
+                [
+                    [pose.x, pose.y, h],
+                    [
+                        pose.x + 0.25 * math.cos(pose.heading),
+                        pose.y + 0.25 * math.sin(pose.heading),
+                        h,
+                    ],
+                ]
+            )
+            a, b = (tuple(int(v) for v in p) for p in self.camera_model.project(pts))
+            cv2.arrowedLine(img, a, b, (255, 0, 255), 3, cv2.LINE_AA, tipLength=0.3)
+        ok, buf = cv2.imencode(".jpg", img, [cv2.IMWRITE_JPEG_QUALITY, 75])
+        return (buf.tobytes() if ok else b""), pose
+
+    async def _capture_loop(self) -> None:
+        period = 1.0 / self.fps
+        while True:
+            t0 = time.monotonic()
+            try:
+                frame = await asyncio.to_thread(self.camera.read)
+                if frame is not None:
+                    captured = time.monotonic()
+                    jpeg, pose = await asyncio.to_thread(self._process, frame.image)
+                    self.jpeg, self.frame_seq = jpeg, self.frame_seq + 1
+                    if pose is not None:
+                        self.tracked, self.tracked_at = pose, captured
+                    self._new_frame.set()
+            except Exception:
+                log.exception("camera capture failed")
+            await asyncio.sleep(max(0.0, period - (time.monotonic() - t0)))
+
+    # ---------------------------------------------------------------- state for the UI
+    def world_json(self) -> dict:
+        obs = []
+        for o in self.world.obstacles:
+            if isinstance(o, Box):
+                obs.append({"type": "box", "x0": o.x0, "y0": o.y0, "x1": o.x1, "y1": o.y1})
+            elif isinstance(o, Disc):
+                obs.append({"type": "disc", "x": o.x, "y": o.y, "r": o.r})
+        return {"width": self.world.width, "height": self.world.height, "obstacles": obs}
+
+    def state_json(self) -> dict:
+        def pose(p) -> dict | None:
+            return None if p is None else {"x": p.x, "y": p.y, "heading": p.heading}
+
+        truth = self.sim_model.state if self.sim_model else None
+        return {
+            "type": "state",
+            "driver": self.dog.name,
+            "motion": str(self.dog.motion),
+            "truth": pose(truth),
+            "tracked": pose(self.tracked),
+            "tracked_age": round(time.monotonic() - self.tracked_at, 2) if self.tracked else None,
+            "has_camera": self.camera is not None,
+            "can_navigate": self.tracker is not None,
+            "nav": self.status.nav,
+            "nav_message": self.status.nav_message,
+            "goal": self.status.goal,
+            "calibration": {
+                "forward_cm_s": round(self.motion.cal.forward_speed * 100, 1),
+                "turn_deg_s": round(self.motion.cal.turn_rate_deg, 1),
+            },
+            "commands": self.status.last_commands,
+        }
+
+
+def sim_session(fps: float = 10.0, size: tuple[int, int] = (960, 540)) -> RobotSession:
+    """A complete simulated setup: sim dog in real time + simulated overhead camera."""
+    from robodog.clock import RealClock
+    from robodog.sim.dog_model import DogParams, DogState
+    from robodog.sim.render import DogAppearance, OverheadRenderer
+    from robodog.sim.sim_dog import SimDog
+
+    world = World.demo()
+    model = DogModel(
+        world=world,
+        params=DogParams(forward_speed=0.12, turn_rate=math.radians(55)),
+        state=DogState(x=0.6, y=0.6, heading=math.radians(45)),
+    )
+    dog = SimDog(model=model, clock=RealClock())
+    cam_model = CameraModel.look_at((1.5, 1.0, 2.6), (1.5, 1.6, 0), size=size, hfov_deg=95)
+    look = DogAppearance()
+    renderer = OverheadRenderer(world, cam_model, look=look, noise=2, blur=3)
+    camera = SimCameraSource(lambda: renderer.render(model.state), time.monotonic)
+    tracker = MarkerTracker(cam_model, marker_height=look.height, marker_size=look.marker_size)
+    return RobotSession(dog, camera, cam_model, tracker, world, sim_model=model, fps=fps)

@@ -1,0 +1,66 @@
+"""Dashboard server: page, state stream, driving with the deadman, and stop on disconnect."""
+
+import time
+
+from fastapi.testclient import TestClient
+
+from robodog.web.server import create_app
+from robodog.web.session import sim_session
+
+
+def _client():
+    # 960x540: smaller frames make the marker too small to detect (see logbook 003 sweep)
+    return TestClient(create_app(lambda: sim_session(fps=10, size=(960, 540))))
+
+
+def _state(ws, pred, timeout=5.0):
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        m = ws.receive_json()
+        if m["type"] == "state" and pred(m):
+            return m
+    raise AssertionError("condition not reached")
+
+
+def test_page_and_world_message():
+    with _client() as c:
+        assert "robodog" in c.get("/").text
+        with c.websocket_connect("/ws") as ws:
+            world = ws.receive_json()
+            assert world["type"] == "world" and world["width"] == 3.0
+            assert "dance" in world["tricks"]
+            _state(ws, lambda m: m["driver"] == "sim")
+
+
+def test_drive_then_deadman_stops_when_renewals_stop():
+    with _client() as c, c.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        ws.send_json({"type": "drive", "motion": "forward"})
+        _state(ws, lambda m: m["motion"] == "forward")
+        m = _state(ws, lambda m: m["motion"] == "stop")  # no renewal -> deadman
+        assert any(e["source"] == "deadman" for e in m["commands"])
+
+
+def test_camera_frames_and_tracking_in_sim():
+    with _client() as c, c.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        _state(ws, lambda m: m["tracked"] is not None)
+        r = c.get("/frame.jpg")
+        assert r.status_code == 200 and r.content[:2] == b"\xff\xd8"
+
+
+def test_bad_message_reports_error_and_disconnect_stops_dog():
+    app_client = _client()
+    with app_client as c:
+        with c.websocket_connect("/ws") as ws:
+            ws.receive_json()
+            ws.send_json({"type": "nonsense"})
+            while ws.receive_json()["type"] != "error":
+                pass
+            ws.send_json({"type": "drive", "motion": "turn_left"})
+            _state(ws, lambda m: m["motion"] == "turn_left")
+        session = c.app.state.session
+        end = time.monotonic() + 2
+        while session.dog.motion != "stop" and time.monotonic() < end:
+            time.sleep(0.05)
+        assert session.dog.motion == "stop"

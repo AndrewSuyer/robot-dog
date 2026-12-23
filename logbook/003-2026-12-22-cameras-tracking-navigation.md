@@ -55,11 +55,28 @@
 - A floor marker cut off by the image edge isn't detected. Real setups must keep all floor
   markers fully in view (the H-task will say so).
 
+## Later in the session
+- **Sim demo video**: `just sim-demo` writes an MP4, and a 350 KB GIF of it is in the README.
+  The navigator learned the forward speed (11.9 vs a true 12.0 cm/s) but only part of the turn
+  rate (44 vs 55°/s): short turns lose time to start-up lag, which the per-step adaptation
+  ignores. `calibrate_motion` fits that lag as an offset; adding the offset to
+  `MotionCalibration` is a TODO.
+- **Web dashboard (Phase 5)**: `robodog web` / `just web-sim` / `just web-dog`.
+  - `web/session.py`: one owner per device. The capture loop is the only camera reader; the
+    navigator waits for a pose from a frame newer than its request.
+  - `web/server.py`: page, MJPEG stream, `/frame.jpg`, WebSocket for control + state at 10 Hz.
+  - `web/static/index.html`: no frameworks, no build step.
+  - Safety: browser driving uses a 0.4 s hold renewed every 0.15 s while a key is held. Tab
+    blur or hide stops; the last browser disconnecting stops the dog; it binds to 127.0.0.1 by
+    default.
+  - Smoke-tested as a real process: page 200, ~10 fps MJPEG, clean Ctrl-C. 151 tests pass.
+  - Dependencies: fastapi, uvicorn[standard]; dev: httpx2 (Starlette deprecates httpx for
+    TestClient).
+
 ## Next
-- Short demo video of a sim navigation run, so the owner can *see* it working.
-- Phase 5: web dashboard (FastAPI + WebSocket), since opencv-headless has no GUI windows.
+- Add the lag offset to `MotionCalibration`; a calibration wizard in the dashboard.
 - Viidure/Jieli camera backends once H11 says which protocol the dash cam speaks.
 
 ## Blocked / waiting on the owner
 - H10 (dog first contact): the single most important test.
-- H13 (print sheets), H14 (buy webcam), H11 (dash cam probe), H12 (microSD).
+- H15 (try the dashboard), H13 (print sheets), H14 (buy webcam), H11 (dash cam probe), H12 (microSD).

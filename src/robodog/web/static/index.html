@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>robodog dashboard</title>
+<style>
+  :root { --bg:#16181d; --panel:#21252c; --text:#e6e6e6; --muted:#9aa3ad; --accent:#ffcc33; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:var(--bg); color:var(--text); }
+  header { display:flex; align-items:center; gap:1rem; padding:.6rem 1rem; background:var(--panel); }
+  header h1 { font-size:1.1rem; margin:0; }
+  #conn { font-size:.85rem; color:var(--muted); }
+  main { display:grid; grid-template-columns: minmax(0,3fr) minmax(0,2fr); gap:1rem; padding:1rem; }
+  .panel { background:var(--panel); border-radius:8px; padding:.8rem; }
+  .panel h2 { font-size:.9rem; margin:0 0 .5rem; color:var(--muted); font-weight:600; }
+  #video { width:100%; border-radius:6px; background:#000; min-height:200px; }
+  #map { width:100%; aspect-ratio:1; background:#2b3038; border-radius:6px; cursor:crosshair; }
+  #stop { width:100%; font-size:1.6rem; font-weight:700; padding:1rem; background:#d33;
+          color:#fff; border:none; border-radius:8px; cursor:pointer; margin-bottom:.8rem; }
+  #stop:active { background:#a11; }
+  .pad { display:grid; grid-template-columns:repeat(3, 4rem); gap:.3rem; justify-content:center; }
+  .pad button, .tricks button { padding:.7rem 0; font-size:1rem; border-radius:6px;
+          border:1px solid #444; background:#2f343c; color:var(--text); cursor:pointer;
+          user-select:none; touch-action:none; }
+  .pad button.held { background:var(--accent); color:#000; }
+  .tricks { display:grid; grid-template-columns:repeat(4, 1fr); gap:.3rem; margin-top:.8rem; }
+  .tricks button { font-size:.8rem; padding:.5rem 0; }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:.2rem .8rem; margin:0; font-size:.85rem; }
+  dt { color:var(--muted); }
+  #log { font-family: ui-monospace, monospace; font-size:.75rem; color:var(--muted);
+         max-height:9rem; overflow:auto; margin:.5rem 0 0; padding:0; list-style:none; }
+  .hint { font-size:.8rem; color:var(--muted); }
+  @media (max-width: 800px) { main { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><h1>robodog</h1><span id="conn">connecting…</span></header>
+<main>
+  <div>
+    <div class="panel">
+      <h2>Room camera <span class="hint">(magenta arrow = tracked marker)</span></h2>
+      <img id="video" src="/video.mjpg" alt="no camera">
+    </div>
+    <div class="panel" style="margin-top:1rem">
+      <h2>Status</h2>
+      <dl>
+        <dt>Driver</dt><dd id="driver">-</dd>
+        <dt>Motion</dt><dd id="motion">-</dd>
+        <dt>Tracked pose</dt><dd id="tracked">-</dd>
+        <dt>Navigation</dt><dd id="nav">-</dd>
+        <dt>Learned speeds</dt><dd id="cal">-</dd>
+      </dl>
+      <ul id="log"></ul>
+    </div>
+  </div>
+  <div>
+    <div class="panel">
+      <button id="stop" title="Space or Esc">STOP</button>
+      <div class="pad">
+        <span></span><button data-m="forward">▲</button><span></span>
+        <button data-m="turn_left">◀</button><button data-m="backward">▼</button><button data-m="turn_right">▶</button>
+      </div>
+      <p class="hint">Hold the arrow keys (or W A S D) or press and hold the buttons. Releasing stops
+        the dog. Space or Esc = STOP. Click the map to send the dog to that spot.</p>
+      <div class="tricks" id="tricks"></div>
+    </div>
+    <div class="panel" style="margin-top:1rem">
+      <h2>Map (top view, 0.5 m grid) <span class="hint">green = sim truth, magenta = camera</span></h2>
+      <canvas id="map" width="600" height="600"></canvas>
+    </div>
+  </div>
+</main>
+<script>
+"use strict";
+let ws, world = null, state = null, held = null;
+const $ = id => document.getElementById(id);
+const send = obj => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); };
+
+function connect() {
+  ws = new WebSocket(`ws://${location.host}/ws`);
+  ws.onopen = () => { $("conn").textContent = "connected"; };
+  ws.onclose = () => { $("conn").textContent = "disconnected, retrying…"; setTimeout(connect, 1000); };
+  ws.onmessage = ev => {
+    const m = JSON.parse(ev.data);
+    if (m.type === "world") { world = m; buildTricks(m.tricks); }
+    else if (m.type === "state") { state = m; showState(); drawMap(); }
+    else if (m.type === "error") { console.warn(m.message); }
+  };
+}
+
+// ---- driving: resend while held; the server's deadman stops the dog if we go quiet
+function startDrive(motion) { held = motion; send({type: "drive", motion}); markHeld(); }
+function endDrive() { if (held) { held = null; send({type: "stop"}); markHeld(); } }
+function markHeld() {
+  document.querySelectorAll(".pad button").forEach(b => b.classList.toggle("held", b.dataset.m === held));
+}
+setInterval(() => { if (held) send({type: "drive", motion: held}); }, 150);
+
+const KEYS = {ArrowUp:"forward", KeyW:"forward", ArrowDown:"backward", KeyS:"backward",
+              ArrowLeft:"turn_left", KeyA:"turn_left", ArrowRight:"turn_right", KeyD:"turn_right"};
+addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "Escape") { held = null; markHeld(); send({type:"stop"}); e.preventDefault(); return; }
+  const m = KEYS[e.code]; if (!m) return;
+  e.preventDefault(); if (held !== m) startDrive(m);
+});
+addEventListener("keyup", e => { if (KEYS[e.code] && KEYS[e.code] === held) endDrive(); });
+addEventListener("blur", endDrive);
+document.addEventListener("visibilitychange", () => { if (document.hidden) endDrive(); });
+document.querySelectorAll(".pad button").forEach(b => {
+  b.addEventListener("pointerdown", e => { b.setPointerCapture(e.pointerId); startDrive(b.dataset.m); });
+  b.addEventListener("pointerup", endDrive);
+  b.addEventListener("pointercancel", endDrive);
+});
+$("stop").addEventListener("click", () => { held = null; markHeld(); send({type: "stop"}); });
+
+function buildTricks(names) {
+  const box = $("tricks"); box.innerHTML = "";
+  for (const n of names || []) {
+    const b = document.createElement("button");
+    b.textContent = n.replace("_", " ");
+    b.onclick = () => send({type: "trick", name: n});
+    box.appendChild(b);
+  }
+}
+
+// ---- status
+const fmtPose = p => p ? `x ${p.x.toFixed(2)} m, y ${p.y.toFixed(2)} m, ${(p.heading*180/Math.PI).toFixed(0)}°` : "not seen";
+function showState() {
+  $("driver").textContent = state.driver;
+  $("motion").textContent = state.motion;
+  $("tracked").textContent = fmtPose(state.tracked) + (state.tracked_age != null ? ` (${state.tracked_age}s ago)` : "");
+  $("nav").textContent = `${state.nav}${state.nav_message ? ": " + state.nav_message : ""}`;
+  $("cal").textContent = `forward ${state.calibration.forward_cm_s} cm/s, turn ${state.calibration.turn_deg_s}°/s`;
+  $("log").innerHTML = state.commands.map(c => `<li>${c.t.toFixed(1)}  ${c.cmd}  (${c.source})</li>`).join("");
+}
+
+// ---- map: world x right, y up
+const canvas = $("map"), ctx = canvas.getContext("2d");
+function geom() {
+  const pad = 20, s = Math.min((canvas.width - 2*pad) / world.width, (canvas.height - 2*pad) / world.height);
+  return {s, ox: pad, oy: canvas.height - pad};
+}
+const toPx = (g, x, y) => [g.ox + x*g.s, g.oy - y*g.s];
+function arrow(g, p, color) {
+  const [x, y] = toPx(g, p.x, p.y), L = 0.22*g.s;
+  ctx.strokeStyle = ctx.fillStyle = color; ctx.lineWidth = 3;
+  ctx.beginPath(); ctx.arc(x, y, 6, 0, 2*Math.PI); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + L*Math.cos(p.heading), y - L*Math.sin(p.heading)); ctx.stroke();
+}
+function drawMap() {
+  if (!world) return;
+  const g = geom();
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.fillStyle = "#c8c4bd"; const [x0, y0] = toPx(g, 0, world.height);
+  ctx.fillRect(x0, y0, world.width*g.s, world.height*g.s);
+  ctx.strokeStyle = "#a9a59e"; ctx.lineWidth = 1;
+  for (let v = 0.5; v < world.width; v += 0.5) { const [a, b] = toPx(g, v, 0), [c, d] = toPx(g, v, world.height); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+  for (let v = 0.5; v < world.height; v += 0.5) { const [a, b] = toPx(g, 0, v), [c, d] = toPx(g, world.width, v); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
+  ctx.fillStyle = "#c8662f";
+  for (const o of world.obstacles) {
+    if (o.type === "box") { const [a, b] = toPx(g, o.x0, o.y1); ctx.fillRect(a, b, (o.x1-o.x0)*g.s, (o.y1-o.y0)*g.s); }
+    else { const [a, b] = toPx(g, o.x, o.y); ctx.beginPath(); ctx.arc(a, b, o.r*g.s, 0, 2*Math.PI); ctx.fill(); }
+  }
+  if (state?.goal) { const [a, b] = toPx(g, state.goal[0], state.goal[1]); ctx.strokeStyle = "#ffcc33"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(a, b, 10, 0, 2*Math.PI); ctx.stroke(); }
+  if (state?.truth) arrow(g, state.truth, "#3cb44b");
+  if (state?.tracked) arrow(g, state.tracked, "#e020e0");
+}
+canvas.addEventListener("click", e => {
+  if (!world) return;
+  const r = canvas.getBoundingClientRect(), g = geom();
+  const px = (e.clientX - r.left) * canvas.width / r.width, py = (e.clientY - r.top) * canvas.height / r.height;
+  const x = (px - g.ox) / g.s, y = (g.oy - py) / g.s;
+  if (x >= 0 && y >= 0 && x <= world.width && y <= world.height) send({type: "goto", x, y});
+});
+connect();
+</script>
+</body>
+</html>

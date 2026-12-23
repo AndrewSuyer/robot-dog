@@ -52,6 +52,14 @@ cam-probe ssid="XC201" password="12345678" label="dashcam":
 sim-teleop:
     uv run robodog teleop --driver sim
 
+# Browser dashboard with the simulated dog and camera (http://127.0.0.1:8000)
+web-sim:
+    uv run robodog web --driver sim
+
+# Browser dashboard driving the real dog (no camera)
+web-dog:
+    uv run robodog web --driver fengma
+
 # Camera-guided waypoint navigation in the simulator, saved as an MP4 (+ GIF for the docs)
 sim-demo:
     uv run robodog sim-demo --out data/recordings/sim-nav-demo.mp4

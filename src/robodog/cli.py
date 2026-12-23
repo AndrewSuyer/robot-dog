@@ -214,6 +214,42 @@ def _cmd_sim_demo(args: argparse.Namespace) -> int:
     return 0
 
 
+def _web_session(args: argparse.Namespace):
+    from robodog.web.session import RobotSession, sim_session
+
+    if args.driver == "sim":
+        return sim_session()
+    from robodog.camera.source import OpenCVSource
+    from robodog.dog.fengma_dog import FengmaDog
+    from robodog.sim.world import World
+    from robodog.vision.aruco_tracker import MarkerTracker
+    from robodog.vision.calibration import load_model
+
+    camera = cam_model = tracker = None
+    if args.camera is not None:
+        target = int(args.camera) if args.camera.isdigit() else args.camera
+        camera = OpenCVSource(target, size=(1280, 720))
+        if args.calib:
+            cam_model = load_model(Path(args.calib))
+            tracker = MarkerTracker(cam_model, marker_height=args.marker_height)
+    world = World(args.room[0], args.room[1])
+    return RobotSession(FengmaDog(), camera, cam_model, tracker, world)
+
+
+def _cmd_web(args: argparse.Namespace) -> int:
+    import uvicorn
+
+    from robodog.web.server import create_app
+
+    if args.host not in ("127.0.0.1", "localhost"):
+        print(f"WARNING: anyone on your network who can reach {args.host} can drive the dog.")
+    print(f"open http://{args.host}:{args.port}/ in a browser (Ctrl-C to quit; the dog stops)")
+    uvicorn.run(
+        create_app(lambda: _web_session(args)), host=args.host, port=args.port, log_level="warning"
+    )
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -271,6 +307,16 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("sim-demo", help="camera-guided navigation in the sim, saved as a video")
     s.add_argument("--out", default="data/recordings/sim-nav-demo.mp4")
     s.set_defaults(func=_cmd_sim_demo)
+
+    s = sub.add_parser("web", help="browser dashboard: video, map, driving, tricks, go-to")
+    s.add_argument("--driver", choices=["sim", "fengma"], default="sim")
+    s.add_argument("--host", default="127.0.0.1")
+    s.add_argument("--port", type=int, default=8000)
+    s.add_argument("--camera", help="real driver: webcam index (0) or video URL")
+    s.add_argument("--calib", help="real driver: camera model JSON (enables tracking + go-to)")
+    s.add_argument("--marker-height", type=float, default=0.20, help="m above the floor")
+    s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
+    s.set_defaults(func=_cmd_web)
     return p
 
 
