@@ -39,7 +39,7 @@ class NoPath(RuntimeError):
 class PlannerConfig:
     cell: float = 0.05  # m, grid resolution
     radius: float = 0.12  # m, the dog's collision radius (sim DogModel)
-    margin: float = 0.05  # m, extra clearance so small tracking errors don't cause bumps
+    margin: float = 0.10  # m, extra clearance: overshoot and tracking errors must not cause bumps
 
 
 class Planner:

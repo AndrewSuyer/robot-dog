@@ -20,7 +20,7 @@ be ready and sim-tested before H27/H29, plus more demos.
     just look.
   - Click-to-go now follows a **planned route** around obstacles, drawn on the map.
 - **Path planning (G5)**, `nav/planner.py`:
-  - A* on a 5 cm grid, with obstacles inflated by the dog's radius plus 5 cm;
+  - A* on a 5 cm grid, with obstacles inflated by the dog's radius plus 10 cm;
   - line-of-sight smoothing leaves only a few waypoints.
   - Closed loop in the sim: around the demo box with zero bumps.
 - **X3 on the dog: self-localization** (`vision/self_localize.py`).

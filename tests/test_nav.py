@@ -122,10 +122,10 @@ def test_navigator_config_defaults_are_sane():
 async def test_sim_demo_runs_and_records_frames():
     from robodog.sim.demo import run_demo
 
-    r = await run_demo(fps=2.0, size=(640, 360), waypoints=[(1.6, 0.7)])
+    r = await run_demo(fps=2.0, waypoints=[(1.6, 0.7)])  # 960x540: smaller loses the marker
     assert r.reached == [(1.6, 0.7)]
     assert r.final_error < 0.07
-    assert len(r.frames) > 5 and r.frames[0].shape == (360, 640, 3)
+    assert len(r.frames) > 5 and r.frames[0].shape == (540, 960, 3)
 
 
 @pytest.mark.parametrize("seed", [1, 2])
@@ -156,3 +156,12 @@ async def test_planned_route_around_obstacles_without_bumping(seed):
     s = model.state
     assert math.hypot(s.x - 2.0, s.y - 2.0) < 0.07
     assert bumps == []
+
+
+async def test_sim_demo_full_route_plans_around_furniture():
+    from robodog.sim.demo import WAYPOINTS, run_demo
+
+    r = await run_demo(fps=1.0)
+    assert r.reached == WAYPOINTS
+    assert r.final_error < 0.07
+    assert r.bumps == 0

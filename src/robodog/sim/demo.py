@@ -7,11 +7,13 @@ shows the camera view with overlays:
 - green trail: where the dog really went (simulator truth, for comparison only)
 - magenta arrow: the last pose the tracker measured (what the navigator believes)
 - yellow circles: waypoints (filled once reached)
+- dashed orange: the route the planner chose around the furniture (`nav/planner.py`)
 """
 
 from __future__ import annotations
 
 import asyncio
+import itertools
 import math
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -24,6 +26,7 @@ from robodog.camera.source import SimCameraSource
 from robodog.clock import SimClock
 from robodog.dog.motion import MotionCalibration, MotionController
 from robodog.nav.navigator import Navigator
+from robodog.nav.planner import Planner
 from robodog.nav.pose_source import TrackerPoseSource
 from robodog.sim.dog_model import DogModel, DogParams, DogState
 from robodog.sim.render import DogAppearance, OverheadRenderer
@@ -31,7 +34,8 @@ from robodog.sim.sim_dog import SimDog
 from robodog.sim.world import World
 from robodog.vision.aruco_tracker import MarkerTracker, Pose
 
-WAYPOINTS = [(2.3, 0.7), (2.3, 2.3), (0.9, 2.4), (0.7, 1.2)]
+# Each straight line between these would hit furniture, so the planner must detour.
+WAYPOINTS = [(2.0, 1.9), (0.5, 2.6), (1.9, 0.35), (0.6, 0.6)]
 
 
 class _Recordingtracker(TrackerPoseSource):
@@ -51,6 +55,7 @@ class DemoResult:
     final_error: float = math.nan
     sim_seconds: float = 0.0
     calibration: MotionCalibration | None = None
+    bumps: int = 0  # sim steps in which the dog touched an obstacle or wall
 
 
 async def run_demo(
@@ -60,8 +65,9 @@ async def run_demo(
     seed: int = 3,
 ) -> DemoResult:
     waypoints = waypoints or WAYPOINTS
-    world = World(3.0, 3.0)
-    world.obstacles = World.demo().obstacles[:1]  # one obstacle for scenery, off the route
+    world = World.demo()
+    planner = Planner(world)
+    route: list[tuple[float, float]] = []
     model = DogModel(
         world=world,
         # true speeds deliberately differ from MotionCalibration's placeholders
@@ -69,7 +75,9 @@ async def run_demo(
         state=DogState(x=0.6, y=0.6, heading=math.radians(100)),
         seed=seed,
     )
-    cam = CameraModel.look_at((1.5, 1.0, 2.6), (1.5, 1.6, 0), size=size, hfov_deg=95)
+    # Straight down from above the room centre: sees the whole floor, and furniture hides the
+    # dog least from there.
+    cam = CameraModel.look_at((1.5, 1.5, 2.4), (1.5, 1.45, 0), size=size, hfov_deg=95)
     look = DogAppearance()
     renderer = OverheadRenderer(world, cam, look=look, noise=2, blur=3, seed=seed)
     clock = SimClock()
@@ -97,6 +105,14 @@ async def run_demo(
                 2,
                 cv2.LINE_AA,
             )
+        if route and poses.last is not None:
+            pts = [px(poses.last.x, poses.last.y), *(px(x, y) for x, y in route)]
+            for a, b in itertools.pairwise(pts):  # dashed
+                n = max(1, int(math.dist(a, b) // 12))
+                for k in range(0, n, 2):
+                    p0 = (a[0] + (b[0] - a[0]) * k // n, a[1] + (b[1] - a[1]) * k // n)
+                    p1 = (a[0] + (b[0] - a[0]) * (k + 1) // n, a[1] + (b[1] - a[1]) * (k + 1) // n)
+                    cv2.line(img, p0, p1, (0, 140, 255), 2, cv2.LINE_AA)
         if len(trail) > 1:
             pts = np.array([px(x, y) for x, y in trail], np.int32)
             cv2.polylines(img, [pts], False, (60, 200, 60), 2, cv2.LINE_AA)
@@ -121,6 +137,7 @@ async def run_demo(
         if acc[0] >= 1.0 / fps - 1e-9:
             acc[0] = 0.0
             trail.append((model.state.x, model.state.y))
+            result.bumps += int(model.state.bumped)
             result.frames.append(overlay(renderer.render(model.state)))
 
     async with SimDog(model=model, clock=clock) as dog:
@@ -128,7 +145,11 @@ async def run_demo(
         clock.on_advance(on_step)  # after SimDog registered model.step
         nav = Navigator(motion, poses)
         for wx, wy in waypoints:
-            await nav.go_to(wx, wy)
+            here = await poses.get()
+            route[:] = planner.plan((here.x, here.y), (wx, wy))
+            for lx, ly in list(route):
+                await nav.go_to(lx, ly)
+                route.pop(0)
             result.reached.append((wx, wy))
         await clock.sleep(1.0)
     s = model.state
