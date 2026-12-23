@@ -124,3 +124,85 @@ async def inspect(address: str, timeout: float = 20.0) -> dict:
                 s["chars"].append(c)
             out["services"].append(s)
     return out
+
+
+async def record(seconds: float, out_path: Path, markers: bool = True) -> int:
+    """Log *every* advertisement event (not just one summary per device) as JSON lines.
+
+    Used while a phone app talks to the dog: if the dog uses a broadcast protocol (dossier
+    §6.2), the phone's commands are themselves advertisements and land in this log. If
+    `markers` is set, each line typed on stdin (e.g. "pressed forward") is logged too, so
+    packets can be matched to button presses afterwards.
+    """
+    import sys
+
+    from bleak import BleakScanner
+
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    t0 = time.monotonic()
+    n = 0
+    with out_path.open("w") as f:
+
+        def write(obj: dict) -> None:
+            f.write(json.dumps(obj) + "\n")
+            f.flush()
+
+        def on_adv(device, adv) -> None:
+            nonlocal n
+            n += 1
+            write(
+                {
+                    "t": round(time.monotonic() - t0, 4),
+                    "address": device.address,
+                    "rssi": adv.rssi,
+                    "name": adv.local_name,
+                    "mfr": {f"{k:04x}": v.hex() for k, v in adv.manufacturer_data.items()},
+                    "uuids": list(adv.service_uuids),
+                    "sdata": {k: v.hex() for k, v in adv.service_data.items()},
+                }
+            )
+
+        loop = asyncio.get_running_loop()
+
+        async def read_markers() -> None:
+            while True:
+                line = await loop.run_in_executor(None, sys.stdin.readline)
+                if not line:
+                    return
+                text = line.strip() or "(enter)"
+                write({"t": round(time.monotonic() - t0, 4), "marker": text})
+                print(f"  marker @ {time.monotonic() - t0:6.1f}s: {text}")
+
+        async with BleakScanner(on_adv):
+            task = asyncio.create_task(read_markers()) if markers else None
+            await asyncio.sleep(seconds)
+            if task:
+                task.cancel()
+    return n
+
+
+def load_record(path: Path) -> tuple[list[dict], list[dict]]:
+    """Split a ble-record JSONL file into (advertisement events, markers)."""
+    events, marks = [], []
+    for line in Path(path).read_text().splitlines():
+        obj = json.loads(line)
+        (marks if "marker" in obj else events).append(obj)
+    return events, marks
+
+
+def payload_changes(events: list[dict], address: str | None = None) -> list[dict]:
+    """Events where a device's manufacturer/service data differs from its previous event.
+
+    Broadcast-style protocols encode each command as a new advertisement payload, so the
+    changes, not the repeats, are what matter.
+    """
+    last: dict[str, tuple] = {}
+    out = []
+    for e in events:
+        if address and e["address"] != address:
+            continue
+        key = (json.dumps(e["mfr"], sort_keys=True), json.dumps(e["sdata"], sort_keys=True))
+        if last.get(e["address"]) != key:
+            out.append(e)
+            last[e["address"]] = key
+    return out

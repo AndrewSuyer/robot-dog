@@ -34,6 +34,13 @@ it will be "Stop".
 7. **Did the dash cam come with the separate wired rear camera?**
 
 Answers:
+1. I have an IPhone, no access to an Andriod phone
+2. Yes
+3. Yes
+4. Yes
+5. Big enough, and I can place obstacles arbitrarily
+6. Yes to all
+7. Yes
 
 ---
 
@@ -53,6 +60,7 @@ matches a related dog (the Rapidpower), I can probably control it this week with
 If something errors, copy the error text to me. Nothing here can harm the dog.
 
 Answers:
+Tests are done.
 
 ---
 
@@ -70,6 +78,7 @@ Phone photos are fine; good light, in focus, close enough to read small print.
    Don't remove anything else yet.
 
 Answers:
+Photos inserted into `docs/hardware/photos/`
 
 ---
 
@@ -88,6 +97,35 @@ Answers:
    you ran them in my session, e.g. by typing `! just usb-probe` in the Claude prompt).
 
 Answers:
+2 Output:
+```
+lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 32ac:0002 Framework HDMI Expansion Card
+Bus 003 Device 003: ID 27c6:609c Shenzhen Goodix Technology Co.,Ltd. Goodix Fingerprint USB Device
+Bus 003 Device 004: ID 8087:0032 Intel Corp. AX210 Bluetooth
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+v4l2-ctl --list-devices || true
+```
+
+3: no menu appeared on the camera screen after pluggin in.
+
+4 output:
+```
+lsusb
+Bus 001 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 002 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+Bus 003 Device 001: ID 1d6b:0002 Linux Foundation 2.0 root hub
+Bus 003 Device 002: ID 32ac:0002 Framework HDMI Expansion Card
+Bus 003 Device 003: ID 27c6:609c Shenzhen Goodix Technology Co.,Ltd. Goodix Fingerprint USB Device
+Bus 003 Device 004: ID 8087:0032 Intel Corp. AX210 Bluetooth
+Bus 004 Device 001: ID 1d6b:0003 Linux Foundation 3.0 root hub
+v4l2-ctl --list-devices || true
+```
+
+There is no microsd in the camera.
 
 ---
 
@@ -98,6 +136,8 @@ Answers:
 3. On your phone, look at the Wi-Fi network list for anything new (e.g. "SPORTS DV…").
 
 Answers (Wi-Fi icon? network name?):
+The up and down buttons activate mute and unmute respectively. There does not seem to be
+any WiFi networks from the camera.
 
 ---
 

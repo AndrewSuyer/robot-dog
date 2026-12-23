@@ -35,3 +35,15 @@ ble-diff on off:
 usb-probe:
     lsusb
     v4l2-ctl --list-devices || true
+
+# Log every BLE advertisement while you use the phone app; type notes + Enter as you go
+ble-record label="app-session" seconds="180":
+    uv run robodog ble-record --label {{label}} --seconds {{seconds}}
+
+# Classic + LE Bluetooth discovery (finds classic-only devices that ble-scan misses)
+bt-discover label="discover" seconds="25":
+    uv run robodog bt-discover --label {{label}} --seconds {{seconds}}
+
+# Join the dash cam hotspot (needs Ethernet connected), probe it read-only, then restore Wi-Fi
+cam-probe ssid="XC201" password="12345678" label="dashcam":
+    uv run robodog cam-probe --ssid {{ssid}} --password {{password}} --label {{label}}

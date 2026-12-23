@@ -39,10 +39,56 @@ def _cmd_ble_inspect(args: argparse.Namespace) -> int:
     print(text)
     out_dir = Path("data/ble-gatt")
     out_dir.mkdir(parents=True, exist_ok=True)
-    stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    path = out_dir / f"{stamp}-{args.address.replace(':', '')}.json"
+    path = out_dir / f"{_stamp()}-{args.address.replace(':', '')}.json"
     path.write_text(text + "\n")
     print(f"saved to {path}", file=sys.stderr)
+    return 0
+
+
+def _stamp() -> str:
+    return datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+
+
+def _cmd_ble_record(args: argparse.Namespace) -> int:
+    from robodog.tools import ble_scan
+
+    path = Path("data/ble-records") / f"{_stamp()}-{args.label}.jsonl"
+    print(f"Recording every BLE advertisement for {args.seconds:.0f}s to {path}")
+    if not args.no_markers:
+        print("Type a note and press Enter at each step (e.g. 'app connect', 'forward').")
+    n = asyncio.run(ble_scan.record(args.seconds, path, markers=not args.no_markers))
+    print(f"{n} advertisement events saved to {path}")
+    return 0
+
+
+def _cmd_bt_discover(args: argparse.Namespace) -> int:
+    from robodog.tools import bt_discover
+
+    print(f"Classic + LE discovery for {args.seconds}s ...")
+    found = bt_discover.discover(args.seconds)
+    for d in found:
+        kind = "CLASSIC?" if d["classic_likely"] else "le"
+        print(f"{d['address']}  {kind:8} name={d.get('Name')!r} class={d.get('Class')}")
+    out = Path("data/bt-discover") / f"{_stamp()}-{args.label}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(found, indent=2) + "\n")
+    print(f"{len(found)} devices; saved to {out}")
+    return 0
+
+
+def _cmd_cam_probe(args: argparse.Namespace) -> int:
+    from robodog.tools import cam_probe, wifi
+
+    if args.host:
+        result = cam_probe.probe(args.host)
+    else:
+        with wifi.camera_network(args.ssid, args.password) as host:
+            print(f"Joined {args.ssid}; camera at {host}; probing (read-only) ...")
+            result = cam_probe.probe(host)
+        print("Left the camera network and restored the previous Wi-Fi.")
+    path = cam_probe.save(result, args.label)
+    print(f"open ports: {result['open_ports']}  guesses: {result['guesses']}")
+    print(f"saved to {path}")
     return 0
 
 
@@ -64,6 +110,24 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("ble-inspect", help="connect and dump a device's GATT table")
     s.add_argument("address")
     s.set_defaults(func=_cmd_ble_inspect)
+
+    s = sub.add_parser("ble-record", help="log every BLE advertisement (+ typed markers)")
+    s.add_argument("--seconds", type=float, default=120.0)
+    s.add_argument("--label", default="record")
+    s.add_argument("--no-markers", action="store_true", help="don't read markers from stdin")
+    s.set_defaults(func=_cmd_ble_record)
+
+    s = sub.add_parser("bt-discover", help="classic + LE discovery with device details")
+    s.add_argument("--seconds", type=int, default=25)
+    s.add_argument("--label", default="discover")
+    s.set_defaults(func=_cmd_bt_discover)
+
+    s = sub.add_parser("cam-probe", help="identify a Wi-Fi camera (read-only)")
+    s.add_argument("--host", help="camera IP if already connected; else join --ssid first")
+    s.add_argument("--ssid", default="XC201")
+    s.add_argument("--password", default="12345678")
+    s.add_argument("--label", default="dashcam")
+    s.set_defaults(func=_cmd_cam_probe)
     return p
 
 

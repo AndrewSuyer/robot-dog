@@ -14,6 +14,14 @@ Nothing in this document has been tested on the owner's unit.
 
 ---
 
+## 0. Findings on the owner's unit (updated as tests run)
+
+| Date | Test | Result | Meaning |
+|---|---|---|---|
+| 2026-12-22 | QR code on the manual cover (`photos/dashcam-manual-cover-qr.jpg`, decoded with `zbarimg`) | `https://www.6zhentan.com/app/d0001/index.html`. That page links to **Viidure**: Android `com.vidure.app`, iOS id1489090807, Huawei `com.vii.hmos.lufengzhe` | The camera is a **Viidure-family** device. Try the Viidure `/app/` HTTP API (§7) **first**, before Jieli (§5). Viidure serves several chip vendors, so "Program: JR" may still be Jieli. **[Confirmed app; Inferred protocol]** |
+| 2026-12-22 | Manual text next to the QR code | "长按下键打开机器热点" = "**long-press the DOWN key** to open the hotspot". SSID XC201, password 12345678 | Corrects the guess in §3.3, which said Up. **[Confirmed]** |
+| 2026-12-22 | Owner | The external wired rear camera **is included** | All four lenses are available. **[Confirmed]** |
+
 ## 1. Summary for an agent starting cold
 
 1. The camera creates its own Wi-Fi hotspot: name **XC201**, password **12345678**. **[Confirmed]**

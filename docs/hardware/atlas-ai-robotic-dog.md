@@ -14,6 +14,17 @@ Nothing in this document has been tested on the owner's unit.
 
 ---
 
+## 0. Findings on the owner's unit (updated as tests run)
+
+| Date | Test | Result | Meaning |
+|---|---|---|---|
+| 2026-12-22 | Photos (`photos/README.md`) | Battery is an **18650 Li-ion, 1200 mAh, 3.7 V, 4.44 Wh** with a 2-pin plug. Remote takes **2 × AA**. No model label on the belly | Settles §3 conflicts. **[Confirmed]** |
+| 2026-12-22 | Remote key labels | Left: ↑ ↓ ← →, centre **pause (Stop)**, PROGRAM. Centre columns: DANCE, SWIM, PATROL, URINATE / power+light, music, STUDY / GREET, AI, COQUETRY (= act cute), BLESSING. Right: KUNGFU, SIT DOWN, GET DOWN, HANDSTAND, PUSH-UP | Matches §4.1. "Backward" (↓) exists on the remote, so the dog can walk backwards. **[Confirmed]** |
+| 2026-12-22 | BLE scan, dog off vs on, 20 s each, laptop 1-2 m away (`data/ble-scans/`) | **Identical device sets (24 devices); nothing new when the dog was on.** No named devices, no `0x1100` company ID | The dog does **not** advertise over BLE while idle. Rapidpower dogs advertise at power-on, so this counts **against** §6.1. Consistent with §6.2 (silent until a phone broadcasts a pairing packet) or with classic Bluetooth (invisible to an LE scan). **[Confirmed observation; interpretation Inferred]** |
+
+Next tests: classic-Bluetooth discovery with the dog on; record every advertisement while the
+iPhone FENG MA app connects and sends commands (task H1b); static analysis of the FENG MA APK.
+
 ## 1. Summary for an agent starting cold
 
 1. The product is **item 2444A** by **Shantou Fengma Toys Industrial Co., Ltd.**, FCC ID **2BFMM-2444A-1**. "Atlas" is only the name on the box. **[Confirmed]**

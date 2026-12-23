@@ -14,6 +14,16 @@ Nothing in this document has been tested on the owner's unit.
 
 ---
 
+## 0. Findings on the owner's unit (updated as tests run)
+
+| Date | Test | Result | Meaning |
+|---|---|---|---|
+| 2026-12-22 | USB to the laptop, camera on, **no microSD card**, cable from the box | No menu on the camera; **no USB device enumerated at all** (no new `lsusb` entry; kernel log shows no connection attempt) | Either the cable is charge-only, or the firmware opens USB only with a card inserted. Webcam mode is **not ruled out**. **[Confirmed observation]** |
+| 2026-12-22 | Up / Down buttons in video mode | Up = mute, Down = unmute; no Wi-Fi icon; no new network on the phone | **No Wi-Fi.** This is candidate A from §4.1 (Generalplus without Wi-Fi), matching the manual rather than the box. **[Confirmed for the button test; Inferred for the chip]** |
+
+Next tests: retry USB with a cable known to carry data (one used for phone file transfer) and
+with a microSD card inserted (one needs to be bought).
+
 ## 1. Summary for an agent starting cold
 
 1. "4K SPORTS Ultra HD DV" is **packaging, not a model**. The same box is used for cameras with different electronics.

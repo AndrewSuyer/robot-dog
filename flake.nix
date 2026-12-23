@@ -58,6 +58,9 @@
             ffmpeg # ffmpeg / ffprobe / ffplay: inspect & play camera streams
             v4l-utils # v4l2-ctl: probe USB (UVC) webcams
             usbutils # lsusb: identify USB vendor/product IDs
+            libheif # heif-dec: convert iPhone HEIC photos
+            imagemagick # resize/annotate photos and test images
+            zbar # zbarimg: decode QR codes in photos
           ];
           bluetooth = [
             bluez # bluetoothctl, btmon (HCI capture)

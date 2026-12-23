@@ -1,0 +1,349 @@
+{
+  "label": "dog-off",
+  "utc": "20261223T025357Z",
+  "seconds": 20.0,
+  "devices": [
+    {
+      "address": "70:90:B9:99:D0:08",
+      "name": null,
+      "rssi_max": -30,
+      "count": 64,
+      "manufacturer_data": {
+        "004c": "0100000000000000000000000080000000"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": 12,
+      "first_seen": 0.3089036479977949,
+      "last_seen": 19.86287617099879
+    },
+    {
+      "address": "C2:0F:F0:2A:69:A2",
+      "name": null,
+      "rssi_max": -30,
+      "count": 8,
+      "manufacturer_data": {
+        "004c": "12020002"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 2.8362327279974124,
+      "last_seen": 18.88400970099974
+    },
+    {
+      "address": "F0:C7:5A:B1:36:15",
+      "name": null,
+      "rssi_max": -55,
+      "count": 9,
+      "manufacturer_data": {},
+      "service_uuids": [
+        "0000fcb2-0000-1000-8000-00805f9b34fb"
+      ],
+      "service_data": {
+        "0000fcb2-0000-1000-8000-00805f9b34fb": "01011401"
+      },
+      "tx_power": null,
+      "first_seen": 1.200998576998245,
+      "last_seen": 19.263851216997864
+    },
+    {
+      "address": "FB:24:55:ED:D1:48",
+      "name": null,
+      "rssi_max": -56,
+      "count": 9,
+      "manufacturer_data": {
+        "004c": "071106900a90ccb0c7126bffa9742bcd66a47c"
+      },
+      "service_uuids": [
+        "0000fcb2-0000-1000-8000-00805f9b34fb"
+      ],
+      "service_data": {
+        "0000fcb2-0000-1000-8000-00805f9b34fb": "01012e01"
+      },
+      "tx_power": null,
+      "first_seen": 2.016375638999307,
+      "last_seen": 20.05793746499694
+    },
+    {
+      "address": "C9:1D:7B:1C:5F:7F",
+      "name": null,
+      "rssi_max": -58,
+      "count": 6,
+      "manufacturer_data": {
+        "004c": "12020003"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 2.170190595999884,
+      "last_seen": 16.218265982999583
+    },
+    {
+      "address": "6B:BA:92:4C:AB:7F",
+      "name": null,
+      "rssi_max": -60,
+      "count": 59,
+      "manufacturer_data": {
+        "004c": "0100000000000000000000000080000000"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": 8,
+      "first_seen": 0.33262348599964753,
+      "last_seen": 19.882640636998985
+    },
+    {
+      "address": "DE:55:FB:78:5D:FE",
+      "name": null,
+      "rssi_max": -68,
+      "count": 9,
+      "manufacturer_data": {
+        "004c": "12020000"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 0.3839915709977504,
+      "last_seen": 18.446091688998422
+    },
+    {
+      "address": "A0:28:84:49:40:8B",
+      "name": null,
+      "rssi_max": -70,
+      "count": 155,
+      "manufacturer_data": {
+        "0087": "114a"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 0.2358665449974069,
+      "last_seen": 20.11342033099936
+    },
+    {
+      "address": "6C:EB:23:A1:0E:67",
+      "name": null,
+      "rssi_max": -70,
+      "count": 57,
+      "manufacturer_data": {
+        "004c": "10073f1f5acea13378"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": 12,
+      "first_seen": 0.4470961269980762,
+      "last_seen": 20.001633358999243
+    },
+    {
+      "address": "C4:89:74:5B:48:F8",
+      "name": null,
+      "rssi_max": -70,
+      "count": 9,
+      "manufacturer_data": {
+        "004c": "12020001"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 1.9519419899988861,
+      "last_seen": 20.012304217998462
+    },
+    {
+      "address": "45:D2:B8:31:5A:58",
+      "name": null,
+      "rssi_max": -73,
+      "count": 58,
+      "manufacturer_data": {
+        "004c": "10050c18e8ac24"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": 9,
+      "first_seen": 0.5038768559970777,
+      "last_seen": 19.75023069300005
+    },
+    {
+      "address": "D9:74:05:38:F8:C3",
+      "name": null,
+      "rssi_max": -73,
+      "count": 10,
+      "manufacturer_data": {
+        "004c": "12026e01071106a138bc707a645095e11857d54d042ac1"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 0.906276808000257,
+      "last_seen": 18.953803131000313
+    },
+    {
+      "address": "FB:85:CD:C6:7E:C2",
+      "name": null,
+      "rssi_max": -74,
+      "count": 9,
+      "manufacturer_data": {
+        "004c": "12020002"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 1.222936389996903,
+      "last_seen": 19.263960072999907
+    },
+    {
+      "address": "E6:54:FD:E6:D2:9A",
+      "name": null,
+      "rssi_max": -75,
+      "count": 8,
+      "manufacturer_data": {
+        "004c": "12026e03071106468bb59c87180efeafd869fa26b0fbd2"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 0.8410157289981726,
+      "last_seen": 16.87563865699849
+    },
+    {
+      "address": "74:70:6C:67:1B:6B",
+      "name": null,
+      "rssi_max": -76,
+      "count": 37,
+      "manufacturer_data": {
+        "004c": "1006041d29b6cc28"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": 17,
+      "first_seen": 0.4007938849972561,
+      "last_seen": 19.968355026998324
+    },
+    {
+      "address": "C7:47:FE:5D:7C:48",
+      "name": null,
+      "rssi_max": -77,
+      "count": 6,
+      "manufacturer_data": {
+        "004c": "1219001e1b59cfc953ae546cf2cb95fe60a18134d10bb16f290000"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 2.6059499449984287,
+      "last_seen": 18.641264374997263
+    },
+    {
+      "address": "F5:C3:A5:1C:28:BF",
+      "name": null,
+      "rssi_max": -77,
+      "count": 8,
+      "manufacturer_data": {
+        "004c": "12026e01071106b2c76c6e282dd4700c3a711f41b6dc9f"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 2.9657245529997454,
+      "last_seen": 19.03525427400018
+    },
+    {
+      "address": "5E:69:D5:68:BF:AA",
+      "name": null,
+      "rssi_max": -78,
+      "count": 54,
+      "manufacturer_data": {
+        "004c": "1007341feb8eaec408"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": 12,
+      "first_seen": 0.287112062000233,
+      "last_seen": 20.05631341299886
+    },
+    {
+      "address": "ED:B7:60:C2:95:90",
+      "name": null,
+      "rssi_max": -79,
+      "count": 8,
+      "manufacturer_data": {
+        "004c": "12020000"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 2.149075642999378,
+      "last_seen": 18.177442707998125
+    },
+    {
+      "address": "EC:51:B1:01:07:3B",
+      "name": null,
+      "rssi_max": -79,
+      "count": 7,
+      "manufacturer_data": {
+        "004c": "12020001"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 2.348642971999652,
+      "last_seen": 18.37570885199966
+    },
+    {
+      "address": "6F:82:F7:DD:85:88",
+      "name": null,
+      "rssi_max": -82,
+      "count": 48,
+      "manufacturer_data": {
+        "004c": "0100000000000000000000000080000000"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": 0,
+      "first_seen": 0.4192955010003061,
+      "last_seen": 19.926196225998865
+    },
+    {
+      "address": "E3:18:68:FA:8B:70",
+      "name": null,
+      "rssi_max": -83,
+      "count": 9,
+      "manufacturer_data": {
+        "004c": "12020001"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 0.7369575470002019,
+      "last_seen": 18.939461057998415
+    },
+    {
+      "address": "46:D2:3C:90:D3:1D",
+      "name": null,
+      "rssi_max": -84,
+      "count": 43,
+      "manufacturer_data": {
+        "004c": "10020300"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": 12,
+      "first_seen": 0.33000737499969546,
+      "last_seen": 19.593858868996904
+    },
+    {
+      "address": "F8:04:2E:DA:BB:1F",
+      "name": null,
+      "rssi_max": -97,
+      "count": 21,
+      "manufacturer_data": {
+        "0075": "42040180a0f8042edabb1ffa042edabb1e01000000000000"
+      },
+      "service_uuids": [],
+      "service_data": {},
+      "tx_power": null,
+      "first_seen": 0.5359009949970641,
+      "last_seen": 19.64804751399788
+    }
+  ]
+}
