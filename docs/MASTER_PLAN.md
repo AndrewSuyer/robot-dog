@@ -147,6 +147,8 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ⬜ Room mapping: obstacle detection from the fixed camera → occupancy grid
 - ✅ Classical planning first: A* on an inflated grid + smoothing (`nav/planner.py`), followed
   leg by leg with pose feedback; sim: around the demo box with zero bumps
+- ✅ Self-localization with the X3 on the dog from wall markers (`self_localize.py`; sim
+  <5 cm, <3°); ⏳ X3 on the dog (H29, then a live link)
 - ⬜ Learned components where they beat the baseline: obstacle segmentation from the dog's own
   camera, policies trained in the world sim then fine-tuned on recorded real data
 - ⬜ Gesture interface: MediaPipe-style hand/body pose → "come here", "go there" (pointing
