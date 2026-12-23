@@ -140,7 +140,8 @@ everything downstream; build against the simulator in parallel so I'm never idle
 ### Phase 5: Web dashboard (G4, full version) 🔄
 - ✅ FastAPI + WebSocket backend; browser UI with live MJPEG video, hold-to-drive arrows
   (deadman-backed), trick buttons, top-down map (click = go to), big STOP; stop on disconnect
-- ✅ Demo show buttons (Stop cancels), 360° look-around, planned route drawn on the map
+- ✅ Demo show buttons (Stop cancels), 360° look-around, planned route drawn on the map;
+  `--room-file` (furniture JSON), `--pair`, `--walls` (X3-on-dog pose source)
 - ⬜ Session recording controls, calibration wizard, multiple cameras
 
 ### Phase 6: Intelligence (G5)
