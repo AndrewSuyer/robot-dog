@@ -300,18 +300,27 @@ def _web_session(args: argparse.Namespace):
 
     if args.driver == "sim":
         return sim_session()
+    from robodog.camera.panorama import ReframedSource
     from robodog.camera.source import OpenCVSource
     from robodog.sim.world import World
+    from robodog.tools.room_calib import view_from_meta
     from robodog.vision.aruco_tracker import MarkerTracker
     from robodog.vision.calibration import load_model
 
     camera = cam_model = tracker = None
     if args.camera is not None:
         target = int(args.camera) if args.camera.isdigit() else args.camera
-        camera = OpenCVSource(target, size=(1280, 720))
+        camera = OpenCVSource(target, size=None if args.reframe or args.calib else (1280, 720))
+        reframe = None
         if args.calib:
             cam_model = load_model(Path(args.calib))
             tracker = MarkerTracker(cam_model, marker_height=args.marker_height)
+            # A 360° camera calibrated by room-calib: re-apply the exact same virtual view.
+            reframe = view_from_meta(json.loads(Path(args.calib).read_text()))
+        if reframe is None and (view := _view_from_args(args)) is not None:
+            reframe = (view, args.reframe)
+        if reframe is not None:
+            camera = ReframedSource(camera, *reframe)
     world = World(args.room[0], args.room[1])
     return RobotSession(_fengma(args), camera, cam_model, tracker, world)
 
@@ -490,6 +499,37 @@ def _cmd_show(args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_reframe_args(s: argparse.ArgumentParser) -> None:
+    g = s.add_argument_group("360° camera (Insta360 X3): turn its frames into a normal view")
+    g.add_argument("--reframe", choices=["equirect", "dual_fisheye"], help="360° frame layout")
+    g.add_argument("--yaw", type=float, default=0.0, help="view direction, degrees (+ = right)")
+    g.add_argument("--pitch", type=float, default=-90.0, help="degrees (+ up, -90 = straight down)")
+    g.add_argument("--fov", type=float, default=100.0, help="horizontal field of view, degrees")
+    g.add_argument("--view-size", default="1280x960", help="virtual view size WxH")
+
+
+def _view_from_args(args: argparse.Namespace):
+    from robodog.camera.panorama import VirtualView
+
+    if not getattr(args, "reframe", None):
+        return None
+    w, h = (int(v) for v in args.view_size.lower().split("x"))
+    return VirtualView(args.yaw, args.pitch, args.fov, w, h)
+
+
+def _cmd_room_calib(args: argparse.Namespace) -> int:
+    from robodog.tools import room_calib
+
+    return room_calib.run(
+        args.camera,
+        Path(args.layout),
+        Path(args.out),
+        view=_view_from_args(args),
+        reframe_layout=args.reframe or "equirect",
+        intrinsics=Path(args.intrinsics) if args.intrinsics else None,
+    )
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -597,6 +637,16 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.set_defaults(func=_cmd_show)
 
+    s = sub.add_parser(
+        "room-calib", help="where is the camera? solve its pose from printed floor markers"
+    )
+    s.add_argument("--camera", required=True, help="webcam index (0), /dev/videoN, or URL")
+    s.add_argument("--layout", required=True, help="floor marker positions JSON")
+    s.add_argument("--out", default="data/calib/room.json")
+    s.add_argument("--intrinsics", help="ordinary camera: checkerboard calibration JSON")
+    _add_reframe_args(s)
+    s.set_defaults(func=_cmd_room_calib)
+
     s = sub.add_parser("print-sheets", help="write exact-scale PDFs of markers + checkerboard")
     s.set_defaults(func=_cmd_print_sheets)
 
@@ -629,6 +679,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--calib", help="real driver: camera model JSON (enables tracking + go-to)")
     s.add_argument("--marker-height", type=float, default=0.20, help="m above the floor")
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
+    _add_reframe_args(s)
     s.add_argument(
         "--no-reset-bluetooth",
         action="store_true",

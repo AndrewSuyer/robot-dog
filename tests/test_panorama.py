@@ -93,3 +93,50 @@ def test_dual_fisheye_front_and_back_lens():
 def test_unknown_layout_rejected():
     with pytest.raises(ValueError):
         Reframer(VirtualView(), "cubemap")
+
+
+def test_x3_on_the_ceiling_finds_its_own_position():
+    """Whole X3 room-camera pipeline in simulation.
+
+    A 360° camera 2.4 m above the floor sees four printed floor markers. Reframing straight
+    down gives a pinhole view with *known* intrinsics; floor-marker calibration must then
+    recover where the camera hangs, without any checkerboard calibration.
+    """
+    from robodog.camera.model import CameraModel
+    from robodog.camera.panorama import ReframedSource
+    from robodog.camera.source import Frame
+    from robodog.sim.render import FloorMarker
+    from robodog.sim.render360 import floor_texture, render_equirect
+    from robodog.vision.aruco_tracker import MarkerTracker
+    from robodog.vision.calibration import estimate_extrinsics
+
+    layout = [
+        FloorMarker(0, 0.7, 0.7),
+        FloorMarker(1, 2.3, 0.6),
+        FloorMarker(2, 2.4, 2.3),
+        FloorMarker(3, 0.6, 2.4),
+    ]
+    tex = floor_texture(3.0, 3.0, layout)
+    cam_pos = (1.45, 1.55, 2.4)
+    pano = render_equirect(tex, 3.0, 3.0, cam_pos, yaw_deg=30)
+
+    class OneFrame:
+        name = "x3-sim"
+
+        def read(self):
+            return Frame(pano, 0.0, 1, self.name)
+
+        def close(self):
+            pass
+
+    view = VirtualView(yaw_deg=0, pitch_deg=-90, hfov_deg=100, width=1600, height=1200)
+    src = ReframedSource(OneFrame(), view)
+    frame = src.read()
+    assert frame.image.shape == (1200, 1600, 3) and "equirect" in src.name
+    k = view.intrinsics()
+    probe = CameraModel(K=k, R=np.eye(3), t=np.zeros(3), size=(1600, 1200))
+    detections = MarkerTracker(probe).detect(frame.image)
+    assert {0, 1, 2, 3} <= set(detections)
+    est, err = estimate_extrinsics(k, np.zeros(5), detections, layout, (1600, 1200))
+    assert err < 2.0
+    assert np.allclose(est.position, cam_pos, atol=0.03)

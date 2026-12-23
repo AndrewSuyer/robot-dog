@@ -136,3 +136,30 @@ class Reframer:
         assert self._maps is not None
         border = cv2.BORDER_WRAP if self.layout == "equirect" else cv2.BORDER_CONSTANT
         return cv2.remap(frame, *self._maps, cv2.INTER_LINEAR, borderMode=border)
+
+
+class ReframedSource:
+    """Wrap any `CameraSource` delivering 360° frames; read() returns the virtual pinhole view.
+
+    The view's intrinsics are exact for equirect input (`view.intrinsics()`, no distortion),
+    so a reframed X3 plugs straight into `estimate_extrinsics` and `MarkerTracker` without a
+    checkerboard calibration. For dual-fisheye input they're only as good as `DualFisheye`'s
+    lens parameters. **[Unknown until calibrated]**
+    """
+
+    def __init__(self, inner, view: VirtualView, layout: str = "equirect") -> None:
+        self.inner = inner
+        self.view = view
+        self.reframer = Reframer(view, layout)
+        self.name = f"{inner.name}:{layout}@yaw{view.yaw_deg:g},pitch{view.pitch_deg:g}"
+
+    def read(self):
+        from robodog.camera.source import Frame
+
+        f = self.inner.read()
+        if f is None:
+            return None
+        return Frame(self.reframer(f.image), f.t, f.seq, self.name)
+
+    def close(self) -> None:
+        self.inner.close()
