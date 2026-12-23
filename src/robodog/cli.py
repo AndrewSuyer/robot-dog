@@ -157,22 +157,76 @@ def _cmd_dog_pair(args: argparse.Namespace) -> int:
     return 0
 
 
-def _cmd_dog_test(args: argparse.Namespace) -> int:
-    """Guided first contact with the real dog: harmless commands first, one at a time."""
-    from robodog.dog.commands import Motion, Trick
+def _dog_test_plans(dog) -> dict[str, list[tuple[str, object]]]:
+    """Scripted hardware tests: (what the human should watch for, action) pairs."""
+    from robodog.dog import fengma_dog as fd
+    from robodog.dog.commands import LegPose, Motion, Trick
+    from robodog.dog.protocols import fengma as fm
 
+    def legs(fl: float, fr: float, bl: float, br: float):
+        return lambda: dog.leg_pose(LegPose(fl, fr, bl, br))
+
+    tricks = [t for t in fd.TRICK_STATES if t is not Trick.LIGHT]
+    return {
+        "first": [
+            ("light toggle (eyes/side lights should change)", lambda: dog.trick(Trick.LIGHT)),
+            ("light toggle again", lambda: dog.trick(Trick.LIGHT)),
+            ("STOP", lambda: dog.stop()),
+            ("greet (a short canned action + sound)", lambda: dog.trick(Trick.GREET)),
+            ("STOP", lambda: dog.stop()),
+            (
+                "forward for 1 s (hold the dog or give it room)",
+                lambda: dog.move(Motion.FORWARD, 1.0),
+            ),
+            ("turn left for 1 s", lambda: dog.move(Motion.TURN_LEFT, 1.0)),
+            ("STOP", lambda: dog.stop()),
+        ],
+        "tricks": [
+            *[
+                (
+                    f"trick '{t.value}' (wait for it to finish before answering)",
+                    (lambda t=t: dog.trick(t)),
+                )
+                for t in tricks
+            ],
+            ("STOP", lambda: dog.stop()),
+        ],
+        "legs": [
+            ("all legs to pose 1 (0 deg), held 3 s", legs(0, 0, 0, 0)),
+            ("front-left leg only to 90 deg (others 0), held 3 s", legs(90, 0, 0, 0)),
+            ("both front legs to 90 deg, held 3 s", legs(90, 90, 0, 0)),
+            ("all legs to 30 deg, held 3 s", legs(30, 30, 30, 30)),
+            ("all legs to -60 deg (the app's 300 deg), held 3 s", legs(-60, -60, -60, -60)),
+            ("all legs to 120 deg, held 3 s", legs(120, 120, 120, 120)),
+            ("STOP", lambda: dog.stop()),
+        ],
+        "timing": [
+            ("forward 2 s: measure how far it went (cm)", lambda: dog.move(Motion.FORWARD, 2.0)),
+            ("forward 4 s: measure how far it went (cm)", lambda: dog.move(Motion.FORWARD, 4.0)),
+            ("backward 2 s: measure how far (cm)", lambda: dog.move(Motion.BACKWARD, 2.0)),
+            (
+                "turn left 2 s: estimate the angle turned (degrees)",
+                lambda: dog.move(Motion.TURN_LEFT, 2.0),
+            ),
+            (
+                "turn right 2 s: estimate the angle turned (degrees)",
+                lambda: dog.move(Motion.TURN_RIGHT, 2.0),
+            ),
+            (
+                "forward 1 s then RELEASE ONLY (no Stop): does it stop by itself, keep walking, "
+                "or finish a step?",
+                lambda: dog.send_raw(fm.ButtonState(action=fm.Action.FORWARD), press=1.0),
+            ),
+            ("STOP", lambda: dog.stop()),
+        ],
+    }
+
+
+def _cmd_dog_test(args: argparse.Namespace) -> int:
+    """Guided tests of the real dog: one command at a time, the human notes what happened."""
     dog = _fengma(args)
     rec = _attach_recorder(dog, args)
-    steps = [
-        ("light toggle (eyes/side lights should change)", lambda: dog.trick(Trick.LIGHT)),
-        ("light toggle again", lambda: dog.trick(Trick.LIGHT)),
-        ("STOP", lambda: dog.stop()),
-        ("greet (a short canned action + sound)", lambda: dog.trick(Trick.GREET)),
-        ("STOP", lambda: dog.stop()),
-        ("forward for 1 s (hold the dog or give it room)", lambda: dog.move(Motion.FORWARD, 1.0)),
-        ("turn left for 1 s", lambda: dog.move(Motion.TURN_LEFT, 1.0)),
-        ("STOP", lambda: dog.stop()),
-    ]
+    steps = _dog_test_plans(dog)[args.plan]
 
     async def go() -> None:
         if args.pair:
@@ -189,7 +243,9 @@ def _cmd_dog_test(args: argparse.Namespace) -> int:
                 await asyncio.sleep(1.2)
                 note = await asyncio.to_thread(input, "   what did the dog do? ")
                 if rec:
-                    rec.write({"type": "observation", "step": label, "note": note})
+                    rec.write(
+                        {"type": "observation", "plan": args.plan, "step": label, "note": note}
+                    )
 
     try:
         asyncio.run(go())
@@ -391,7 +447,13 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.set_defaults(func=_cmd_dog_pair)
 
-    s = sub.add_parser("dog-test", help="guided first test of the real dog, step by step")
+    s = sub.add_parser("dog-test", help="guided tests of the real dog, step by step")
+    s.add_argument(
+        "--plan",
+        choices=["first", "tricks", "legs", "timing"],
+        default="first",
+        help="first: basics; tricks: every trick; legs: leg poses; timing: speed + release",
+    )
     s.add_argument("--pair", action="store_true", help="send the pairing code first")
     s.add_argument("--no-record", action="store_true")
     s.add_argument(

@@ -15,7 +15,125 @@ it will be "Stop".
 
 ---
 
-# Round 3 (2026-12-23): current tasks
+# Round 4 (2026-12-23): current tasks
+
+Round 3 results, in short:
+
+- **The dog works from the laptop.** Light, greet, forward, turn and stop all worked. Your
+  iPhone capture also matched my encoder byte for byte. The iPhone app hides the same packet in
+  a different part of the Bluetooth message, and that's now documented and tested.
+- **Dash cam:** it has no Wi-Fi. Your menu photos show no Wi-Fi item, and no hotspot appeared.
+  USB showed nothing either.
+- **Action cam:** none of the 3 cables made it show up. Your iPhone *did* show up on the same
+  port, so the laptop's port is fine.
+- **About direct access to the cameras:** I wrote up every route I know, from "try another
+  cable" to opening the case, in `docs/hardware/camera-direct-access.md`. The cheapest gap is
+  this: **no cable we've used has been proven to carry data.** The iPhone's cable is proven,
+  which is H23. Everything else waits for the SD card.
+- **New for the dog:** I found the app's hidden "Program" screen, which moves **individual
+  legs**. The laptop can now send those commands, and H24 tests whether the dog obeys.
+
+**Order of value:** H22 > H23 > H24 > H25 > H26. Each takes 5-15 minutes.
+
+## H22. How fast does the dog walk and turn? (15 minutes, needs a tape measure)
+
+*Why:* to steer the dog to a spot, the planner needs its real speed and turning rate. The last
+step also answers an open question: does the dog stop when a button is *released*, or only
+when it receives "Stop"?
+
+Steps:
+1. Put the dog on the floor with about 2 m of clear space in front of it. Mark where its
+   nose is with tape or a coin.
+2. Switch the dog on, then within a few seconds run:
+   `uv run robodog dog-test --plan timing --pair`
+3. At each step, press Enter, watch, then type what you measured, e.g. `62 cm, drifted
+   left`. For the turns, estimate the angle (a quarter turn = 90°). Put the dog back on its
+   mark before each step.
+4. The last movement step sends "forward" for 1 s and then **only releases the button** (no
+   Stop). Note whether the dog stops by itself, finishes a step, or keeps walking. If it
+   keeps walking, just press Enter on the final STOP step, or switch the dog off.
+
+**Safety:** keep a hand near the power switch. Every step also has a 1-4 s timer.
+
+**Send back:** nothing extra. Your notes are saved to `data/sessions/` automatically.
+
+**Answers:**
+
+
+## H23. Dash cam over USB with the iPhone's cable (5 minutes)
+
+*Why:* the iPhone appeared on the laptop, so its cable carries data. The cable you used for the
+dash cam may only carry power, which would explain why the laptop saw nothing.
+
+Steps:
+1. Look at the iPhone cable's phone end. Is it **USB-C** (oval, symmetric)? If it's Lightning
+   (thin and flat), write that in the answers and skip this task.
+2. Run `just usb-watch dashcam-iphonecable`.
+3. Plug the iPhone cable into the laptop (the same port as before), then into the dash cam.
+   Watch the dash cam screen. If a menu appears, choose **PC camera** (or "PCCAM" / "Webcam"),
+   then type a note with what you chose and press Enter.
+4. If nothing happens, switch the dash cam off and on while it's plugged in, and type a note.
+5. Wait 30 seconds, then press Ctrl-C.
+
+**Send back:** the camera screen (a photo, if anything appeared) and the answers below.
+
+**Answers:**
+
+
+## H24. Can the laptop move single legs? (10 minutes)
+
+*Why:* the app's "Program" screen sets each leg to one of six angles. If the dog obeys, we get
+fine control for poses, small steps and getting up. Nobody knows yet whether the Atlas reacts.
+
+Steps:
+1. Hold the dog in the air, or lay it on its side, so the legs can move freely.
+2. Switch it on, then run `uv run robodog dog-test --plan legs --pair`.
+3. Each step holds a pose for 3 s. Note which legs moved and which way, e.g. `front left
+   swung forward ~90°`, or `nothing`.
+
+**Send back:** nothing extra (your notes are saved).
+
+**Answers:**
+
+
+## H25. Every trick, one by one (10 minutes, fun)
+
+*Why:* to confirm what each trick does on this dog. Two of them still have guessed names
+("coquetry" and "blessing").
+
+Steps:
+1. Dog on the floor with some space, switched on.
+2. Run `uv run robodog dog-test --plan tricks --pair`.
+3. After each trick finishes, describe it in a few words.
+
+**Answers:**
+
+
+## H26. Photos of both cameras (5 minutes)
+
+*Why:* a socket I don't know about (micro-HDMI, AV) would be another route to live video, and
+the "Version" screens often name the chip.
+
+Steps:
+1. Photograph **every side** of the action cam, with any covers or flaps opened, close enough
+   to read small labels.
+2. Photograph every side of the dash cam the same way.
+3. Dash cam: in the settings menu, open **Version** and photograph the screen (your
+   `dashcam-menu-4.jpg` shows where it is).
+4. Action cam: press Power/mode until you reach Settings, open **Version** and photograph it.
+   If you see a setting like "USB mode", "PC camera" or "TV mode", photograph that too.
+5. Put the photos in `docs/hardware/photos/`.
+
+**Answers:**
+
+
+(H21, the microSD card, is still open. When it arrives, tell me and I'll write the card tests.)
+
+---
+
+# Round 3 (2026-12-23): done (answers below)
+
+**Outcome:** dog control confirmed on hardware (H16, H17); no camera found over Wi-Fi or USB (H18-H20); card on its way (H21).
 
 Thank you for round 2, and understood: **no new cameras. We make the ones you have work.** Here
 is what your results told me and what I changed:
@@ -61,6 +179,23 @@ Steps:
 **Send back:** the nRF Connect screenshot (into `docs/hardware/photos/`), and the terminal
 output of steps 1-3 (copy-paste is fine).
 
+1 output:
+```
+uv run robodog ble-beacon
+Broadcasting for 60 s with profile 'fast'.
+In nRF Connect on the iPhone (Scanner tab, pull down to refresh), look for a
+device with the strongest signal whose 'Manufacturer data' shows company
+0x0006 (Microsoft) and data 0x000CD022CC98A653417DCB952BBB6BBDADA69EC2D2111A
+(iPhones may show a random name like 'N/A' and a random identifier.)
+stopped
+```
+
+I saw the device in nRF Connect and it showed the same data string (screenshot in
+`docs/hardware/photos`). 
+
+2 output: the dog connected and I answered the questions from the script. In session 
+`20261223T134941Z.jsonl`. 
+
 ## H17. Let the laptop listen to the iPhone app driving the dog (10 minutes)
 
 *Why:* your iPhone app **does** control the dog. iPhones aren't allowed to send the kind of
@@ -85,6 +220,8 @@ Steps:
 **Send back:** just tell me it's done; the files are saved in `data/ble-records/` and
 `data/raw/`.
 
+BLE session stored in `20261223T135423Z-iphone-app.jsonl`
+
 ## H18. Does the dash cam have Wi-Fi at all? (10 minutes)
 
 *Why:* if it has a hotspot, it can stream video over Wi-Fi. This test joins **nothing** (your
@@ -105,6 +242,9 @@ Steps:
 
 **Send back:** the menu photos (into `docs/hardware/photos/`) and anything marked `***`.
 
+Ran the script and recorded left, M, right, and OK button presses. Pictures are included
+in `docs/hardware/photos/`.
+
 ## H19. Dash cam as a USB webcam (10 minutes)
 
 *Why:* most dash cams turn into a webcam ("PC camera") when connected to a computer.
@@ -123,6 +263,12 @@ Steps:
 6. Leave it 30 seconds, then Ctrl-C.
 
 **Send back:** what the camera screen showed (a photo is perfect), and the terminal output.
+
+1. USB-C. The included cable goes into a circle car charger port, but I have a USB to
+   USB-C cord if needed (I attached it to a power bank for testing).
+2-5. The dash cam powers on once being plugged in. No message about using PC storage was
+shown.
+5. Did this, and no difference.
 
 ## H20. Action cam as a USB webcam, and finding a data cable (15 minutes)
 
@@ -145,6 +291,9 @@ Steps:
 5. Ctrl-C when done.
 
 **Send back:** the terminal output, and photos of any menu the camera showed.
+
+Tested with 3 cords, and none of them showed up. I also tested plugging my phone in, and
+that showed an output (noted). Saved in `20261223T141844Z-actioncam/`.
 
 ## H21. A microSD card (purchase, about $8)
 

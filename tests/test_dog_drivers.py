@@ -194,3 +194,36 @@ async def test_fengma_pairing_sends_match_code(monkeypatch):
     kinds = [x["cmd"] for x in radio.decoded()]
     assert kinds == [fm.CMD_DATA, fm.CMD_PAIR, fm.CMD_DATA]
     assert sleeps == [3]
+
+
+async def test_fengma_leg_pose_like_program_screen():
+    """LegPose -> four 1-6 codes in bytes 14-15, held 3 s, then released (app behaviour)."""
+    from robodog.dog.commands import LegPose
+
+    radio = FakeRadio()
+    clock = SimClock()
+    dog = FengmaDog(app_id=bytes([9, 8, 7, 6]), broadcaster=radio, clock=clock)
+    async with dog:
+        dog.leg_pose(LegPose(front_left=90, front_right=31, back_left=-55, back_right=0))
+        await clock.sleep(2.0)
+        assert radio.decoded()[-1]["fields"][:2] == (0x24, 0x16)
+        await clock.sleep(1.5)
+        assert radio.decoded()[-1]["fields"] == (0, 0, 0, 0, fm.Action.NONE)
+
+
+async def test_every_dog_test_plan_step_runs():
+    """The guided hardware test plans (robodog dog-test --plan ...) must not crash mid-test."""
+    from robodog.cli import _dog_test_plans
+
+    radio = FakeRadio()
+    clock = SimClock()
+    dog = FengmaDog(app_id=bytes([9, 8, 7, 6]), broadcaster=radio, clock=clock)
+    async with dog:
+        plans = _dog_test_plans(dog)
+        assert set(plans) == {"first", "tricks", "legs", "timing"}
+        for steps in plans.values():
+            assert steps[-1][0] == "STOP"  # every plan ends with the dog stopped
+            for _label, action in steps:
+                action()
+                await clock.sleep(5.0)
+    assert all(x["crc_ok"] for x in radio.decoded())

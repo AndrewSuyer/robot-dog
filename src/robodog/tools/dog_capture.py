@@ -93,3 +93,44 @@ def analyze(path: Path) -> list[dict]:
             for h in fm.search_packets(pkt):
                 hits.append({"t": ts, "from": "?", "source": "hci", **h})
     return hits
+
+
+def commands_in_accumulated_uuids(entries: list[dict]) -> list[dict]:
+    """Recover which button commands an iOS sender transmitted, from BlueZ's UUID set.
+
+    BlueZ reports a device's service UUIDs as a growing, de-duplicated set, so after the first
+    packet only never-before-seen 2-byte chunks are added and later packets can't be read
+    directly. Instead: take the first packet found (its position gives the layout and the
+    bytes around it), then encode every candidate command in that layout and keep those whose
+    chunks are *all* in the set, with the time the last of them first appeared.
+    """
+    first_seen: dict[bytes, float] = {}
+    base = None
+    for e in entries:
+        if not e.get("uuids"):
+            continue
+        for u in e["uuids"]:
+            first_seen.setdefault(uuid_bytes(u), e["t"])
+        if base is None:
+            blob = b"".join(uuid_bytes(u) for u in e["uuids"])
+            hits = fm.search_packets(blob)
+            if hits:
+                base = (blob, hits[0])
+    if base is None:
+        return []
+    blob, h = base
+    prefix, suffix = blob[: h["start"]], blob[h["start"] + 22 :]
+    found = []
+    for action in range(26):
+        for flags in (0x00, 0x01, 0x02, 0x10, 0x20, 0x80):
+            for data2 in (0, 4):
+                st = fm.ButtonState(action=action, flags=flags, data2=data2)
+                pkt = fm.encode_packet(
+                    h["app_id"], fm.CMD_DATA, st.fields(), h["channel"], h["pdu_offset"]
+                )
+                b = prefix + pkt + suffix
+                chunks = [b[i : i + 2] for i in range(0, len(b), 2)]
+                if all(c in first_seen for c in chunks):
+                    t = max(first_seen[c] for c in chunks)
+                    found.append({"t": t, "action": action, "flags": flags, "data2": data2})
+    return sorted(found, key=lambda f: f["t"])

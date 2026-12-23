@@ -84,3 +84,10 @@ def test_search_finds_packet_at_any_layout():
         assert h["start"] == 5
         assert h["app_id"] == app_id and h["fields"][4] == fm.Action.FORWARD
     assert fm.search_packets(bytes(40)) == []
+
+
+def test_leg_code_snaps_to_app_angles():
+    assert [fm.leg_code(a) for a in (0, 30, 60, 90, 120, -60)] == [1, 2, 3, 4, 5, 6]
+    assert fm.leg_code(300) == 6  # the app draws -60 deg as a 300 deg rotation
+    assert fm.leg_code(14) == 1 and fm.leg_code(16) == 2
+    assert fm.leg_code(179) == 5  # nearest of the six (120 is 59 away, -60 is 121)

@@ -126,9 +126,9 @@ class FengmaDog(DogDriver):
         elif isinstance(kind, Trick):
             self._set(TRICK_STATES[kind], PRESS_SECONDS)
         elif isinstance(kind, LegPose):
-            raise NotImplementedError(
-                "leg poses: the app never sends them; use send_raw() with ButtonState.legs"
-            )
+            # Like the app's Program screen: hold the pose codes for 3 s, then release.
+            fl, fr, bl, br = (fm.leg_code(a) for a in kind.as_tuple())
+            self._set(fm.ButtonState(legs=(fl, fr, bl, br)), fm.LEG_HOLD_SECONDS)
 
     def _poll_backend(self) -> None:
         if self.clock.now() >= self._release_at:

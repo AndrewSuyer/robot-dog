@@ -1,0 +1,21 @@
+{"type": "meta", "utc": "2026-12-23T13:49:41.377834+00:00", "driver": "fengma", "command": "dog-test"}
+{"type": "command", "t": 24063.886811515, "source": "connect", "motion": "stop"}
+{"type": "command", "t": 24069.68294963, "source": "api", "trick": "light"}
+{"type": "observation", "step": "light toggle (eyes/side lights should change)", "note": "The orange lights on the sides of the dog started doing a back and forth animation"}
+{"type": "command", "t": 24104.173304707, "source": "api", "trick": "light"}
+{"type": "observation", "step": "light toggle again", "note": "The lights on the side turned yellow and went static on"}
+{"type": "command", "t": 24119.367289546, "source": "api", "motion": "stop"}
+{"type": "observation", "step": "STOP", "note": "the lights on the side now are in a fading animation between yellow, orange, and red"}
+{"type": "command", "t": 24146.316467925, "source": "api", "trick": "greet"}
+{"type": "observation", "step": "greet (a short canned action + sound)", "note": "it did hte started dialog (\"Hi, I am ...\") and waved its arm, similar to what it does when you turn it on normally"}
+{"type": "command", "t": 24192.271662423, "source": "api", "motion": "stop"}
+{"type": "observation", "step": "STOP", "note": "same as last stop"}
+{"type": "command", "t": 24204.369934625, "source": "api", "motion": "forward", "hold": 1.0}
+{"type": "command", "t": 24205.388115732, "source": "deadman", "motion": "stop"}
+{"type": "observation", "step": "forward for 1 s (hold the dog or give it room)", "note": "moved forward for 1 s"}
+{"type": "command", "t": 24214.035681586, "source": "api", "motion": "turn_left", "hold": 1.0}
+{"type": "command", "t": 24215.061706232, "source": "deadman", "motion": "stop"}
+{"type": "observation", "step": "turn left for 1 s", "note": "moved left for 1 s"}
+{"type": "command", "t": 24219.458602023, "source": "api", "motion": "stop"}
+{"type": "observation", "step": "STOP", "note": "same as other stops"}
+{"type": "command", "t": 24224.669214324, "source": "close", "motion": "stop"}

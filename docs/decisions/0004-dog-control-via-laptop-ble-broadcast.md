@@ -1,6 +1,6 @@
 # 0004: Control the dog by BLE broadcast from the laptop
 
-Date: 2026-12-22 · Status: Accepted (pending the first hardware test, H10)
+Date: 2026-12-22 · Status: Accepted, **confirmed on the real dog 2026-12-23** (H16, H17)
 
 ## Context
 Decompiling the FENG MA app showed the dog has no Bluetooth stack. The app disguises

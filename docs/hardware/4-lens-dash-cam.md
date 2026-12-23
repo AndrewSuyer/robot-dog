@@ -24,6 +24,8 @@ Nothing in this document has been tested on the owner's unit.
 | 2026-12-23 | Owner: buttons | Keys are **power, left, M, right, OK** (no Up/Down). Left: nothing. Right: cycles the 3 camera views. M: cycles video/photo/playback; long-press M opens settings. OK: "Prompt. No Card". Long-press of each key: only M does anything | The manual's "long-press DOWN" doesn't map to a key on this unit. **[Confirmed]** |
 | 2026-12-23 | Owner: settings menu | No Wi-Fi entry seen | Combined with the manual's "WIFI products download the app (non-WIFI products don't need to)", this unit may be the **non-Wi-Fi variant**. To be settled by `wifi-watch` (H18) and menu photos. **[Inferred]** |
 | 2026-12-23 | `cam-probe` | Crashed before scanning: host `nmcli` loaded the dev shell's glibc (`GLIBC_2.43 not found`) | Our bug (fixed: `tools/proc.py`). Says nothing about the camera. **[Confirmed]** |
+| 2026-12-23 | Owner: full settings menu (`photos/dashcam-menu-1..4.jpg`) | Resolution, photo resolution, cyclic record, white balance, EV, motion detection, audio, parking wake, date tag, G-sensor, beep, date format, time, auto power-off, language, flicker, screen saver, format, reset, version. **No Wi-Fi, USB or PC-camera item** | Non-Wi-Fi variant **[Confirmed]** |
+| 2026-12-23 | `usb-watch` (H19), USB-A to USB-C cord | Camera powers on, no USB menu, **nothing enumerated** | Cable not proven to carry data; retry with the iPhone's proven cable (H23) and with an SD card **[Unknown]** |
 
 ## 1. Summary for an agent starting cold
 

@@ -4,8 +4,9 @@ Decoded 2026-12-22 by static analysis of the Android app `com.frank.fengma` 1.0.
 `http://app.lieguikeji.com/fengma.apk`, 83 951 848 bytes, sha256
 `afc548ba3d83456e78608fb6235e09d636d09da3c807200480a274fa52f5397a`, decompiled with jadx 1.5.7).
 The APK and decompiled code are not committed (`data/apk/`, git-ignored). Implementation:
-`src/robodog/dog/protocols/fengma.py`. Status: **reproduced byte-for-byte against the app's own
-code, not yet tested on the dog.**
+`src/robodog/dog/protocols/fengma.py`. Status: **[Confirmed] on the real dog (2026-12-23)**, two ways: the dog obeys the
+laptop's broadcasts (H16: light, greet, forward, turn, stop), and a capture of the owner's
+iPhone app matches our encoder byte for byte (H17, see "The iPhone version" below).
 
 ## The short version
 
@@ -48,7 +49,7 @@ The app's `AdvData.CreateData` builds 22 bytes (indices into the array):
 | 8 | Command: `D0` = pairing ("match code"), `E0` = button state |
 | 9 | `54`: "mid", a fixed model id |
 | 10-13 | App ID: 4 random bytes (1-255) chosen once per phone install |
-| 14-15 | Leg positions, one nibble per leg (the SDK has this; no app screen uses it) |
+| 14-15 | Leg poses, one nibble per leg: byte 14 = front-left + 16 x front-right, byte 15 = back-left + 16 x back-right (the "Program" screen; see below) |
 | 16 | "data2": `04` with music |
 | 17 | "data3": flag bits. `01` music, `02` programming mode, `10` study, `20` AI, `80` light |
 | 18 | "data4": the held button. See the table below |
@@ -91,10 +92,42 @@ data3 `01`. Programming mode adds `02` to data3.
 - Voice commands hold an arrow for 3 s.
 - Pairing: the match-code packet for 3 s, then the app assumes it's connected. There is no reply.
 
-## Open questions (need the real dog)
+## Leg poses (the app's "Program" screen)
 
-1. When does the dog accept pairing: only just after power-on, or at any time?
-2. Does it remember the pairing across power cycles?
-3. Does it stop when the button is released (data4 `0`), or only on Stop (`1`)?
-4. Do the leg-nibble bytes do anything?
-5. What range and reliability does the laptop's radio achieve?
+Found 2026-12-23 in `ProgramActivity` (its "Run" coroutine had to be decompiled with jadx
+`--show-bad-code`). The screen shows four legs; tapping one cycles it through codes 1-6, drawn
+as rotations of 0, 30, 60, 90, 120 and 300 degrees (300 = -60). "Save" stores the four codes as
+one step; "Run" plays the steps:
+
+1. `controlLeg`: an `E0` packet with the codes in bytes 14-15 and data2/3/4 = 0;
+2. wait 3 s; between steps send all zeros and wait 1 s;
+3. after the last step: Stop (data4 `1`) for 1 s, then all zeros.
+
+Implemented as `FengmaDog.leg_pose(LegPose(...))` (angles snap to the nearest code). Whether the
+real dog reacts, and which way a positive angle turns a leg, is **[Unknown]**: the test is
+`robodog dog-test --plan legs` (H22).
+
+## The iPhone version
+
+iOS doesn't let apps put manufacturer data in advertisements, so the iPhone app hides the same
+22 bytes in a list of **16-bit service UUIDs** instead (13 UUIDs = 26 bytes, little-endian):
+`02 0B 0B` + 22-byte packet + `00`. The packet therefore sits at a different place in the
+advertising PDU (offset **16** instead of 13), so it is whitened from offset 16; the channel is
+still 39. Verified on the owner's capture (`data/ble-records/20261223T135423Z-iphone-app-dog-only.jsonl`,
+regression test `test_real_iphone_capture_matches_encoder`): pairing packets, then forward,
+release, turn left and greet, in the order the owner pressed them, every one equal to what
+`fengma.encode_packet` produces. **[Confirmed]**
+
+Analysis trick: BlueZ reports a device's UUIDs as an ever-growing, de-duplicated set, not per
+packet. So instead of reading each packet, we encode every candidate command and check that all
+of its 2-byte chunks have appeared (`dog_capture.commands_in_accumulated_uuids`).
+
+## Answers from the real dog (2026-12-23)
+
+1. Pairing at power-on works (owner: `dog-test --pair` with the dog switched on just before).
+   Whether pairing is needed again after a power cycle: **[Unknown]**.
+2. Stop works and visibly changes the side-light animation. **[Confirmed]**
+3. Arrow commands with the deadman (Stop sent at the end) work. Whether release-only (data4 `0`)
+   stops the dog: **[Unknown]**, tested by `dog-test --plan timing` (last step).
+4. Leg nibbles: see above, **[Unknown]**.
+5. Range: **[Unknown]**; the laptop worked across a room.

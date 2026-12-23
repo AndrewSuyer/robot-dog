@@ -96,6 +96,21 @@ class Flag(IntEnum):
 
 MUSIC_DATA2 = 0x04  # byte 16 value accompanying Flag.MUSIC
 
+# Leg poses (app "Program" screen, ProgramActivity/ProgramViewModel/BlueUtil.controlLeg):
+# each leg gets a code 1-6, drawn on screen as these rotations of the leg picture
+# (300 deg = -60 deg). 0 = "no leg command". The app sends the four codes in bytes 14-15
+# (low nibble = left leg, high nibble = right leg; byte 14 front, byte 15 rear) with action 0,
+# holds them for 3 s, then releases. Which way "positive" turns the real leg is [Unknown].
+LEG_ANGLES_DEG = (0, 30, 60, 90, 120, -60)
+LEG_HOLD_SECONDS = 3.0
+
+
+def leg_code(angle_deg: float) -> int:
+    """Snap an angle to the nearest pose the app can express and return its code (1-6)."""
+    a = (angle_deg + 180) % 360 - 180
+    best = min(range(6), key=lambda i: abs((a - LEG_ANGLES_DEG[i] + 180) % 360 - 180))
+    return best + 1
+
 
 @dataclass(frozen=True)
 class ButtonState:
@@ -104,8 +119,8 @@ class ButtonState:
     action: int = Action.NONE  # byte 18
     flags: int = 0  # byte 17
     data2: int = 0  # byte 16 (music uses 0x04)
-    # Per-leg positions (bytes 14-15, one nibble each). The app's SDK can send these
-    # (BlueUtil.controlLeg) but no screen in FENG MA uses them, so the dog may ignore them.
+    # Per-leg pose codes (bytes 14-15, one nibble each; see LEG_ANGLES_DEG), order
+    # front-left, front-right, back-left, back-right. Sent by the app's "Program" screen.
     legs: tuple[int, int, int, int] = (0, 0, 0, 0)
 
     def fields(self) -> tuple[int, int, int, int, int]:

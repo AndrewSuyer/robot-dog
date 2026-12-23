@@ -1,6 +1,6 @@
 # Master plan
 
-Living document. Last revised 2026-12-22 (logbook entry 002). Status markers: ✅ done ·
+Living document. Last revised 2026-12-23 (logbook entry 005). Status markers: ✅ done ·
 🔄 in progress · ⏳ blocked on hardware/human · ⬜ not started.
 
 ## 1. Where we stand
@@ -89,23 +89,26 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ Repo layout, CLAUDE.md, master plan, logbook, ADRs, hardware questions for the human
 - ✅ BLE scan/diff/inspect tool; Rapidpower packet codec with tests
 
-### Phase 1: Identify the real interfaces 🔄
+### Phase 1: Identify the real interfaces ✅ dog / 🔄 cameras
 - ✅ Decompiled the FENG MA APK: full protocol, encoder verified byte-for-byte (ADR 0004)
 - ✅ H1 BLE scan: the dog is silent (explained by the decompile)
 - ✅ H3/H4 action cam: no Wi-Fi; no USB enumeration yet → H12 (data cable, microSD card)
 - ✅ Dash cam QR code → Viidure app; long-press DOWN for the hotspot
-- ⏳ H10 first contact with the dog from the laptop
-- ⏳ H11 dash cam probe (`just cam-probe`, read-only, Ethernet keeps the internet up)
+- ✅ H10/H16 first contact: the dog obeys the laptop; H17 iPhone capture matches the encoder
+- ✅ H11/H18 dash cam: no Wi-Fi at all (menu photos). USB: nothing yet (H19) → H23 proven cable
+- ⏳ SD card (H21), then webcam mode on both cameras; options: `docs/hardware/camera-direct-access.md`
 - ⬜ If the Viidure API doesn't match, decompile the Viidure APK
 - Exit: a confirmed command for "Stop" and "Forward", and one live frame from each camera.
 
-### Phase 2: Dog control library + simulator v0 ✅ (software) / ⏳ (real-dog test)
+### Phase 2: Dog control library + simulator v0 ✅ (confirmed on the real dog 2026-12-23)
 - ✅ `DogDriver` base; `SimDog` (noisy unicycle model, room with obstacles, collisions)
-- ✅ `FengmaDog`: real dog via BlueZ broadcast advertising (untested on the dog)
+- ✅ `FengmaDog`: real dog via BlueZ broadcast advertising (works; fallbacks + diagnosis)
+- ✅ Leg poses from the app's Program screen (`LegPose`); ⏳ does the dog obey? (H24)
+- ✅ Guided test plans `dog-test --plan first|tricks|legs|timing` (H22, H24, H25)
 - ✅ Safety: Stop on connect/close/exception, deadman timer, latched teleop with heartbeat
 - ✅ Keyboard teleop (`just sim-teleop`, `just teleop`), guided first test (`just dog-test`)
 - ✅ Session recorder (JSONL), `Clock` abstraction for instant deterministic sim tests
-- ⬜ Calibrate the sim and `MotionCalibration` from real measurements (needs H10 + Phase 4)
+- ⏳ Calibrate the sim from real measurements: tape-measure speeds (H22) now, camera later
 
 ### Phase 3: Cameras 🔄
 - ✅ `CameraSource` protocol; backends: UVC/OpenCV (also files/RTSP), sim. ⬜ Jieli CTP / Viidure (after H11)

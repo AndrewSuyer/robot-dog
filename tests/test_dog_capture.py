@@ -46,3 +46,23 @@ def test_finds_packet_in_btsnoop(tmp_path):
     out.write_bytes(b"btsnoop\0" + struct.pack(">II", 1, 1002) + rec)
     hits = dc.analyze(out)
     assert hits and hits[0]["fields"][4] == fm.Action.TURN_LEFT
+
+
+def test_real_iphone_capture_matches_encoder():
+    """Owner's iPhone FENG MA app (2026-12-23), recorded by the laptop while driving the dog.
+
+    The app packs the 22 bytes into 16-bit service UUIDs (iOS can't send manufacturer data):
+    payload at PDU offset 16, whitened for channel 39. The buttons pressed, in order, were
+    forward, (release), left, greet; our encoder reproduces each of them exactly.
+    """
+    from pathlib import Path
+
+    path = Path(__file__).parent / "data" / "iphone-app-capture.jsonl"
+    hits = dc.analyze(path)
+    assert hits and {(h["pdu_offset"], h["channel"]) for h in hits} >= {(16, 39)}
+    assert {h["cmd"] for h in hits} == {fm.CMD_PAIR}
+    entries = [json.loads(line) for line in path.read_text().splitlines()]
+    cmds = dc.commands_in_accumulated_uuids(entries)
+    actions = [c["action"] for c in cmds]
+    assert actions == [fm.Action.FORWARD, fm.Action.NONE, fm.Action.TURN_LEFT, fm.Action.GREET]
+    assert all(c["flags"] == 0 and c["data2"] == 0 for c in cmds)

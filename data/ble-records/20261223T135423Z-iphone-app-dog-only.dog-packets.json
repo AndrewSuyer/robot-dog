@@ -1,0 +1,28 @@
+{
+  "packets": 5,
+  "app_ids": [
+    "58286be7"
+  ],
+  "layouts": [
+    {
+      "source": "uuids",
+      "pdu_offset": 16,
+      "channel": 39,
+      "count": 5
+    }
+  ],
+  "commands": [
+    {
+      "cmd": "d0",
+      "fields": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "action": 0,
+      "count": 5
+    }
+  ]
+}
