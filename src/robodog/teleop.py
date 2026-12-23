@@ -4,6 +4,13 @@ Terminals report key presses but not key releases, so arrows *latch*: press ↑ 
 keeps walking until you press Space (stop) or another arrow. While a motion is latched, this
 UI renews the driver's deadman every 0.2 s; if the UI hangs or crashes, the dog stops anyway.
 
+Holding a key down makes the terminal *auto-repeat* it (~30 presses/s after a ~0.5 s delay).
+Those repeats must not change anything: an earlier version treated "same arrow again" as stop,
+so holding ↑ toggled walk/stop/walk and the dog moved in short bursts (owner report,
+2026-12-23, on a hardwood floor). Now a repeated arrow just keeps the motion going. For true
+hold-to-drive (stop the moment you let go), use the web dashboard: browsers report key
+releases.
+
 For the simulator it also draws a top-down map of the room.
 """
 
@@ -43,7 +50,7 @@ TRICK_KEYS: dict[str, Trick] = {
 }
 
 HELP = [
-    "arrows: walk / turn (latched)   space: STOP   q: quit",
+    "arrows: walk / turn (keeps going)   space: STOP   q: quit",
     "  ".join(f"{k}:{t.value}" for k, t in list(TRICK_KEYS.items())[:8]),
     "  ".join(f"{k}:{t.value}" for k, t in list(TRICK_KEYS.items())[8:]),
 ]
@@ -70,14 +77,11 @@ class Teleop:
             self.dog.stop(source="teleop")
             self.last = "stop"
         elif key in ARROWS:
+            # A repeat of the latched arrow (keyboard auto-repeat) just renews the motion.
             motion = ARROWS[key]
-            if self.latched is motion:  # pressing the same arrow again stops
-                self.latched = Motion.STOP
-                self.dog.stop(source="teleop")
-            else:
-                self.latched = motion
-                self.dog.move(motion, source="teleop")
-            self.last = self.latched.value
+            self.latched = motion
+            self.dog.move(motion, source="teleop")
+            self.last = motion.value
         elif 0 <= key < 256 and chr(key) in TRICK_KEYS:
             self.latched = Motion.STOP
             trick = TRICK_KEYS[chr(key)]

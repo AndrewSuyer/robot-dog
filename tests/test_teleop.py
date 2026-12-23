@@ -45,13 +45,20 @@ async def test_without_heartbeat_deadman_stops_and_unlatches():
         assert t.latched is Motion.STOP
 
 
-async def test_same_arrow_twice_stops_and_trick_keys_work():
+async def test_held_arrow_autorepeat_is_continuous_and_trick_keys_work():
+    """Regression: holding ↑ auto-repeats the key; that must not toggle walk/stop."""
     clock = SimClock()
     dog = sim(clock)
     t = Teleop(dog)
+    issued = []
+    dog.add_listener(issued.append)
     async with dog:
-        t.handle_key(curses.KEY_UP)
-        t.handle_key(curses.KEY_UP)
+        for _ in range(30):  # ~1 s of auto-repeat at 30 Hz
+            t.handle_key(curses.KEY_UP)
+            await clock.sleep(1 / 30)
+            assert dog.motion is Motion.FORWARD
+        assert not [c for c in issued if c.source == "teleop" and c.kind is Motion.STOP]
+        t.handle_key(ord(" "))
         assert dog.motion is Motion.STOP
         t.handle_key(ord("d"))
         assert dog.model.state.trick is Trick.DANCE

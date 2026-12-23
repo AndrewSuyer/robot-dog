@@ -1,0 +1,708 @@
+{"type": "meta", "utc": "2026-12-23T20:04:09.641034+00:00", "driver": "fengma", "command": "teleop"}
+{"type": "command", "t": 30007.077060733, "source": "connect", "motion": "stop"}
+{"type": "command", "t": 30011.661150819, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30011.752914848, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30011.966188464, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.17860143, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.269161832, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30012.299915532, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.361309, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30012.393071334, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.393268361, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.423858863, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30012.454994204, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.516437425, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30012.547170749, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.578773963, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30012.641450263, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.672799968, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30012.704105027, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.734818468, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30012.796239456, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.827831871, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30012.858904316, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.921385743, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30012.952937628, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30012.983830545, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.014812825, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.045509873, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.075832637, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.10654119, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.137474633, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.19836778, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.229828495, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.260958022, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.261147355, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.323384221, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.354939708, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.387024463, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.417511103, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.479623602, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.510496906, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.541381008, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.572388373, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.634099525, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.664909744, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.695625416, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.758460767, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.789881946, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.820878728, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.882011238, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.913474274, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.913680201, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30013.944704188, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30013.97613953, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.038288215, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.069944799, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.100721146, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.162338776, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.193203102, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.223980382, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.254595912, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.31652389, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.34754369, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.3789614, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.44029843, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.471892605, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.503863036, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.534936036, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.56562505, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.597105274, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.628632192, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.659545915, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.721223769, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.751961553, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.782967192, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.783174709, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.814801786, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.877225918, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30014.907935642, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30014.938932358, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.001642115, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.033668616, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.065816608, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.097018298, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.159490168, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.190945662, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.222654986, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.253855112, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.316309109, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.346844961, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.378805115, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.441139023, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.441322113, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.472678751, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.503701128, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.534704137, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.596083578, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.627636957, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.658897061, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.659085777, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.722251032, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.753010854, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.784697429, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.815912785, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.878313275, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30015.910194949, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30015.940850288, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.00257981, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.033782876, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.064960745, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.095680907, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.157347066, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.188646037, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.220023792, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.28216575, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.312881182, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.313239313, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.344646197, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.375583348, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.437155043, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.46814949, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.499759504, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.561200369, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.593632046, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.625010182, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.656668462, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.718103648, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.749898719, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.78086981, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.812761293, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.874989627, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.905809667, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30016.93685172, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.967843905, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30016.998438271, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.030822788, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.062657199, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.094333406, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.156229927, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.187973292, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.18835585, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.219507768, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.281168243, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.313677965, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.344788989, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.375845558, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.438240941, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.469525526, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.500604029, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.562223426, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.593579607, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.624675029, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.655661345, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.71735207, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.748163005, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.779021504, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.842187312, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.842320879, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.872652867, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.903794754, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30017.935042438, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30017.99629699, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.028616863, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.06089989, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.06110144, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.122643258, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.15379835, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.185155452, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.215752362, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.277164347, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.308153363, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.339065495, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.401392922, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.4334257, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.464342871, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.495475889, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.558135024, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.589660589, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.620641961, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.682206477, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.713138042, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.713339427, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.744051641, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.77567466, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.838208771, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.868786108, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.899400806, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30018.960710916, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30018.992914259, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.023627642, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.05479283, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.1172281, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.149557534, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.180769789, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.24195855, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.273046162, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.30369466, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.335353281, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.366792071, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.397359814, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.428332881, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.459378155, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.520891061, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.552635428, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.584271561, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.584408683, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.615098296, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.67758862, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.708435917, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.739412592, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.800736758, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.831636942, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.86229984, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.89310757, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30019.954105307, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30019.984847323, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.016393292, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30020.079092513, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.110718273, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30020.142413802, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.173423883, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30020.236134467, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.236322115, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.267722251, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30020.299575584, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.361123552, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30020.392656193, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.423425811, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30020.454258434, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.454446797, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.517154295, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30020.548706354, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.579317652, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30020.640786542, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.672318393, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30020.704571317, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.73546337, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30020.798132234, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30020.829469281, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30023.303517867, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30023.455210026, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30023.667219103, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30023.879494348, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30023.909827674, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30023.941033459, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30023.971959469, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30024.033740204, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30024.065431451, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30024.096244368, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30024.09637601, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30024.157453791, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30024.188130481, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30024.219438668, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30024.250332561, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30024.311174416, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30024.342418974, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30024.373335585, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30024.434783264, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30024.466163106, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30025.838669078, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30026.022453135, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30026.237210451, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30026.449237492, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30026.661347469, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30026.874666566, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30027.086976509, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30027.20893275, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30029.290060455, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30029.444349009, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30029.65901383, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30029.873504602, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30029.904056402, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30029.935117647, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30029.96693476, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30030.028532811, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30030.060078825, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30030.090955371, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30030.091168423, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30030.121804703, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30030.18434474, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30030.215803041, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30030.24713244, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30030.308175869, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30030.338803805, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30030.370110481, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30030.40114382, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30030.462610512, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30030.493416353, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30030.525021049, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30030.586641311, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30030.618059444, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30032.144124608, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30032.237268345, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30032.451941374, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30032.664017916, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30032.7548198, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30032.786009294, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30032.847660787, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30032.878162671, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30032.878355347, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30032.909970835, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30032.97193022, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30033.09489251, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30033.308943225, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30033.431439113, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30034.681848557, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30034.804067795, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30035.015095841, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30035.226367976, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30035.286793691, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30035.317707471, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30035.378910522, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30035.409662784, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30035.440480242, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30035.50233126, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30035.533013524, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30035.563410161, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30035.625546225, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30035.656892853, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30035.657217112, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30035.688645783, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30035.719538368, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30035.781722264, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30036.115753386, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30036.298842277, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30036.512374994, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30036.725769196, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30036.940043963, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30037.153228973, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30037.365329823, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30037.577996127, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30037.789315532, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30038.002209963, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30038.2142722, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30038.425988293, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30038.637907722, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30038.789531055, "source": "teleop", "trick": "urinate"}
+{"type": "command", "t": 30041.762784953, "source": "teleop", "trick": "urinate"}
+{"type": "command", "t": 30064.514481888, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30064.545354332, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30064.758221452, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30064.970810867, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30065.18374247, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30065.396536161, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30065.609438048, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30065.821544812, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30066.03412424, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30066.246369612, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30066.459150764, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30066.671153646, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30066.883646025, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30067.095690241, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30067.307477751, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30067.519875403, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30067.732382118, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30067.945030049, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30068.158278148, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30068.371262824, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30068.583536605, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30068.79642563, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30069.008858967, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30069.221099543, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30069.433237495, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30069.645544003, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30069.85868372, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30070.071574335, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30070.283994035, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30070.496584733, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30070.707893673, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30070.920862661, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30071.13379703, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30071.346759789, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30071.559658239, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30071.772106631, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30071.984544102, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30072.197281663, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30072.409544976, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30072.621743011, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30072.834250397, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30073.046401018, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30073.258999585, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30073.471517074, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30073.683306607, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30073.895600374, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30074.10794137, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30074.320734763, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30074.532553066, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30074.744949287, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30074.957848082, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30075.170574677, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30075.382566613, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30075.594268256, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30075.806796956, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30076.019438014, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30076.231234554, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30076.442959993, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30076.65502916, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30076.776509253, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30078.438899031, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30078.560960908, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30078.773024398, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30078.985614887, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30079.197823482, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30079.409847551, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30079.621997176, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30079.833977312, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30080.046291445, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30080.259121011, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30080.471577666, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30080.683573084, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30080.895541273, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30081.107580244, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30081.319359699, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30081.531655568, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30081.7438791, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30081.955980073, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30082.168340211, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30082.380406001, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30082.592791274, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30082.805330209, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30083.017283632, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30083.229782756, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30083.442368217, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30083.654653904, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30083.867272228, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30084.079881844, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30084.292467715, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30084.504879446, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30084.717157112, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30084.929421848, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30085.142088756, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30085.3538367, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30085.56492549, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30085.776962132, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30085.989435288, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30086.202358058, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30086.414175337, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30086.626296178, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30086.838235095, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30087.049295253, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30087.260273467, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30087.471294496, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30087.682400509, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30087.894606565, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30088.106817278, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30088.319111906, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30088.531435891, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30088.743662357, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30088.955754812, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30089.16878179, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30089.381093216, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30089.593576457, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30089.806086683, "source": "teleop", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 30089.867050278, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30093.29221775, "source": "teleop", "trick": "patrol"}
+{"type": "command", "t": 30098.985116347, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30101.171431401, "source": "teleop", "trick": "music"}
+{"type": "command", "t": 30111.007909455, "source": "teleop", "trick": "music"}
+{"type": "command", "t": 30111.008597609, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30112.932029218, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30136.886654412, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30136.949933007, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30137.167551797, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30137.386313483, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30137.603490003, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30137.822343818, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30138.04280018, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30138.260596737, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30138.478189196, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30138.694819871, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30138.913117572, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30139.129278141, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30139.345853018, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30139.56358622, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30139.781702443, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30139.997104815, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30140.214959936, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30140.434456603, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30140.651306153, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30140.8693177, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30141.087149047, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30141.303388209, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30141.51758233, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30141.735212386, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30141.953131687, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30142.171600343, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30142.389404849, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30142.605675733, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30142.823194022, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30143.040665157, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30143.258787471, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30143.473379447, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30143.690135139, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30143.907054631, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30144.124307546, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30144.342115559, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30144.559915471, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30144.77722489, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30144.99567304, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30145.213704359, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30145.432927331, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30145.650273967, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30145.867635598, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30146.08660971, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30146.304520967, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30146.524056061, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30146.742137752, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30146.959360138, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30147.176624478, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30147.393239005, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30147.610285854, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30147.827329469, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30148.04541812, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30148.263739433, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30148.48114565, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30148.697585784, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30148.915563349, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30149.1325198, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30149.349592095, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30149.565374342, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30149.783675485, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30150.00116978, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30150.219497588, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30150.438195262, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30150.655260008, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30150.871950216, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30151.090825823, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30151.309274129, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30151.526418291, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30151.74498557, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30151.962134454, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30152.179734322, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30152.396626405, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30152.614842569, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30152.833321489, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30153.050465034, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30153.266693396, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30153.483881597, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30153.700761886, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30153.917543165, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30154.132144356, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30154.351366233, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30154.570232384, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30154.786219098, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30155.004136031, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30155.221501528, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30155.439073592, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30155.655379935, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30155.872907799, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30156.091985693, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30156.310092683, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30156.527447988, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30156.742976067, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30156.960387893, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30157.177513897, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30157.394139827, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30157.611899194, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30157.829123845, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30158.045485781, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30158.26444781, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30158.480890122, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30158.696166872, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30158.913995276, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30159.13203216, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30159.349168334, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30159.567584511, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30159.784414387, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30160.003180347, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30160.221225908, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30160.438606229, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30160.656580808, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30160.875563944, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30161.092709148, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30161.309325247, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30161.527340496, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30161.743330599, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30161.96227093, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30162.179318509, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30162.397756058, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30162.614635986, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30162.831868512, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30163.050398763, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30163.268911141, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30163.48717681, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30163.701915647, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30163.91849506, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30164.131562384, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30164.349261936, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30164.566375283, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30164.784498051, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30165.001258166, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30165.21889827, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30165.435225661, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30165.65269345, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30165.871032923, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30166.089911757, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30166.307749842, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30166.527214899, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30166.745364628, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30166.962581276, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30167.180179428, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30167.396259868, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30167.61228389, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30167.827488148, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30168.044176157, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30168.261527615, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30168.479712918, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30168.695179685, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30168.912895346, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30169.130042344, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30169.34621178, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30169.564319012, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30169.783391064, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30170.001930894, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30170.219544561, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30170.437639515, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30170.65629868, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30170.873346611, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30171.091769286, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30171.308447089, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30171.526599674, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30171.743891423, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30171.962679421, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30172.182026839, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30172.397554606, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30172.613973274, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30172.831933431, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30173.050335894, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30173.267281366, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30173.483986747, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30173.701106781, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30173.917836636, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30174.133495166, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30174.351188862, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30174.569469466, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30174.785192018, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30175.002503007, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30175.219185002, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30175.43638819, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30175.654084066, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30175.872881504, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30176.090914716, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30176.309564733, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30176.527454745, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30176.744340619, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30176.96213291, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30177.18023168, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30177.397323774, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30177.614436372, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30177.832407551, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30178.04946272, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30178.266506242, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30178.482745548, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30178.699286809, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30178.916381725, "source": "teleop", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 30178.947280704, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30179.134101224, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30179.351029423, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30179.567909065, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30179.786025265, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30180.00235608, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30180.221395449, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30180.439417932, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30180.656247549, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30180.872900202, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30181.091127014, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30181.309411129, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30181.526316972, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30181.745111751, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30181.965130924, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30182.183814805, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30182.401600357, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30182.617760966, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30182.835302621, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30183.052623944, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30183.270041889, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30183.48833661, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30183.703161609, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30183.921215675, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30184.138455055, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30184.355303949, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30184.572508271, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30184.789215237, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30185.007196262, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30185.225486149, "source": "teleop", "motion": "turn_right", "hold": 0.7}
+{"type": "command", "t": 30185.442634661, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30188.016709096, "source": "teleop", "trick": "coquetry"}
+{"type": "command", "t": 30196.328432728, "source": "teleop", "trick": "blessing"}
+{"type": "command", "t": 30199.246369254, "source": "teleop", "trick": "blessing"}
+{"type": "command", "t": 30212.548479012, "source": "teleop", "trick": "kungfu"}
+{"type": "command", "t": 30233.32196565, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30237.32176115, "source": "teleop", "trick": "patrol"}
+{"type": "command", "t": 30241.154417453, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30244.43797461, "source": "teleop", "trick": "light"}
+{"type": "command", "t": 30246.795350745, "source": "teleop", "trick": "light"}
+{"type": "command", "t": 30250.481577957, "source": "teleop", "trick": "get_down"}
+{"type": "command", "t": 30264.365358505, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30266.602509326, "source": "teleop", "trick": "sit_down"}
+{"type": "command", "t": 30273.579334363, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30284.476063436, "source": "teleop", "trick": "swim"}
+{"type": "command", "t": 30293.46911023, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30295.148546999, "source": "teleop", "trick": "urinate"}
+{"type": "command", "t": 30301.878393635, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30304.1925865, "source": "teleop", "trick": "coquetry"}
+{"type": "command", "t": 30319.219133506, "source": "teleop", "trick": "blessing"}
+{"type": "command", "t": 30326.466145788, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30328.042560556, "source": "teleop", "motion": "stop"}
+{"type": "command", "t": 30328.075895715, "source": "close", "motion": "stop"}
