@@ -137,6 +137,34 @@ class RobotSession:
         self.status.nav, self.status.nav_message = "running", f"going to ({x:.2f}, {y:.2f})"
         self._nav_task = asyncio.create_task(self._run_nav(x, y))
 
+    # ---------------------------------------------------------------- 360° look-around
+    @property
+    def view(self):
+        """The virtual view of a reframed 360° camera, or None for an ordinary camera."""
+        return getattr(self.camera, "view", None)
+
+    @property
+    def can_look_around(self) -> bool:
+        # Once calibrated, the view must stay exactly as it was when the room was measured.
+        return self.view is not None and self.tracker is None
+
+    def set_view(self, yaw: float, pitch: float, fov: float) -> None:
+        """Point the 360° camera's virtual view somewhere else (only while uncalibrated)."""
+        from dataclasses import replace
+
+        from robodog.camera.panorama import Reframer
+
+        if not self.can_look_around:
+            raise ValueError("no uncalibrated 360° camera to look around with")
+        view = replace(
+            self.view,
+            yaw_deg=float(yaw) % 360,
+            pitch_deg=max(-90.0, min(90.0, float(pitch))),
+            hfov_deg=max(20.0, min(150.0, float(fov))),
+        )
+        self.camera.view = view
+        self.camera.reframer = Reframer(view, self.camera.reframer.layout)
+
     async def start_show(self, walk: bool = True) -> None:
         """Run the demo show (robodog.demo.show). Stop, driving or a trick cancel it."""
         from robodog.demo import show
@@ -239,6 +267,14 @@ class RobotSession:
             "tracked": pose(self.tracked),
             "tracked_age": round(time.monotonic() - self.tracked_at, 2) if self.tracked else None,
             "has_camera": self.camera is not None,
+            "view": None
+            if self.view is None
+            else {
+                "yaw": self.view.yaw_deg,
+                "pitch": self.view.pitch_deg,
+                "fov": self.view.hfov_deg,
+                "adjustable": self.can_look_around,
+            },
             "can_navigate": self.tracker is not None,
             "nav": self.status.nav,
             "nav_message": self.status.nav_message,

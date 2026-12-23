@@ -75,3 +75,38 @@ def test_show_button_runs_the_demo_and_stop_cancels_it():
         ws.send_json({"type": "stop"})
         m = _state(ws, lambda m: m["nav"] == "idle" and m["motion"] == "stop")
         assert m["nav_message"] == "cancelled"
+
+
+def test_360_look_around_sliders_change_the_virtual_view():
+    """A reframed 360° camera without calibration can be pointed around from the browser."""
+    import numpy as np
+
+    from robodog.camera.panorama import ReframedSource, VirtualView
+    from robodog.camera.source import Frame
+    from robodog.sim.dog_model import DogModel
+    from robodog.sim.sim_dog import SimDog
+    from robodog.web.session import RobotSession
+
+    pano = np.zeros((512, 1024, 3), np.uint8)
+
+    class Pano:
+        name = "x3-fake"
+
+        def read(self):
+            time.sleep(0.02)
+            return Frame(pano, time.monotonic(), 1, self.name)
+
+        def close(self):
+            pass
+
+    def session():
+        cam = ReframedSource(Pano(), VirtualView(0, -90, 100, 320, 240))
+        return RobotSession(SimDog(model=DogModel()), camera=cam)
+
+    with TestClient(create_app(session)) as c, c.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        m = _state(ws, lambda m: m["view"] is not None)
+        assert m["view"]["adjustable"] and m["view"]["pitch"] == -90
+        ws.send_json({"type": "view", "yaw": 400, "pitch": -200, "fov": 70})
+        m = _state(ws, lambda m: m["view"]["fov"] == 70)
+        assert m["view"]["yaw"] == 40 and m["view"]["pitch"] == -90  # wrapped and clamped

@@ -41,6 +41,12 @@
     <div class="panel">
       <h2>Room camera <span class="hint">(magenta arrow = tracked marker)</span></h2>
       <img id="video" src="/video.mjpg" alt="no camera">
+      <div id="look" hidden>
+        <p class="hint">360° camera: look around (only until the room is calibrated)</p>
+        <label>turn <input id="yaw" type="range" min="0" max="359" value="0"></label>
+        <label>tilt <input id="pitch" type="range" min="-90" max="90" value="-90"></label>
+        <label>zoom <input id="fov" type="range" min="20" max="150" value="100"></label>
+      </div>
     </div>
     <div class="panel" style="margin-top:1rem">
       <h2>Status</h2>
@@ -139,6 +145,21 @@ function showState() {
   $("nav").textContent = `${state.nav}${state.nav_message ? ": " + state.nav_message : ""}`;
   $("cal").textContent = `forward ${state.calibration.forward_cm_s} cm/s, turn ${state.calibration.turn_deg_s}°/s`;
   $("log").innerHTML = state.commands.map(c => `<li>${c.t.toFixed(1)}  ${c.cmd}  (${c.source})</li>`).join("");
+  const v = state.view;
+  $("look").hidden = !(v && v.adjustable);
+  if (v && v.adjustable && !looking) { $("yaw").value = v.yaw; $("pitch").value = v.pitch; $("fov").value = v.fov; }
+}
+
+// ---- 360° look-around: send the sliders' values (at most ~10 per second)
+let looking = false, lookTimer = null;
+for (const id of ["yaw", "pitch", "fov"]) {
+  $(id).addEventListener("input", () => {
+    looking = true; clearTimeout(lookTimer);
+    lookTimer = setTimeout(() => {
+      send({type: "view", yaw: +$("yaw").value, pitch: +$("pitch").value, fov: +$("fov").value});
+      looking = false;
+    }, 100);
+  });
 }
 
 // ---- map: world x right, y up

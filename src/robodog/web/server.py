@@ -76,6 +76,8 @@ def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
             await session.drive(Motion(msg["motion"]))
         elif kind == "stop":
             await session.stop()
+        elif kind == "view":
+            session.set_view(msg["yaw"], msg["pitch"], msg["fov"])
         elif kind == "show":
             await session.start_show(walk=bool(msg.get("walk", True)))
         elif kind == "trick":
