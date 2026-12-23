@@ -22,6 +22,7 @@ Nothing in this document has been tested on the owner's unit.
 | 2026-12-22 | Up / Down buttons in video mode | Up = mute, Down = unmute; no Wi-Fi icon; no new network on the phone | **No Wi-Fi.** This is candidate A from §4.1 (Generalplus without Wi-Fi), matching the manual rather than the box. **[Confirmed for the button test; Inferred for the chip]** |
 | 2026-12-23 | Owner | The camera's port is **micro-USB**; the owner can't tell whether the cable carries data | Next: `usb-watch` with every micro-USB cable in the house (H20). Known Linux behaviour of cheap action cams: webcam mode appears only after choosing it on the camera, and the camera drops out unless the video device is read continuously; `usb-watch` does that. **[Sibling]** |
 | 2026-12-23 | `usb-watch` (H20), 3 micro-USB cables | **Nothing enumerated** with any of them; the owner's iPhone enumerated on the same port | Port fine; cables unproven; SD card pending (H21). Routes: `camera-direct-access.md` **[Unknown]** |
+| 2026-12-23 | Owner photos (`photos/action-cam-*.jpg`) | Ports: **micro-USB + microSD only; no HDMI socket** (the manual's "HDMI" is wrong for this unit). Battery labelled "LDL". Modes cycle **video (4K) → photo (12M, \"A\") → voice recorder (microphone) → playback (\"No Card\")**; clock unset (2026/02/24) | HDMI capture ruled out **[Confirmed]**; the voice-recorder mode is unusual, a firmware-family hint **[Inferred]** |
 
 Next tests: retry USB with a cable known to carry data (one used for phone file transfer) and
 with a microSD card inserted (one needs to be bought).

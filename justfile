@@ -114,3 +114,10 @@ voice-sim: voice-model
 
 voice-dog: voice-model
     uv run robodog voice --driver fengma --pair
+
+# Demo: a short narrated routine (lights, hello, walk, sit, dance, push-ups)
+show:
+    uv run robodog show --driver fengma --pair
+
+show-sim:
+    uv run robodog show --driver sim

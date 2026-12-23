@@ -26,6 +26,9 @@ Nothing in this document has been tested on the owner's unit.
 | 2026-12-23 | `cam-probe` | Crashed before scanning: host `nmcli` loaded the dev shell's glibc (`GLIBC_2.43 not found`) | Our bug (fixed: `tools/proc.py`). Says nothing about the camera. **[Confirmed]** |
 | 2026-12-23 | Owner: full settings menu (`photos/dashcam-menu-1..4.jpg`) | Resolution, photo resolution, cyclic record, white balance, EV, motion detection, audio, parking wake, date tag, G-sensor, beep, date format, time, auto power-off, language, flicker, screen saver, format, reset, version. **No Wi-Fi, USB or PC-camera item** | Non-Wi-Fi variant **[Confirmed]** |
 | 2026-12-23 | `usb-watch` (H19), USB-A to USB-C cord | Camera powers on, no USB menu, **nothing enumerated** | Cable not proven to carry data; retry with the iPhone's proven cable (H23) and with an SD card **[Unknown]** |
+| 2026-12-23 | `usb-watch` (H23) with a USB-C cable the owner knows carries data | **Nothing enumerated** | The USB-C port is probably power-only (common on 4-channel dash cams), or USB needs a card **[Inferred]** |
+| 2026-12-23 | Owner: Version screen | `7675-M70-8340 20260521 V1.0`; a web search found nothing for this string | Firmware dated 2026-05-21; platform still **[Unknown]** |
+| 2026-12-23 | Owner photos (`photos/dash-cam-*.jpg`) | Bottom edge: **TF** (microSD) slot, **AV** 3.5 mm jack, **USB-C**. Front: wide-angle lens + speaker. Back: 2.0\" screen, two cabin lenses with IR LEDs, keys power/◀/M/▶/OK | The **AV jack** may be composite video *out* (would need a 3.5 mm-to-RCA cable + USB composite grabber) or a rear-camera *input* **[Unknown]** |
 
 ## 1. Summary for an agent starting cold
 

@@ -41,8 +41,11 @@ camera measured. The top bar shows the dog's speeds as the navigator learns them
 
 | Piece | Status |
 |---|---|
-| Dog radio protocol (decoded from the vendor app) | ✅ encoder + golden tests; ⏳ first real test (H10) |
-| Laptop → dog over Bluetooth, safety (Stop on exit, deadman) | ✅ software; ⏳ real test |
-| Keyboard teleop (sim and real) | ✅ |
-| Camera model, calibration, ArUco tracking | ✅ in sim; ⏳ needs live video from the owner's cameras (H18-H21) |
+| Dog radio protocol (decoded from the vendor app) | ✅ confirmed on the real dog (walk, turn, all 15 tricks) |
+| Laptop → dog over Bluetooth, safety (Stop on exit, deadman) | ✅ works on the real dog |
+| Keyboard teleop (sim and real) | ✅ `just teleop` (held arrows now drive continuously) |
+| Demo show (`robodog show --driver fengma --pair`) | ✅ sim; ⏳ first real run (H30) |
+| Voice commands ("sit", "pee", "shut up!"; offline Vosk) | ✅ sim + recognition tests; ⏳ real dog (H32) |
+| Cameras | Insta360 X3 (USB webcam / Wi-Fi preview, H27-H28) is the best bet; action cam and dash cam wait for a microSD card |
+| Camera model, calibration, ArUco tracking, 360° reframing | ✅ in sim; ⏳ needs live video (H27) |
 | Closed-loop `go_to(x, y)`, motion calibration | ✅ in sim |

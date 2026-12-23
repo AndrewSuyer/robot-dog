@@ -1,0 +1,17 @@
+{"type": "meta", "utc": "2026-12-23T20:15:31.762467+00:00", "driver": "fengma", "command": "dog-test"}
+{"type": "command", "t": 30688.905335301, "source": "connect", "motion": "stop"}
+{"type": "command", "t": 30694.715524462, "source": "api", "leg_pose": [0, 0, 0, 0]}
+{"type": "observation", "plan": "legs", "step": "all legs to pose 1 (0 deg), held 3 s", "note": "nothing, no movement"}
+{"type": "command", "t": 30712.12269582, "source": "api", "leg_pose": [90, 0, 0, 0]}
+{"type": "observation", "plan": "legs", "step": "front-left leg only to 90 deg (others 0), held 3 s", "note": "nothing, no movement"}
+{"type": "command", "t": 30721.76221085, "source": "api", "leg_pose": [90, 90, 0, 0]}
+{"type": "observation", "plan": "legs", "step": "both front legs to 90 deg, held 3 s", "note": "nothing, no movement"}
+{"type": "command", "t": 30731.216291527, "source": "api", "leg_pose": [30, 30, 30, 30]}
+{"type": "observation", "plan": "legs", "step": "all legs to 30 deg, held 3 s", "note": "nothing, no movement"}
+{"type": "command", "t": 30741.532327806, "source": "api", "leg_pose": [-60, -60, -60, -60]}
+{"type": "observation", "plan": "legs", "step": "all legs to -60 deg (the app's 300 deg), held 3 s", "note": "nothing, no movement"}
+{"type": "command", "t": 30749.147356412, "source": "api", "leg_pose": [120, 120, 120, 120]}
+{"type": "observation", "plan": "legs", "step": "all legs to 120 deg, held 3 s", "note": "nothing, no movement (it also made a sound \"ahhh\" to indicate no action in a while)"}
+{"type": "command", "t": 30769.774670813, "source": "api", "motion": "stop"}
+{"type": "observation", "plan": "legs", "step": "STOP", "note": "sent the stop signal, which made a ding noise"}
+{"type": "command", "t": 30783.304998936, "source": "close", "motion": "stop"}

@@ -1,0 +1,35 @@
+{"type": "meta", "utc": "2026-12-23T20:17:53.380610+00:00", "driver": "fengma", "command": "dog-test"}
+{"type": "command", "t": 30830.526798033, "source": "connect", "motion": "stop"}
+{"type": "command", "t": 30839.618708285, "source": "api", "trick": "dance"}
+{"type": "observation", "plan": "tricks", "step": "trick 'dance' (wait for it to finish before answering)", "note": "did the full dance animation with music"}
+{"type": "command", "t": 30877.272105196, "source": "api", "trick": "swim"}
+{"type": "observation", "plan": "tricks", "step": "trick 'swim' (wait for it to finish before answering)", "note": "did the full swim animation with sound effects"}
+{"type": "command", "t": 30900.579373418, "source": "api", "trick": "patrol"}
+{"type": "observation", "plan": "tricks", "step": "trick 'patrol' (wait for it to finish before answering)", "note": "did patrol animation, moving foward, looking left, then looking right, left again, then up and down motion"}
+{"type": "command", "t": 30948.573957737, "source": "api", "trick": "urinate"}
+{"type": "observation", "plan": "tricks", "step": "trick 'urinate' (wait for it to finish before answering)", "note": "did urinate animation, lifting back left leg up about 90 degrees"}
+{"type": "command", "t": 30970.192118876, "source": "api", "trick": "greet"}
+{"type": "observation", "plan": "tricks", "step": "trick 'greet' (wait for it to finish before answering)", "note": "did greet animation, waving its front left hand up and down"}
+{"type": "command", "t": 30990.960261346, "source": "api", "trick": "coquetry"}
+{"type": "observation", "plan": "tricks", "step": "trick 'coquetry' (wait for it to finish before answering)", "note": "did coquerty animation, laying on ground and swinging legs back and forth above itself"}
+{"type": "command", "t": 31016.527238926, "source": "api", "trick": "blessing"}
+{"type": "observation", "plan": "tricks", "step": "trick 'blessing' (wait for it to finish before answering)", "note": "did blessing animation, sitting on back legs and lifting front legs up and down"}
+{"type": "command", "t": 31036.172165324, "source": "api", "trick": "kungfu"}
+{"type": "observation", "plan": "tricks", "step": "trick 'kungfu' (wait for it to finish before answering)", "note": "did kungfu animation, similar to blessing but with different music"}
+{"type": "command", "t": 31095.967868374, "source": "api", "trick": "sit_down"}
+{"type": "observation", "plan": "tricks", "step": "trick 'sit_down' (wait for it to finish before answering)", "note": "did sit animation, sitting on back feet and lifting front up"}
+{"type": "command", "t": 31114.214587135, "source": "api", "trick": "get_down"}
+{"type": "observation", "plan": "tricks", "step": "trick 'get_down' (wait for it to finish before answering)", "note": "did down animation, laying on stomach and staying there"}
+{"type": "command", "t": 31140.5099786, "source": "api", "trick": "handstand"}
+{"type": "observation", "plan": "tricks", "step": "trick 'handstand' (wait for it to finish before answering)", "note": "did handstand animation, standing on front legs and lifting behind up"}
+{"type": "command", "t": 31160.962522695, "source": "api", "trick": "push_up"}
+{"type": "observation", "plan": "tricks", "step": "trick 'push_up' (wait for it to finish before answering)", "note": "did push up animation, repeatedly pushing front and back legs outwards (in opposite directions) causing it to move up and down"}
+{"type": "command", "t": 31200.962290891, "source": "api", "trick": "study"}
+{"type": "observation", "plan": "tricks", "step": "trick 'study' (wait for it to finish before answering)", "note": "did study dialog, which was about traffic lights"}
+{"type": "command", "t": 31244.639248286, "source": "api", "trick": "ai"}
+{"type": "observation", "plan": "tricks", "step": "trick 'ai' (wait for it to finish before answering)", "note": "did ai dialog and music (very long)"}
+{"type": "command", "t": 31313.64259521, "source": "api", "trick": "music"}
+{"type": "observation", "plan": "tricks", "step": "trick 'music' (wait for it to finish before answering)", "note": "played music, no movement"}
+{"type": "command", "t": 31346.675800946, "source": "api", "motion": "stop"}
+{"type": "observation", "plan": "tricks", "step": "STOP", "note": "played stop chime"}
+{"type": "command", "t": 31350.629396031, "source": "close", "motion": "stop"}

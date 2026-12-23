@@ -40,3 +40,13 @@ Ways to get live video out of such cameras, roughly in order of how often they w
   clips (offline calibration of the motion model), and live closed-loop navigation waits.
 - If webcam mode needs the video device read constantly, the capture loop must never pause:
   `RobotSession._capture_loop` already reads continuously.
+
+## Update 2026-12-23: the owner added an Insta360 X3
+The owner brought their own Insta360 X3 (a 360° camera) into the project. It is the owner's
+camera, so this decision still holds: nothing is bought. The X3 is far better documented
+(USB webcam mode, a reverse-engineered Wi-Fi preview, an official SDK), so it becomes the
+**primary** camera: room camera first (USB webcam, G7), on the dog later.
+
+The action cam and dash cam stay on the plan. They wait for the microSD card; the dash cam
+also has an "AV" jack (photos 2026-12-23) that may be composite video out.
+See `docs/hardware/insta360-x3.md` and `docs/hardware/camera-direct-access.md`.

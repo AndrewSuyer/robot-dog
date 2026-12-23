@@ -32,6 +32,9 @@ without root (verified). **Only one Wi-Fi adapter**, which matters (see risk R2)
 - **G4 Control client:** drive with arrow keys, trigger actions, set leg poses, see video.
 - **G5 Intelligent behaviour from cameras:** navigate a room around obstacles; react to a
   person pointing or giving hand signals.
+- **G10 Voice commands** (owner, added 2026-12-23): "sit", "pee", "shut up!". Done when
+  spoken commands drive the real dog reliably from a few metres. Status: ✅ offline Vosk
+  pipeline + sim (`robodog voice`); ⏳ real dog and real room noise (H32).
 
 ### Goals I am adding
 
@@ -104,7 +107,10 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ `DogDriver` base; `SimDog` (noisy unicycle model, room with obstacles, collisions)
 - ✅ `FengmaDog`: real dog via BlueZ broadcast advertising (works; fallbacks + diagnosis)
 - ✅ Leg poses from the app's Program screen (`LegPose`); ⏳ does the dog obey? (H24)
-- ✅ Guided test plans `dog-test --plan first|tricks|legs|timing` (H22, H24, H25)
+- ✅ Guided test plans `dog-test --plan first|tricks|legs|timing|program`
+- ✅ All 15 tricks confirmed (H25); leg poses: no effect on the Atlas (H24)
+- ✅ On-dog programming (record a sequence, dog replays it) decoded; ⏳ H31
+- ✅ Demo `robodog show`; voice control `robodog voice` (G10)
 - ✅ Safety: Stop on connect/close/exception, deadman timer, latched teleop with heartbeat
 - ✅ Keyboard teleop (`just sim-teleop`, `just teleop`), guided first test (`just dog-test`)
 - ✅ Session recorder (JSONL), `Clock` abstraction for instant deterministic sim tests
@@ -115,6 +121,8 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ `CameraModel` (pinhole + distortion, floor-plane back-projection); sim overhead renderer
 - ⬜ Fake camera servers (CTP, GPSOCKET) for tests, adapted from published projects
 - 🔄 Lens calibration: code + printable checkerboard done (sim-tested); ⏳ real camera
+- ✅ Insta360 X3 (owner's, 2026-12-23): dossier, `panorama.py` 360° → pinhole views,
+  `x3-probe` (Wi-Fi preview); ⏳ H27 (USB webcam mode), H28 (Wi-Fi). Now the primary camera.
 - ✅ `usb-watch` (USB webcam-mode discovery, keeps cheap cams streaming), `wifi-watch`
   (read-only hotspot detection). Strategy: ADR 0005 (owner's cameras only, USB first)
 - ⬜ Latency measurement (film a millisecond clock shown on screen)

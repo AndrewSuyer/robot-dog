@@ -15,7 +15,182 @@ it will be "Stop".
 
 ---
 
-# Round 4 (2026-12-23): current tasks
+# Round 5 (2026-12-23): current tasks
+
+What changed since round 4:
+
+- **Teleop pulsing: fixed.** Holding an arrow key makes the keyboard repeat it about 30 times
+  a second. The old program treated "same arrow again" as *stop*, so the dog got
+  walk-stop-walk-stop. Your recording showed exactly that. Now holding (or tapping) an arrow
+  keeps the dog walking until you press Space or another arrow.
+- **Your new goal, voice commands: built.** `just voice-dog` listens to the laptop microphone
+  and understands about 40 phrases, including "sit", "pee" and "shut up". It runs offline.
+  "Stop", "shut up" and "no" stop the dog before you've finished saying them.
+- **A demo: `robodog show`**, a 70-second narrated routine: lights, hello, a short walk,
+  sit, dance, push-ups, bow.
+- **Leg poses:** your H24 test showed they do nothing on this dog. Digging further, the leg
+  screen belongs to a different toy. The Atlas's own "Program" screen does something
+  better: it **records a sequence into the dog, which then performs it by itself**. That's
+  H31.
+- **Insta360 X3:** I read up on it (`docs/hardware/insta360-x3.md`). It can act as a
+  **plain USB webcam**, so no Wi-Fi and no SD card should be needed. That makes it our best
+  camera by far. H27 tests it.
+- **Your other cameras:** the action cam has no HDMI socket. The dash cam's USB-C port showed
+  nothing even with a proven data cable, so it's probably power-only. Its **AV** jack is a
+  possible future route. Both still wait for the microSD card.
+
+**Order of value:** H27 > H30 > H22 > H32 > H31 > H28 > H29. Each takes 5-15 minutes.
+
+## H27. Insta360 X3 as a USB webcam (10 minutes, most valuable)
+
+*Why:* if the laptop sees the X3 as a webcam, we finally have live video. It can then be the
+room camera that tracks the dog (the printed markers, H13).
+
+Steps:
+1. On the X3, check the firmware. Open the **Insta360 app on your phone**, connect to the
+   camera, and install any firmware update it offers. Webcam mode arrived in 2023, around
+   version 1.0.60. Never update from the laptop.
+2. On the X3 touchscreen: swipe down → **Settings** (gear) → **USB mode** → choose
+   **Webcam**. (If there's no such entry, write down the exact names you see in the USB
+   section.)
+3. On the laptop, run `just usb-watch x3`.
+4. Plug the X3 into the laptop with a USB-C cable that carries data (the iPhone's cable works).
+   Watch the terminal. Within a few seconds you should see `WEBCAM MODE!` and
+   `reading /dev/video...`.
+5. If the camera shows a choice of view (front lens / back lens / 360), try each one and type
+   a note for each (`front lens`, `360`) + Enter. Then wait 20 seconds.
+6. Ctrl-C.
+
+**Safety:** the X3's lenses stick out and scratch easily. Lay it on a cloth, lens cap on the
+side that's not in use, or stand it upright.
+
+**Send back:** the terminal output, plus a photo of the X3's screen if it shows anything
+unusual. Snapshots are saved automatically in `data/usb-probes/`.
+
+**Answers:**
+
+
+## H30. The demo show and smoother teleop (10 minutes, fun)
+
+*Why:* this is the first demo on the real dog. It also checks the teleop fix on your hardwood
+floor.
+
+Steps:
+1. Dog on the floor with about 1.5 m of space in front and to the left. Switch it on.
+2. Run `just show` (same as `uv run robodog show --driver fengma --pair`) and watch. (Use `--step` to press Enter
+   before each step, or `--no-walk` for tricks only.)
+3. Then `just teleop`, and drive around **holding** the arrow keys. Is the movement now
+   continuous? Space stops.
+
+**Send back:** what went well and what looked wrong. A short phone video of the show is
+welcome but optional (please don't put videos in the repo: just tell me where it is).
+
+**Answers:**
+
+
+## H22. How fast does the dog walk and turn? (15 minutes, needs a tape measure)
+
+(Carried over from round 4, now with trick timing.)
+
+*Why:* to steer the dog to a spot, the planner needs its real speed and turning rate. Trick
+durations let the show and voice control wait exactly as long as needed.
+
+Steps:
+1. Put the dog on the floor with about 2 m of clear space in front of it. Mark where its
+   nose is with tape or a coin.
+2. Switch the dog on, then run `uv run robodog dog-test --plan timing --pair`.
+3. At each step, press Enter, watch, then type what you measured, e.g. `62 cm, drifted
+   left`. For turns, estimate the angle (a quarter turn = 90°). Put the dog back on its
+   mark before each step.
+4. The last movement step sends "forward" for 1 s and then **only releases the button** (no
+   Stop). Note whether the dog stops by itself, finishes a step, or keeps walking.
+5. Bonus: with a phone stopwatch, time how long **dance**, **sit**, **greet** and **push-up**
+   take from start to end (`uv run robodog dog-test --plan tricks --pair`, then write the
+   seconds in your notes).
+
+**Answers:**
+
+
+## H32. Voice commands (10 minutes)
+
+*Why:* this is your new goal. It works with recorded speech; now it needs a real voice in a
+real room, including the dog's own noise.
+
+Steps:
+1. Run `just voice-dog`. The first run downloads a 40 MB speech model. Switch the dog on
+   just before you run it, as with the other tests.
+2. Speak normally from about 1 m from the laptop: "sit", "hello", "come here", "turn left",
+   "shut up", "pee", "dance", "stop".
+3. The terminal prints what it heard. Try each command a few times, then try from further
+   away (2-3 m), and while the dog is playing music.
+4. Ctrl-C to quit.
+
+**Send back:** which words worked well, which were misheard (the printed `heard '...'` lines
+help), and from how far.
+
+**Answers:**
+
+
+## H31. Let the dog remember a routine (5 minutes)
+
+*Why:* the app's Program screen seems to *store* a sequence in the dog and then replay it.
+If that works, the dog could perform routines even without the laptop.
+
+Steps:
+1. Dog on the floor with some space, switched on.
+2. Run `uv run robodog dog-test --plan program --pair`.
+3. Step 1 records "forward, turn left, greet" into the dog. Listen for beeps and note them.
+4. Step 2 tells the dog to **execute**. Does it do forward, left, greet by itself? Wait about
+   15 seconds before answering.
+5. Step 3 stops it.
+
+**Answers:**
+
+
+## H28. Insta360 X3 over Wi-Fi (10 minutes; the internet goes off for ~30 s)
+
+*Why:* on the dog, the X3 can't have a cable, so the video must come over Wi-Fi. This tests
+the X3's live preview, the same feed the phone app shows.
+
+Note: this uses an open-source package that copies the Insta360 phone app's protocol
+(`insta360` 0.1.26, GPL licence). The command installs it into its own separate environment,
+which needs the internet the first time. I haven't been able to run it myself, so treat it as
+an experiment.
+
+Steps:
+1. Turn the X3's Wi-Fi on: swipe down on its screen → Wi-Fi icon. (Opening the Insta360 phone
+   app once also turns it on. Close the app afterwards so the phone doesn't hold the
+   connection.) If you changed the X3's Wi-Fi password, have it ready.
+2. Run `uv run robodog x3-probe` (or `uv run robodog x3-probe --password YOURPASSWORD`).
+3. It finds the camera, joins its Wi-Fi for about 30 seconds, records a 10-second preview,
+   and reconnects to your normal Wi-Fi.
+4. It prints `SUCCESS` or `No video this time`, and saves everything in `data/x3/<time>/`.
+   Look at the two `front-if-...jpg` pictures. Tell me which one looks like a normal photo.
+
+**Answers:**
+
+
+## H29. Can the dog carry 180 g? (5 minutes, dry run without the camera)
+
+*Why:* the X3 weighs 180 g. Before risking the camera, test with something of the same weight
+on the dog's back.
+
+Steps:
+1. Find something weighing about 180 g: a small apple, a phone, or a 200 g pack of butter.
+2. Tape it or attach it with rubber bands to the middle of the dog's back, low and centred.
+3. Run `just teleop`, and drive forward, turn and back.
+4. Does it still walk straight, or does it tip, slip or struggle?
+
+**Answers:**
+
+
+(H21, the microSD card, is still open. When it arrives, tell me and I'll write the card tests.)
+
+---
+
+# Round 4 (2026-12-23): done (answers below)
+
+**Outcome:** all 15 tricks work (H25); leg poses do nothing (H24); dash cam USB-C shows nothing even with a data cable (H23); camera photos and dash cam version received (H26). H22 moved to round 5.
 
 Round 3 results, in short:
 
@@ -78,6 +253,7 @@ Steps:
 **Send back:** the camera screen (a photo, if anything appeared) and the answers below.
 
 **Answers:**
+Did not work with a USB-C cable (that I know can transfer data).
 
 
 ## H24. Can the laptop move single legs? (10 minutes)
@@ -94,6 +270,7 @@ Steps:
 **Send back:** nothing extra (your notes are saved).
 
 **Answers:**
+None of the movement commands did anything. Results in: `20261223T201531Z.jsonl`
 
 
 ## H25. Every trick, one by one (10 minutes, fun)
@@ -107,6 +284,7 @@ Steps:
 3. After each trick finishes, describe it in a few words.
 
 **Answers:**
+I ran the script. It did all the tricks successfully. Results in: `20261223T201753Z.jsonl`
 
 
 ## H26. Photos of both cameras (5 minutes)
@@ -125,6 +303,9 @@ Steps:
 5. Put the photos in `docs/hardware/photos/`.
 
 **Answers:**
+Dash cam version is "7675-M70-8340 20260521 V1.0" according to the version screen.
+I inserted several images of both cameras into `docs/hardware/photos/`, and also pictures
+of the action cam screen for the 4 modes (4K, A, Mic, Video).
 
 
 (H21, the microSD card, is still open. When it arrives, tell me and I'll write the card tests.)
