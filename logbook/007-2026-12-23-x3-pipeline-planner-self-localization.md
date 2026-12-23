@@ -55,6 +55,11 @@ be ready and sim-tested before H27/H29, plus more demos.
 - **H33** (new, conditional on H27): print and lay out the markers, `room-calib`, then the
   first camera-guided walk on the real dog.
 - Checked every command in Round 5 and `docs/demos.md` against the real argument parser.
+  It's now a permanent test (`tests/test_docs_commands.py`).
+- `robodog self-locate`: the dog's pose from one 360° frame (a file or one live X3 frame) and
+  a wall-marker file (`docs/print/walls.example.json`).
+- The `web-sim` camera is now overhead too. The dashboard was checked visually with headless
+  Chromium; the full real-time `just show-sim` ran cleanly.
 
 ## Decisions
 - **Wall markers rather than floor markers for on-dog localization:**

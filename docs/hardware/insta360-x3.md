@@ -185,7 +185,9 @@ Never run flips or handstands with the camera on.
 (x, y, heading) from their directions. In the simulator this is accurate to within 5 cm and
 3° from three different spots, with no room camera and no lens calibration. Open questions:
 the webcam stream's resolution, and how much the dog's walking wobble hurts. Until the live
-link works, this runs on still frames. **[Inferred]**
+link works, this runs on still frames:
+`uv run robodog self-locate --camera /dev/videoN --walls walls.json` (or `--image frame.png`).
+**[Inferred]**
 
 **Mount idea, no tools needed:** a 1/4"-20 thumb screw through a small piece of stiff card or
 plastic, strapped to the dog's back with two rubber bands or Velcro. Keep the camera low and
