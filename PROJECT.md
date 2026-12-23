@@ -25,9 +25,9 @@ Here are a list of my goals in no particular order:
 
 The three pieces of hardware that I currently have are explained in detail in the
 following documents:
-- [Atlas AI robotic dog](./atlas-ai-robotic-dog.md)
-- [4k Sports Action camera](./4k-sports-action-camera.md)
-- [4 lens dash cam](./4-lens-dash-cam.md)
+- [Atlas AI robotic dog](./docs/hardware/atlas-ai-robotic-dog.md)
+- [4k Sports Action camera](./docs/hardware/4k-sports-action-camera.md)
+- [4 lens dash cam](./docs/hardware/4-lens-dash-cam.md)
 
 All three of these products are cheap, mass manufactured products made in China, so expect
 very poor quality.
