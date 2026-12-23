@@ -223,3 +223,26 @@ def test_world_message_shows_where_the_room_camera_is():
     with _client() as c, c.websocket_connect("/ws") as ws:
         cam = ws.receive_json()["camera"]
         assert (cam["x"], cam["y"], cam["z"]) == pytest.approx((1.5, 1.5, 2.4), abs=0.01)
+
+
+def test_session_recorder_gets_commands_and_poses(tmp_path):
+    import json
+
+    from robodog.recorder import SessionRecorder
+
+    path = tmp_path / "s.jsonl"
+
+    def make():
+        s = sim_session(fps=10, size=(960, 540))
+        s.recorder = SessionRecorder(path, meta={"command": "web"})
+        s.dog.add_listener(s.recorder.on_command)
+        return s
+
+    with TestClient(create_app(make)) as c, c.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        _state(ws, lambda m: m["tracked"] is not None)
+        ws.send_json({"type": "trick", "name": "dance"})
+        _state(ws, lambda m: any(e["source"] == "web" for e in m["commands"]))
+        time.sleep(1.2)
+    kinds = [json.loads(line)["type"] for line in path.read_text().splitlines()]
+    assert "command" in kinds and 2 <= kinds.count("pose") <= 6  # throttled to ~2/s

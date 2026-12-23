@@ -350,8 +350,10 @@ def _web_session(args: argparse.Namespace):
     else:
         from robodog.tools.fit_timing import load_calibration
 
-        session = RobotSession(_fengma(args), camera, cam_model, tracker, world)
+        dog = _fengma(args)
+        session = RobotSession(dog, camera, cam_model, tracker, world)
         session.motion.cal = load_calibration(Path(args.motion_calib))  # H22 measurements
+        session.recorder = _attach_recorder(dog, args)  # real dog: keep a record to learn from
     session.room_file = room_file
     return session
 
@@ -772,6 +774,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--room-file", help="room size + furniture JSON (routes go around it; map edits save here)"
     )
     s.add_argument("--pair", action="store_true", help="real dog: send the pairing code first")
+    s.add_argument("--no-record", action="store_true", help="real dog: don't record the session")
     s.add_argument("--walls", help="X3 on the dog: wall markers JSON; the dog locates itself")
     s.add_argument("--x3-height", type=float, default=0.25, help="with --walls: lens height, m")
     _add_reframe_args(s)

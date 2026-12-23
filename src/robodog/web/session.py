@@ -89,6 +89,8 @@ class RobotSession:
         self.raw: np.ndarray | None = None  # latest camera frame, before annotation
         self.room_file: Path | None = None  # where "save furniture" writes
         self.notice = ""  # one-line message for the UI (e.g. "saved ...")
+        self.recorder = None  # SessionRecorder: commands + tracked poses, for later analysis
+        self._rec_at = -1e9
         self.dog.add_listener(self._on_command)
 
     # ---------------------------------------------------------------- lifecycle
@@ -106,6 +108,9 @@ class RobotSession:
         await self.dog.close()  # sends Stop
         if self.camera is not None:
             self.camera.close()
+        if self.recorder is not None:
+            self.recorder.close()
+            log.info("session recorded to %s", self.recorder.path)
 
     # ---------------------------------------------------------------- controls
     def _on_command(self, cmd: Command) -> None:
@@ -256,6 +261,9 @@ class RobotSession:
                     self.jpeg, self.frame_seq = jpeg, self.frame_seq + 1
                     if pose is not None:
                         self.tracked, self.tracked_at = pose, captured
+                        if self.recorder is not None and captured - self._rec_at >= 0.5:
+                            self._rec_at = captured  # 2 poses/s keeps the file small
+                            self.recorder.pose(captured, pose.x, pose.y, pose.heading, "camera")
                     self._new_frame.set()
             except Exception:
                 log.exception("camera capture failed")
