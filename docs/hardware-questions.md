@@ -239,20 +239,23 @@ Steps:
    `uv run robodog room-calib --camera /dev/video2 --reframe auto --layout data/calib/floor-layout.json`.
    It prints where it thinks the camera is. Does that roughly match where you put it
    (x, y and height)?
-6. Optional: measure the big furniture in the area as boxes (copy
-   `docs/print/room.example.json` to `data/calib/furniture.json`, and put in your room's size
-   and the furniture footprints).
-7. Switch the dog on, put it on the floor, and run
+6. Switch the dog on, put it on the floor, and run
    `uv run robodog web --driver fengma --pair --camera /dev/video2 --calib data/calib/room.json --marker-height 0.19 --room-file data/calib/furniture.json`
-   (use your height from step 2; `data/calib/room.json` is what step 5 saved; leave out
-   `--room-file ...` if you skipped step 6). Open http://127.0.0.1:8000. A magenta
-   arrow should follow the dog. Click a spot on the map and watch. **Space or the STOP button
-   stops everything.**
+   (use your height from step 2; `data/calib/room.json` is what step 5 saved). Open
+   http://127.0.0.1:8000.
+   - The **map** should now show your real floor, seen from above. A magenta arrow should
+     follow the dog.
+   - Draw the furniture in the area: hold **Shift** and drag a rectangle over each piece,
+     following where it *touches* the floor. Then press **Save furniture**. Next time, the
+     same command loads it again.
+7. Click a spot on the map and watch the dog walk there, around the furniture. **Space or the
+   STOP button stops everything.**
 
 **Safety:** the X3 must sit securely so it can't fall. Keep the cable out of the dog's way.
 
-**Send back:** what `room-calib` printed, whether the arrow followed the dog, and how close it
-got to the spot you clicked. Also send one screenshot of the dashboard.
+**Send back:** what `room-calib` printed, whether the arrow followed the dog, how close it got
+to the spot you clicked, and whether the floor map looked right (straight lines straight,
+furniture in the right place). Also send one screenshot of the dashboard.
 
 **Answers:**
 
