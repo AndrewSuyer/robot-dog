@@ -161,6 +161,10 @@ Steps:
 6. If the dog's own sounds (or a TV) set off commands, try the wake-word mode:
    `uv run robodog voice --driver fengma --pair --wake atlas`, then say "atlas sit",
    "atlas dance" and so on. "Stop" and "shut up" still work without the wake word.
+7. Bonus: voice and the dashboard together. Run
+   `uv run robodog web --driver fengma --pair --voice` and open the page. What it hears
+   shows at the bottom of the page. Press "Demo show", then say "stop": the show should
+   end. Then say "sit".
 
 **Send back:** which words worked well, which were misheard (the printed `heard '...'` lines
 help), and from how far.
