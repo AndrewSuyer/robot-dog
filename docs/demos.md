@@ -30,3 +30,7 @@ command first sends the pairing code for 3 seconds, like the phone app's "connec
 - **Navigation** needs to *see* the dog. That's the job of the room camera (the Insta360 X3,
   once H27 works) plus the printed markers (H13). `robodog room-calib` then works out where the
   camera is, and the dashboard can send the dog to any spot you click.
+  If the dog gets stuck on something nobody drew, it adds a yellow box to the map and goes
+  around it.
+- **After a real run**, `just report` summarizes the last recorded session: commands by kind
+  and source, your notes, and a picture of the path the camera tracked.
