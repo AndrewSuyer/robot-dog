@@ -60,3 +60,27 @@ def test_documented_command_is_valid(source, cmd):
 def test_recipe_parser_matches_just():
     out = subprocess.run(["just", "--summary"], cwd=ROOT, capture_output=True, text=True).stdout
     assert _recipes() == set(out.split())
+
+
+SAMPLE_ARGS = {"dev": "/dev/video2", "height": "0.19", "label": "camera"}
+
+
+def _recipe_commands() -> list[str]:
+    out = []
+    for line in (ROOT / "justfile").read_text().splitlines():
+        line = line.strip()
+        if not line.startswith("uv run robodog "):
+            continue
+        for name, value in SAMPLE_ARGS.items():
+            line = line.replace("{{" + name + "}}", value)
+        if "{{" not in line:
+            out.append(line)
+    return out
+
+
+@pytest.mark.parametrize("cmd", _recipe_commands())
+def test_justfile_robodog_commands_parse(cmd):
+    try:
+        build_parser().parse_args(shlex.split(cmd)[3:])
+    except SystemExit:
+        pytest.fail(f"justfile: robodog rejects `{cmd}`")

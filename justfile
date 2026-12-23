@@ -121,3 +121,15 @@ show:
 
 show-sim:
     uv run robodog show --driver sim
+
+# Insta360 X3 live in the browser, as a normal view with look-around sliders (H27)
+x3-view dev="/dev/video2":
+    uv run robodog web --camera {{dev}} --reframe auto --pitch 0
+
+# Where is the room camera? Solve its pose from the floor markers (H33 step 5)
+room-calib dev="/dev/video2":
+    uv run robodog room-calib --camera {{dev}} --reframe auto --layout data/calib/floor-layout.json
+
+# Real dog + calibrated room camera: tracking, floor map, click-to-go (H33 step 6)
+web-room dev="/dev/video2" height="0.19":
+    uv run robodog web --driver fengma --pair --camera {{dev}} --calib data/calib/room.json --marker-height {{height}} --room-file data/calib/furniture.json

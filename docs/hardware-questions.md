@@ -82,8 +82,9 @@ Steps:
      the picture exactly as the X3 sends it.
    - If the picture is 360° (a stretched "world map", two circles, or two strips on top
      of each other), stop with Ctrl-C and run
-     `uv run robodog web --camera /dev/video2 --reframe auto --pitch 0`. You get a normal
-     view plus **turn / tilt / zoom** sliders to look around the room.
+     `uv run robodog web --camera /dev/video2 --reframe auto --pitch 0` (shortcut:
+     `just x3-view /dev/video2`). You get a normal view plus **turn / tilt / zoom** sliders to
+     look around the room.
    - Tell me what the raw picture looks like (one wide image? two circles? two strips?).
 
 **Safety:** the X3's lenses stick out and scratch easily. Lay it on a cloth, lens cap on the
@@ -245,12 +246,14 @@ Steps:
    numbers in.
 5. Put the X3 up high, in **webcam** mode, plugged into the laptop, and run (with the
    `/dev/videoN` from H27):
-   `uv run robodog room-calib --camera /dev/video2 --reframe auto --layout data/calib/floor-layout.json`.
+   `uv run robodog room-calib --camera /dev/video2 --reframe auto --layout data/calib/floor-layout.json`
+   (shortcut: `just room-calib /dev/video2`).
    It prints where it thinks the camera is. Does that roughly match where you put it
    (x, y and height)?
 6. Switch the dog on, put it on the floor, and run
    `uv run robodog web --driver fengma --pair --camera /dev/video2 --calib data/calib/room.json --marker-height 0.19 --room-file data/calib/furniture.json`
-   (use your height from step 2; `data/calib/room.json` is what step 5 saved). Open
+   (use your height from step 2; `data/calib/room.json` is what step 5 saved; shortcut:
+   `just web-room /dev/video2 0.19`). Open
    http://127.0.0.1:8000.
    - The **map** should now show your real floor, seen from above. A magenta arrow should
      follow the dog.
