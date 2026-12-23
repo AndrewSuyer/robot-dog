@@ -34,7 +34,7 @@ class MarkerTracker:
         camera: CameraModel,
         marker_id: int = 7,
         marker_height: float = 0.20,
-        marker_size: float = 0.10,
+        marker_size: float = 0.12,
         dictionary: int = DEFAULT_DICT,
     ) -> None:
         self.cam = camera

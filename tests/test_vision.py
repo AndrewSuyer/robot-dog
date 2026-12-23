@@ -82,3 +82,51 @@ async def test_closed_loop_measurement_of_simulated_walk():
     measured = math.hypot(after.x - before.x, after.y - before.y)
     true = model.state.x - 0.8
     assert measured == pytest.approx(true, abs=0.01)
+
+
+def test_extrinsics_from_floor_markers_in_sim(tmp_path):
+    from robodog.sim.render import FloorMarker
+    from robodog.vision.calibration import estimate_extrinsics, load_model, save_model
+
+    true_cam = CameraModel.look_at((-0.2, -0.4, 2.3), (1.6, 1.4, 0), size=(1280, 720))
+    layout = [
+        FloorMarker(0, 0.7, 0.7),
+        FloorMarker(1, 2.6, 0.5),
+        FloorMarker(2, 2.7, 2.7),
+        FloorMarker(3, 0.3, 2.7),
+    ]
+    r = OverheadRenderer(World(3, 3), true_cam, floor_markers=layout)
+    img = r.render(DogState(x=1.5, y=1.5))
+    detections = MarkerTracker(true_cam).detect(img)
+    assert {0, 1, 2, 3} <= set(detections)
+    est, err = estimate_extrinsics(true_cam.K, true_cam.dist, detections, layout, true_cam.size)
+    assert err < 1.0
+    assert np.allclose(est.position, true_cam.position, atol=0.02)
+    save_model(est, tmp_path / "cam.json")
+    again = load_model(tmp_path / "cam.json")
+    assert np.allclose(again.R, est.R) and np.allclose(again.t, est.t)
+
+
+def test_intrinsics_from_synthetic_checkerboard_views():
+    from robodog.vision.calibration import calibrate_from_corners, checkerboard_points
+
+    true = CameraModel.look_at((0, 0, 1), (0, 0, 0), size=(1280, 720), hfov_deg=100)
+    true.dist = np.array([-0.2, 0.05, 0.0, 0.0, 0.0])
+    board = checkerboard_points((9, 6), 0.025)
+    rng = np.random.default_rng(0)
+    views = []
+    for _ in range(12):
+        # board ~0.4-0.7 m away at random tilts
+        cam = CameraModel.look_at(
+            (rng.uniform(-0.2, 0.3), rng.uniform(-0.2, 0.2), rng.uniform(0.4, 0.7)),
+            (0.1, 0.06, 0),
+            size=true.size,
+            hfov_deg=100,
+        )
+        cam.dist = true.dist
+        px = cam.project(board) + rng.normal(0, 0.1, (len(board), 2))
+        views.append(px)
+    res = calibrate_from_corners(views, (9, 6), 0.025, true.size)
+    assert res.rms < 0.5
+    assert res.K[0, 0] == pytest.approx(true.K[0, 0], rel=0.02)
+    assert res.dist[0] == pytest.approx(-0.2, abs=0.05)

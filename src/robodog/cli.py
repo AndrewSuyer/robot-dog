@@ -195,6 +195,14 @@ def _cmd_dog_test(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_print_sheets(args: argparse.Namespace) -> int:
+    from robodog.tools import print_sheets
+
+    for path in print_sheets.write_all():
+        print(path)
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -245,6 +253,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--pair", action="store_true", help="send the pairing code first")
     s.add_argument("--no-record", action="store_true")
     s.set_defaults(func=_cmd_dog_test)
+
+    s = sub.add_parser("print-sheets", help="write exact-scale PDFs of markers + checkerboard")
+    s.set_defaults(func=_cmd_print_sheets)
     return p
 
 

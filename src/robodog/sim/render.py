@@ -21,13 +21,48 @@ from robodog.sim.world import Box, Disc, World
 ARUCO_DICT = cv2.aruco.DICT_4X4_50
 
 
+@dataclass(frozen=True)
+class FloorMarker:
+    """A printed ArUco marker lying flat on the floor, used to calibrate the camera's pose.
+
+    `size` is the black square's edge (metres). The marker's top edge faces `heading`.
+    """
+
+    id: int
+    x: float
+    y: float
+    size: float = 0.15
+    heading: float = math.pi / 2  # top edge towards +y by default
+
+    def corners(self, z: float = 0.0) -> np.ndarray:
+        """World corners (TL, TR, BR, BL) of the black square, shape (4, 3)."""
+        return marker_corners(self.x, self.y, self.heading, self.size / 2, z)
+
+
+def marker_corners(x: float, y: float, heading: float, half: float, z: float) -> np.ndarray:
+    """Corners TL, TR, BR, BL of a square marker lying flat, top edge towards `heading`."""
+    c, s = math.cos(heading), math.sin(heading)
+    rot = np.array([[c, -s], [s, c]])
+    local = np.array([[half, half], [half, -half], [-half, -half], [-half, half]])
+    xy = local @ rot.T + np.array([x, y])
+    return np.column_stack([xy, np.full(4, z)])
+
+
+def marker_image(marker_id: int, cell_px: int = 20, dictionary: int = ARUCO_DICT) -> np.ndarray:
+    """ArUco marker (4x4 bits + black border) with a one-cell white quiet zone: 8x8 cells."""
+    d = cv2.aruco.getPredefinedDictionary(dictionary)
+    inner = cv2.aruco.generateImageMarker(d, marker_id, 6 * cell_px, borderBits=1)
+    pad = cell_px
+    return cv2.copyMakeBorder(inner, pad, pad, pad, pad, cv2.BORDER_CONSTANT, value=255)
+
+
 @dataclass
 class DogAppearance:
     length: float = 0.32  # m (dossier: ~32 x 17 x 20 cm)
     width: float = 0.17
     height: float = 0.20  # top of the back, where the marker sits
     marker_id: int = 7
-    marker_size: float = 0.10  # m, black square edge (excluding white margin)
+    marker_size: float = 0.12  # m, black square edge (excluding the white quiet zone)
 
 
 def _prism(footprint: np.ndarray, z0: float, z1: float) -> list[np.ndarray]:
@@ -59,6 +94,7 @@ class OverheadRenderer:
         noise: float = 0.0,
         blur: int = 0,
         seed: int | None = None,
+        floor_markers: list[FloorMarker] | None = None,
     ) -> None:
         self.world = world
         self.cam = camera
@@ -67,10 +103,8 @@ class OverheadRenderer:
         self.noise = noise
         self.blur = blur
         self.rng = np.random.default_rng(seed)
-        d = cv2.aruco.getPredefinedDictionary(ARUCO_DICT)
-        # 4x4 bits + 1-bit black border = 6 cells; add a 1-cell white margin -> 8 cells
-        inner = cv2.aruco.generateImageMarker(d, self.look.marker_id, 120, borderBits=1)
-        self.marker_img = cv2.copyMakeBorder(inner, 20, 20, 20, 20, cv2.BORDER_CONSTANT, value=255)
+        self.floor_markers = floor_markers or []
+        self._marker_cache: dict[int, np.ndarray] = {}
 
     # ---------------------------------------------------------------- helpers
     def _poly(self, img: np.ndarray, pts3d: np.ndarray, color, outline=None) -> None:
@@ -93,23 +127,21 @@ class OverheadRenderer:
             color = tuple(int(c * shade) for c in base_color)
             self._poly(img, f, color, outline=(40, 40, 40))
 
-    def _draw_marker(self, img: np.ndarray, state: DogState) -> None:
-        lk = self.look
-        half = lk.marker_size / 2 * 8 / 6  # include the white margin (8 cells vs 6)
-        c, s = math.cos(state.heading), math.sin(state.heading)
-        rot = np.array([[c, -s], [s, c]])
-        # marker image corners TL, TR, BR, BL -> dog frame (top edge towards the head, +x)
-        local = np.array([[half, half], [half, -half], [-half, -half], [-half, half]])
-        world = local @ rot.T + np.array([state.x, state.y])
-        pts3d = np.column_stack([world, np.full(4, lk.height + 1e-3)])
+    def _draw_marker(self, img, marker_id, x, y, heading, size, z) -> None:
+        """Paint a flat marker (top edge towards `heading`) with its white quiet zone."""
+        if marker_id not in self._marker_cache:
+            self._marker_cache[marker_id] = marker_image(marker_id)
+        mimg = self._marker_cache[marker_id]
+        half = size / 2 * 8 / 6  # the image is 8 cells wide; the black square is 6
+        pts3d = marker_corners(x, y, heading, half, z + 1e-3)
         if not self.cam.in_front(pts3d).all():
             return
         dst = self.cam.project(pts3d).astype(np.float32)
-        h, w = self.marker_img.shape
+        h, w = mimg.shape
         src = np.array([[0, 0], [w, 0], [w, h], [0, h]], np.float32)
         M = cv2.getPerspectiveTransform(src, dst)
         size = (img.shape[1], img.shape[0])
-        warped = cv2.warpPerspective(self.marker_img, M, size, flags=cv2.INTER_LINEAR)
+        warped = cv2.warpPerspective(mimg, M, size, flags=cv2.INTER_LINEAR)
         mask = cv2.warpPerspective(np.full((h, w), 255, np.uint8), M, size)
         sel = mask > 127
         img[sel] = np.repeat(warped[sel][:, None], 3, axis=1)
@@ -136,6 +168,8 @@ class OverheadRenderer:
                 ),
                 (150, 155, 160),
             )
+        for fm in self.floor_markers:
+            self._draw_marker(img, fm.id, fm.x, fm.y, fm.heading, fm.size, 0.0)
 
         items = []
         for o in self.world.obstacles:
@@ -153,7 +187,10 @@ class OverheadRenderer:
         for fp, top, color, is_dog in items:
             self._draw_prism(img, fp, 0.0, top, color)
             if is_dog:
-                self._draw_marker(img, state)
+                lk = self.look
+                self._draw_marker(
+                    img, lk.marker_id, state.x, state.y, state.heading, lk.marker_size, lk.height
+                )
 
         if self.blur:
             img = cv2.GaussianBlur(img, (self.blur | 1, self.blur | 1), 0)
