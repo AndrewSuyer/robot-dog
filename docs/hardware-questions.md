@@ -364,6 +364,8 @@ Round 3 results, in short:
 
 ## H22. How fast does the dog walk and turn? (15 minutes, needs a tape measure)
 
+> **Moved to Round 5 above; do that copy.** This one is kept for the record.
+
 *Why:* to steer the dog to a spot, the planner needs its real speed and turning rate. The last
 step also answers an open question: does the dog stop when a button is *released*, or only
 when it receives "Stop"?
