@@ -250,6 +250,45 @@ def _cmd_web(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_wifi_watch(args: argparse.Namespace) -> int:
+    """Baseline Wi-Fi scan, then report every new network until Ctrl-C. Never joins anything."""
+    from robodog.tools import wifi
+
+    out = Path("data/wifi-scans") / f"{_stamp()}-{args.label}.jsonl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    print("Scanning the current Wi-Fi networks (camera should be OFF) ...")
+    baseline = wifi.scan()
+    baseline += [n for n in wifi.scan() if n["BSSID"] not in {b["BSSID"] for b in baseline}]
+    seen = {n["BSSID"] for n in baseline}
+    with out.open("w") as f:
+        f.write(json.dumps({"type": "baseline", "utc": _stamp(), "networks": baseline}) + "\n")
+        print(f"{len(baseline)} networks known. Now switch the camera ON and try its buttons.")
+        print("New networks will be shown here. Type a note + Enter any time; Ctrl-C to finish.")
+        import select
+
+        try:
+            while True:
+                for n in wifi.scan():
+                    if n["BSSID"] not in seen:
+                        seen.add(n["BSSID"])
+                        print(
+                            f"\a*** NEW NETWORK: '{n['SSID'] or '(hidden)'}' {n['BSSID']} "
+                            f"ch {n['CHAN']} signal {n['SIGNAL']} {n['SECURITY']}"
+                        )
+                        f.write(json.dumps({"type": "new", "utc": _stamp(), **n}) + "\n")
+                        f.flush()
+                if select.select([sys.stdin], [], [], 0)[0]:
+                    note = sys.stdin.readline().strip()
+                    if note:
+                        f.write(json.dumps({"type": "note", "utc": _stamp(), "text": note}) + "\n")
+                        f.flush()
+                        print(f"(noted: {note})")
+        except KeyboardInterrupt:
+            pass
+    print(f"\nsaved to {out}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -307,6 +346,10 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("sim-demo", help="camera-guided navigation in the sim, saved as a video")
     s.add_argument("--out", default="data/recordings/sim-nav-demo.mp4")
     s.set_defaults(func=_cmd_sim_demo)
+
+    s = sub.add_parser("wifi-watch", help="show Wi-Fi networks that appear (camera hotspots)")
+    s.add_argument("--label", default="camera")
+    s.set_defaults(func=_cmd_wifi_watch)
 
     s = sub.add_parser("web", help="browser dashboard: video, map, driving, tricks, go-to")
     s.add_argument("--driver", choices=["sim", "fengma"], default="sim")

@@ -72,3 +72,7 @@ teleop:
 # Guided first contact with the real dog, one harmless command at a time
 dog-test:
     uv run robodog dog-test --pair
+
+# Watch for new Wi-Fi networks while switching a camera on (never joins anything)
+wifi-watch label="camera":
+    uv run robodog wifi-watch --label {{label}}

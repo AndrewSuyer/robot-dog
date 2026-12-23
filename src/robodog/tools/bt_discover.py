@@ -9,16 +9,15 @@ which only show up in an inquiry scan. BlueZ's default discovery does both, so w
 from __future__ import annotations
 
 import re
-import subprocess
+
+from robodog.tools.proc import run
 
 ANSI = re.compile(r"\x1b\[[0-9;]*m")
 NEW_DEVICE = re.compile(r"\[NEW\] Device ([0-9A-F:]{17}) ?(.*)")
 
 
 def _run(args: list[str], timeout: float) -> str:
-    proc = subprocess.run(
-        ["bluetoothctl", *args], capture_output=True, text=True, timeout=timeout, check=False
-    )
+    proc = run(["bluetoothctl", *args], timeout=timeout)
     return ANSI.sub("", proc.stdout)
 
 

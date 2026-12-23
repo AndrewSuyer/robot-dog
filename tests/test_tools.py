@@ -93,3 +93,26 @@ def test_nmcli_device_parsing_and_routers():
     assert devs[1].type == "ethernet"
     assert wifi.parse_routers("DHCP4.OPTION[5]:  routers = 192.168.169.1\n") == "192.168.169.1"
     assert wifi.parse_routers("nothing") is None
+
+
+def test_wifi_scan_parsing_and_diff():
+    from robodog.tools import wifi
+
+    out = (
+        "home:AA\\:BB\\:CC\\:DD\\:EE\\:01:6:2437 MHz:74:WPA2\n"
+        "XC201:11\\:22\\:33\\:44\\:55\\:66:1:2412 MHz:80:WPA2\n"
+        ":AA\\:BB\\:CC\\:DD\\:EE\\:02:11:2462 MHz:35:WEP\n"
+    )
+    nets = wifi.parse_scan(out)
+    assert [n["SSID"] for n in nets] == ["home", "XC201", ""]
+    assert nets[1]["BSSID"] == "11:22:33:44:55:66" and nets[1]["SIGNAL"] == 80
+    new = wifi.diff_scans(nets[:1], nets)
+    assert {n["SSID"] for n in new} == {"XC201", ""}
+
+
+def test_system_env_strips_loader_path(monkeypatch):
+    from robodog.tools.proc import system_env
+
+    monkeypatch.setenv("LD_LIBRARY_PATH", "/nix/store/x/lib")
+    env = system_env({"A": "1"})
+    assert "LD_LIBRARY_PATH" not in env and env["A"] == "1"

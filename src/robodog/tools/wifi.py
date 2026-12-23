@@ -14,10 +14,11 @@ from __future__ import annotations
 
 import contextlib
 import re
-import subprocess
 import time
 from collections.abc import Iterator
 from dataclasses import dataclass
+
+from robodog.tools.proc import run
 
 
 class WifiError(RuntimeError):
@@ -25,9 +26,7 @@ class WifiError(RuntimeError):
 
 
 def nmcli(*args: str, check: bool = True, timeout: float = 60) -> str:
-    proc = subprocess.run(
-        ["nmcli", *args], capture_output=True, text=True, timeout=timeout, check=False
-    )
+    proc = run(["nmcli", *args], timeout=timeout)
     if check and proc.returncode != 0:
         raise WifiError(f"nmcli {' '.join(args)} failed: {proc.stderr.strip() or proc.stdout}")
     return proc.stdout
@@ -103,3 +102,79 @@ def camera_network(ssid: str, password: str, wait: float = 20.0) -> Iterator[str
         nmcli("connection", "delete", profile, check=False)
         if previous:
             nmcli("connection", "up", previous, check=False, timeout=60)
+
+
+# ---------------------------------------------------------------- scanning (never joins)
+_SCAN_FIELDS = ("SSID", "BSSID", "CHAN", "FREQ", "SIGNAL", "SECURITY")
+
+
+def split_terse(line: str) -> list[str]:
+    """Split an `nmcli -t -e yes` line on unescaped colons (BSSIDs contain escaped ones)."""
+    out, cur, esc = [], [], False
+    for ch in line:
+        if esc:
+            cur.append(ch)
+            esc = False
+        elif ch == "\\":
+            esc = True
+        elif ch == ":":
+            out.append("".join(cur))
+            cur = []
+        else:
+            cur.append(ch)
+    out.append("".join(cur))
+    return out
+
+
+def parse_scan(output: str) -> list[dict]:
+    nets = []
+    for line in output.splitlines():
+        if not line.strip():
+            continue
+        parts = split_terse(line)
+        if len(parts) != len(_SCAN_FIELDS):
+            continue
+        d = dict(zip(_SCAN_FIELDS, parts, strict=True))
+        d["SIGNAL"] = int(d["SIGNAL"] or 0)
+        nets.append(d)
+    return nets
+
+
+def scan(rescan: bool = True) -> list[dict]:
+    """Visible Wi-Fi networks. Read-only: does not change any connection."""
+    if rescan:
+        nmcli("device", "wifi", "rescan", check=False)
+        time.sleep(4)
+    out = nmcli("-t", "-e", "yes", "-f", ",".join(_SCAN_FIELDS), "device", "wifi", "list")
+    return parse_scan(out)
+
+
+def diff_scans(before: list[dict], after: list[dict]) -> list[dict]:
+    """Networks (by BSSID) present in `after` but not in `before`: a device that switched on."""
+    seen = {n["BSSID"] for n in before}
+    return [n for n in after if n["BSSID"] not in seen]
+
+
+CAMERA_SSID_HINTS = (
+    "xc201",
+    "viidure",
+    "dashcam",
+    "dvr",
+    "car",
+    "cam",
+    "wifi_",
+    "sports",
+    "action",
+    "4k",
+    "jl_",
+    "ctp",
+    "gp",
+    "ecam",
+    "rtsp",
+)
+
+
+def looks_like_camera(net: dict, strong: int = 55) -> bool:
+    """A camera next to the laptop shows a strong signal; or its name gives it away."""
+    ssid = net.get("SSID", "").lower()
+    return net.get("SIGNAL", 0) >= strong or any(h in ssid for h in CAMERA_SSID_HINTS)
