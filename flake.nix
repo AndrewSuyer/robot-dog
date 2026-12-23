@@ -73,6 +73,7 @@
           ];
           reverseEngineering = [
             jadx # decompile the vendor Android apps (FENG MA, camera apps)
+            jdk_headless # run decompiled reference code to generate golden test vectors
             android-tools # adb: pull HCI snoop logs from an Android phone
             apktool
             unzip
