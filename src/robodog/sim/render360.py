@@ -5,9 +5,10 @@ Why: so the whole X3 pipeline can be tested without the camera:
 2. `ReframedSource` turns that into a normal pinhole view;
 3. the marker detector and `estimate_extrinsics` must find the camera's true position.
 
-This keeps the model deliberately simple. Only the floor plane is drawn (white, plus the ArUco
-markers and the dog's back marker); walls and ceiling stay grey. That's enough for floor-marker
-calibration and dog tracking, the jobs the X3 will do first as the room camera.
+This keeps the model deliberately simple. The floor plane is drawn (white, plus the ArUco
+markers and the dog's back marker), plus optional markers on the walls
+(`vision.self_localize.WallMarker`, for the X3-on-the-dog case). The walls and ceiling
+themselves stay grey.
 
 Frame conventions: world x/y on the floor, z up (metres). The 360° camera's own frame is
 OpenCV-like (x right, y down, z forward), with "forward" = world heading `yaw_deg` and "down" =
@@ -82,8 +83,9 @@ def render_equirect(
     yaw_deg: float = 0.0,
     size: tuple[int, int] = (4096, 2048),
     px_per_m: float = 400,
+    wall_markers: list | None = None,
 ) -> np.ndarray:
-    """Equirect (BGR) image of the textured floor seen from `position`."""
+    """Equirect (BGR) image of the textured floor (and wall markers) seen from `position`."""
     w, h = size
     lon = ((np.arange(w) + 0.5) / w - 0.5) * 2 * math.pi
     lat = (0.5 - (np.arange(h) + 0.5) / h) * math.pi
@@ -102,4 +104,35 @@ def render_equirect(
     gray = cv2.remap(
         texture, u, v, cv2.INTER_LINEAR, borderMode=cv2.BORDER_CONSTANT, borderValue=128
     )
+    for m in wall_markers or []:
+        _draw_wall_marker(gray, m, np.asarray(position, float), ray, t)
     return cv2.cvtColor(gray, cv2.COLOR_GRAY2BGR)
+
+
+def _draw_wall_marker(gray, m, cam: np.ndarray, ray: np.ndarray, floor_t: np.ndarray) -> None:
+    """Paint marker `m` (a WallMarker, printed with a white margin) where rays hit it."""
+    n, right, up = m.axes()
+    c = np.array([m.x, m.y, m.z])
+    denom = ray @ n
+    with np.errstate(divide="ignore", invalid="ignore"):
+        t = ((c - cam) @ n) / denom
+    hit = cam + t[..., None] * ray
+    lu = (hit - c) @ right
+    lv = -((hit - c) @ up)  # image down
+    paper = m.size * 1.5  # the printed square with its white margin
+    ok = (denom < -1e-6) & (t > 0) & (np.abs(lu) < paper / 2) & (np.abs(lv) < paper / 2)
+    ok &= ~(floor_t < t)  # a floor point in front would hide it (never, for markers above it)
+    if not ok.any():
+        return
+    n_px = 300
+    side = round(n_px / 1.5)
+    tile = np.full((n_px, n_px), 255, np.uint8)
+    d = cv2.aruco.getPredefinedDictionary(ARUCO_DICT)
+    off = (n_px - side) // 2
+    tile[off : off + side, off : off + side] = cv2.aruco.generateImageMarker(
+        d, m.id, side, borderBits=1
+    )
+    tu = ((lu / paper + 0.5) * n_px - 0.5).astype(np.float32)
+    tv = ((lv / paper + 0.5) * n_px - 0.5).astype(np.float32)
+    vals = cv2.remap(tile, tu, tv, cv2.INTER_LINEAR, borderMode=cv2.BORDER_REPLICATE)
+    gray[ok] = vals[ok]
