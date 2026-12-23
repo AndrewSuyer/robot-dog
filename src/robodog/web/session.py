@@ -28,7 +28,7 @@ from robodog.dog.motion import MotionController
 from robodog.nav.navigator import NavigationError, Navigator
 from robodog.nav.planner import NoPath, Planner
 from robodog.nav.pose_source import TrackingLost
-from robodog.sim.dog_model import DogModel
+from robodog.sim.dog_model import DogModel, DogParams
 from robodog.sim.world import Box, Disc, World
 from robodog.vision.aruco_tracker import MarkerTracker, Pose
 
@@ -299,17 +299,19 @@ class RobotSession:
         }
 
 
-def sim_session(fps: float = 10.0, size: tuple[int, int] = (960, 540)) -> RobotSession:
+def sim_session(
+    fps: float = 10.0, size: tuple[int, int] = (960, 540), params: DogParams | None = None
+) -> RobotSession:
     """A complete simulated setup: sim dog in real time + simulated overhead camera."""
     from robodog.clock import RealClock
-    from robodog.sim.dog_model import DogParams, DogState
+    from robodog.sim.dog_model import DogState
     from robodog.sim.render import DogAppearance, OverheadRenderer
     from robodog.sim.sim_dog import SimDog
 
     world = World.demo()
     model = DogModel(
         world=world,
-        params=DogParams(forward_speed=0.12, turn_rate=math.radians(55)),
+        params=params or DogParams(forward_speed=0.12, turn_rate=math.radians(55)),
         state=DogState(x=0.6, y=0.6, heading=math.radians(45)),
     )
     dog = SimDog(model=model, clock=RealClock())

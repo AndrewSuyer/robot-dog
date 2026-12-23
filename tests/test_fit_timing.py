@@ -59,3 +59,16 @@ def test_run_saves_and_dashboard_loads(tmp_path):
 
 def test_no_timing_notes(tmp_path):
     assert run(_session(tmp_path, []), tmp_path / "m.json") == 1
+
+
+def test_measured_sim_params(tmp_path):
+    import math
+
+    from robodog.tools.fit_timing import measured_sim_params
+
+    assert measured_sim_params(tmp_path / "none.json") is None
+    out = tmp_path / "motion.json"
+    run(_session(tmp_path, NOTES), out)
+    p = measured_sim_params(out)
+    assert p.forward_speed == pytest.approx(0.14)
+    assert p.turn_rate == pytest.approx(math.radians(40))

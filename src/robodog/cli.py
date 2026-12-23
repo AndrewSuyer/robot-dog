@@ -106,8 +106,10 @@ def _make_dog(args: argparse.Namespace):
     if args.driver == "sim":
         from robodog.sim.dog_model import DogModel
         from robodog.sim.sim_dog import SimDog
+        from robodog.tools.fit_timing import measured_sim_params
 
-        return SimDog(model=DogModel())
+        params = measured_sim_params()  # the real dog's pace, once H22 has measured it
+        return SimDog(model=DogModel(params=params) if params else DogModel())
     return _fengma(args)
 
 
@@ -299,7 +301,9 @@ def _web_session(args: argparse.Namespace):
     from robodog.web.session import RobotSession, sim_session
 
     if args.driver == "sim" and args.camera is None:
-        return sim_session()
+        from robodog.tools.fit_timing import measured_sim_params
+
+        return sim_session(params=measured_sim_params())
     from robodog.camera.panorama import ReframedSource
     from robodog.camera.source import OpenCVSource
     from robodog.sim.world import World

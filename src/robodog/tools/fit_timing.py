@@ -101,6 +101,28 @@ def save_calibration(cal: MotionCalibration, path: Path, source: str = "") -> No
     path.write_text(json.dumps(data, indent=2) + "\n")
 
 
+DEFAULT_PATH = Path(__file__).resolve().parents[3] / "data" / "calib" / "motion.json"
+
+
+def measured_sim_params(path: Path = DEFAULT_PATH):
+    """The simulator's DogParams with the real dog's measured speeds, or None if unmeasured.
+
+    Then sim demos (`just show-sim`, `just web-sim`, ...) move at the real dog's pace.
+    """
+    import math
+
+    from robodog.sim.dog_model import DogParams
+
+    if not Path(path).exists():
+        return None
+    cal = load_calibration(path)
+    return DogParams(
+        forward_speed=cal.forward_speed,
+        backward_speed=cal.backward_speed,
+        turn_rate=math.radians(cal.turn_rate_deg),
+    )
+
+
 def load_calibration(path: Path) -> MotionCalibration:
     """The measured calibration if the file exists, else the placeholder defaults."""
     if not Path(path).exists():
