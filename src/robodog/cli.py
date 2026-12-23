@@ -334,19 +334,25 @@ def _web_session(args: argparse.Namespace):
             cam_model = reframe = None
         if reframe is not None:
             camera = ReframedSource(camera, *reframe)
-    if args.room_file:  # furniture to route around, measured by hand (docs/print/room.example.json)
-        world = World.from_dict(json.loads(Path(args.room_file).read_text()))
+    # Furniture to route around: measured (docs/print/room.example.json) or drawn on the map and
+    # saved there. A file that doesn't exist yet is where "Save furniture" will write.
+    room_file = Path(args.room_file) if args.room_file else None
+    if room_file is not None and room_file.exists():
+        world = World.from_dict(json.loads(room_file.read_text()))
     else:
         world = World(args.room[0], args.room[1])
     if args.driver == "sim":  # a real camera with the simulated dog: just look, nothing moves
         from robodog.sim.dog_model import DogModel
         from robodog.sim.sim_dog import SimDog
 
-        return RobotSession(SimDog(model=DogModel(world=world)), camera, cam_model, tracker, world)
-    from robodog.tools.fit_timing import load_calibration
+        dog = SimDog(model=DogModel(world=world))
+        session = RobotSession(dog, camera, cam_model, tracker, world)
+    else:
+        from robodog.tools.fit_timing import load_calibration
 
-    session = RobotSession(_fengma(args), camera, cam_model, tracker, world)
-    session.motion.cal = load_calibration(Path(args.motion_calib))  # H22 measurements
+        session = RobotSession(_fengma(args), camera, cam_model, tracker, world)
+        session.motion.cal = load_calibration(Path(args.motion_calib))  # H22 measurements
+    session.room_file = room_file
     return session
 
 
@@ -762,7 +768,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--marker-height", type=float, default=0.20, help="m above the floor")
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
     s.add_argument("--motion-calib", default=MOTION_CALIB, help="speeds from fit-timing")
-    s.add_argument("--room-file", help="room size + furniture JSON, for routes around it")
+    s.add_argument(
+        "--room-file", help="room size + furniture JSON (routes go around it; map edits save here)"
+    )
     s.add_argument("--pair", action="store_true", help="real dog: send the pairing code first")
     s.add_argument("--walls", help="X3 on the dog: wall markers JSON; the dog locates itself")
     s.add_argument("--x3-height", type=float, default=0.25, help="with --walls: lens height, m")

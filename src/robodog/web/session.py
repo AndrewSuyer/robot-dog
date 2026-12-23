@@ -16,6 +16,7 @@ import logging
 import math
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import cv2
 import numpy as np
@@ -85,6 +86,9 @@ class RobotSession:
         self.motion = MotionController(dog)
         self.planner = Planner(self.world)  # routes around the room's known obstacles
         self.route: list[tuple[float, float]] = []
+        self.raw: np.ndarray | None = None  # latest camera frame, before annotation
+        self.room_file: Path | None = None  # where "save furniture" writes
+        self.notice = ""  # one-line message for the UI (e.g. "saved ...")
         self.dog.add_listener(self._on_command)
 
     # ---------------------------------------------------------------- lifecycle
@@ -246,6 +250,8 @@ class RobotSession:
                 frame = await asyncio.to_thread(self.camera.read)
                 if frame is not None:
                     captured = time.monotonic()
+                    if self.camera_model is not None:
+                        self.raw = frame.image.copy()  # for the bird's-eye floor map
                     jpeg, pose = await asyncio.to_thread(self._process, frame.image)
                     self.jpeg, self.frame_seq = jpeg, self.frame_seq + 1
                     if pose is not None:
@@ -254,6 +260,41 @@ class RobotSession:
             except Exception:
                 log.exception("camera capture failed")
             await asyncio.sleep(max(0.0, period - (time.monotonic() - t0)))
+
+    # ---------------------------------------------------------------- floor map + furniture
+    def floor_jpeg(self) -> bytes | None:
+        """The camera frame redrawn from above (vision/birdseye.py), 100 px per metre."""
+        from robodog.vision.birdseye import birdseye
+
+        if self.raw is None or self.camera_model is None:
+            return None
+        top = birdseye(self.raw, self.camera_model, (self.world.width, self.world.height))
+        ok, buf = cv2.imencode(".jpg", top, [cv2.IMWRITE_JPEG_QUALITY, 80])
+        return buf.tobytes() if ok else None
+
+    def add_box(self, x0: float, y0: float, x1: float, y1: float) -> None:
+        """Furniture drawn on the map: the planner routes around it from now on."""
+        x0, x1 = sorted((max(0.0, x0), min(self.world.width, x1)))
+        y0, y1 = sorted((max(0.0, y0), min(self.world.height, y1)))
+        if x1 - x0 < 0.03 or y1 - y0 < 0.03:
+            raise ValueError("box too small (drag a bigger rectangle)")
+        self.world.obstacles.append(Box(x0, y0, x1, y1))
+        self.planner = Planner(self.world)
+        self.notice = f"added a {x1 - x0:.2f} x {y1 - y0:.2f} m box (not saved yet)"
+
+    def clear_obstacles(self) -> None:
+        self.world.obstacles.clear()
+        self.planner = Planner(self.world)
+        self.notice = "furniture cleared (not saved yet)"
+
+    def save_room(self) -> Path:
+        import json
+
+        path = self.room_file or Path("data/calib/furniture.json")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps(self.world_json(), indent=2) + "\n")
+        self.notice = f"saved {path}; next time: --room-file {path}"
+        return path
 
     # ---------------------------------------------------------------- state for the UI
     def world_json(self) -> dict:
@@ -278,6 +319,9 @@ class RobotSession:
             "tracked": pose(self.tracked),
             "tracked_age": round(time.monotonic() - self.tracked_at, 2) if self.tracked else None,
             "has_camera": self.camera is not None,
+            "has_floor": self.camera_model is not None,
+            "obstacles": self.world_json()["obstacles"],
+            "notice": self.notice,
             "view": None
             if self.view is None
             else {

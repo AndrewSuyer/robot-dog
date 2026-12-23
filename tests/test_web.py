@@ -174,3 +174,45 @@ def test_web_session_opens_a_calibrated_webcam_at_its_calibrated_size(tmp_path, 
     args = build_parser().parse_args(["web", "--camera", "0", "--calib", str(tmp_path / "c.json")])
     _web_session(args)
     assert tuple(opened["size"]) == (640, 480)
+
+
+def test_draw_furniture_on_the_map_then_save_it(tmp_path):
+    import json
+
+    from robodog.sim.world import World
+
+    def make():
+        s = sim_session(fps=10, size=(960, 540))
+        s.room_file = tmp_path / "furniture.json"
+        return s
+
+    with TestClient(create_app(make)) as c, c.websocket_connect("/ws") as ws:
+        world = ws.receive_json()
+        n = len(world["obstacles"])
+        ws.send_json({"type": "add_box", "x0": 0.2, "y0": 2.5, "x1": 0.6, "y1": 2.8})
+        m = _state(ws, lambda m: len(m["obstacles"]) == n + 1)
+        assert "added" in m["notice"]
+        assert c.app.state.session.planner.free(0.4, 2.65) is False  # planner knows it
+        ws.send_json({"type": "add_box", "x0": 1, "y0": 1, "x1": 1.01, "y1": 1.01})
+        while ws.receive_json()["type"] != "error":  # too small: refused, says why
+            pass
+        ws.send_json({"type": "save_room"})
+        _state(ws, lambda m: m["notice"].startswith("saved"))
+        saved = World.from_dict(json.loads((tmp_path / "furniture.json").read_text()))
+        assert len(saved.obstacles) == n + 1
+        ws.send_json({"type": "clear_obstacles"})
+        _state(ws, lambda m: m["obstacles"] == [])
+
+
+def test_floor_map_from_the_calibrated_camera():
+    with _client() as c, c.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        m = _state(ws, lambda m: m["has_floor"] and m["tracked"] is not None)
+        r = c.get("/floor.jpg")
+        assert r.status_code == 200 and r.content[:2] == b"\xff\xd8"
+        import cv2
+        import numpy as np
+
+        top = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
+        assert top.shape[:2] == (300, 300)  # 3 x 3 m at 100 px/m
+        assert m["obstacles"]

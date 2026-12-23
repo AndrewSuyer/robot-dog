@@ -56,6 +56,13 @@ def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
             return Response(status_code=503)
         return Response(jpeg, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
+    @app.get("/floor.jpg")
+    async def floor() -> Response:
+        jpeg = await asyncio.to_thread(app.state.session.floor_jpeg)
+        if not jpeg:
+            return Response(status_code=503)
+        return Response(jpeg, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
+
     @app.get("/video.mjpg")
     async def video() -> StreamingResponse:
         session: RobotSession = app.state.session
@@ -82,6 +89,12 @@ def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
             await session.start_show(walk=bool(msg.get("walk", True)))
         elif kind == "trick":
             await session.trick(Trick(msg["name"]))
+        elif kind == "add_box":
+            session.add_box(*(float(msg[k]) for k in ("x0", "y0", "x1", "y1")))
+        elif kind == "clear_obstacles":
+            session.clear_obstacles()
+        elif kind == "save_room":
+            await asyncio.to_thread(session.save_room)
         elif kind == "goto":
             await session.go_to(float(msg["x"]), float(msg["y"]))
         else:

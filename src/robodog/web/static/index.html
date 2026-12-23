@@ -78,6 +78,13 @@
     <div class="panel" style="margin-top:1rem">
       <h2>Map (top view, 0.5 m grid) <span class="hint">green = sim truth, magenta = camera</span></h2>
       <canvas id="map" width="600" height="600"></canvas>
+      <p class="hint">Click = send the dog there. <b>Shift + drag</b> = draw furniture (a box the
+        dog will walk around). With a calibrated camera the map shows the real floor from above.</p>
+      <div class="tricks" style="grid-template-columns:1fr 1fr">
+        <button id="clear-furniture">Clear furniture</button>
+        <button id="save-furniture">Save furniture</button>
+      </div>
+      <p class="hint" id="notice"></p>
     </div>
   </div>
 </main>
@@ -94,7 +101,11 @@ function connect() {
   ws.onmessage = ev => {
     const m = JSON.parse(ev.data);
     if (m.type === "world") { world = m; buildTricks(m.tricks); }
-    else if (m.type === "state") { state = m; showState(); drawMap(); }
+    else if (m.type === "state") {
+      state = m;
+      if (world) world.obstacles = m.obstacles;  // furniture can change while we watch
+      showState(); drawMap();
+    }
     else if (m.type === "error") { console.warn(m.message); }
   };
 }
@@ -144,6 +155,7 @@ function showState() {
   $("tracked").textContent = fmtPose(state.tracked) + (state.tracked_age != null ? ` (${state.tracked_age}s ago)` : "");
   $("nav").textContent = `${state.nav}${state.nav_message ? ": " + state.nav_message : ""}`;
   $("cal").textContent = `forward ${state.calibration.forward_cm_s} cm/s, turn ${state.calibration.turn_deg_s}°/s`;
+  $("notice").textContent = state.notice || "";
   $("log").innerHTML = state.commands.map(c => `<li>${c.t.toFixed(1)}  ${c.cmd}  (${c.source})</li>`).join("");
   const v = state.view;
   $("look").hidden = !(v && v.adjustable);
@@ -181,10 +193,11 @@ function drawMap() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.fillStyle = "#c8c4bd"; const [x0, y0] = toPx(g, 0, world.height);
   ctx.fillRect(x0, y0, world.width*g.s, world.height*g.s);
+  if (floorImg.complete && floorImg.naturalWidth) ctx.drawImage(floorImg, x0, y0, world.width*g.s, world.height*g.s);
   ctx.strokeStyle = "#a9a59e"; ctx.lineWidth = 1;
   for (let v = 0.5; v < world.width; v += 0.5) { const [a, b] = toPx(g, v, 0), [c, d] = toPx(g, v, world.height); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
   for (let v = 0.5; v < world.height; v += 0.5) { const [a, b] = toPx(g, 0, v), [c, d] = toPx(g, world.width, v); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
-  ctx.fillStyle = "#c8662f";
+  ctx.fillStyle = "rgba(200, 102, 47, 0.75)";
   for (const o of world.obstacles) {
     if (o.type === "box") { const [a, b] = toPx(g, o.x0, o.y1); ctx.fillRect(a, b, (o.x1-o.x0)*g.s, (o.y1-o.y0)*g.s); }
     else { const [a, b] = toPx(g, o.x, o.y); ctx.beginPath(); ctx.arc(a, b, o.r*g.s, 0, 2*Math.PI); ctx.fill(); }
@@ -196,16 +209,53 @@ function drawMap() {
     ctx.stroke(); ctx.setLineDash([]);
   }
   if (state?.goal) { const [a, b] = toPx(g, state.goal[0], state.goal[1]); ctx.strokeStyle = "#ffcc33"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(a, b, 10, 0, 2*Math.PI); ctx.stroke(); }
+  if (drag) {  // furniture being drawn
+    const [a, b] = toPx(g, Math.min(drag.x0, drag.x1), Math.max(drag.y0, drag.y1));
+    ctx.strokeStyle = "#ffffff"; ctx.setLineDash([4, 4]); ctx.lineWidth = 2;
+    ctx.strokeRect(a, b, Math.abs(drag.x1 - drag.x0)*g.s, Math.abs(drag.y1 - drag.y0)*g.s);
+    ctx.setLineDash([]);
+  }
   if (state?.truth) arrow(g, state.truth, "#3cb44b");
   if (state?.tracked) arrow(g, state.tracked, "#e020e0");
 }
-canvas.addEventListener("click", e => {
-  if (!world) return;
+function toWorld(e) {
   const r = canvas.getBoundingClientRect(), g = geom();
   const px = (e.clientX - r.left) * canvas.width / r.width, py = (e.clientY - r.top) * canvas.height / r.height;
-  const x = (px - g.ox) / g.s, y = (g.oy - py) / g.s;
+  return [(px - g.ox) / g.s, (g.oy - py) / g.s];
+}
+// Shift + drag draws a furniture box; a plain click sends the dog.
+let drag = null;
+canvas.addEventListener("mousedown", e => {
+  if (!world || !e.shiftKey) return;
+  const [x, y] = toWorld(e); drag = {x0: x, y0: y, x1: x, y1: y};
+});
+canvas.addEventListener("mousemove", e => {
+  if (!drag) return;
+  [drag.x1, drag.y1] = toWorld(e); drawMap();
+});
+canvas.addEventListener("mouseup", e => {
+  if (!drag) return;
+  [drag.x1, drag.y1] = toWorld(e);
+  send({type: "add_box", x0: Math.min(drag.x0, drag.x1), y0: Math.min(drag.y0, drag.y1),
+        x1: Math.max(drag.x0, drag.x1), y1: Math.max(drag.y0, drag.y1)});
+  drag = null; dragJustEnded = true; drawMap();
+});
+let dragJustEnded = false;
+canvas.addEventListener("click", e => {
+  if (!world) return;
+  if (dragJustEnded || e.shiftKey) { dragJustEnded = false; return; }
+  const [x, y] = toWorld(e);
   if (x >= 0 && y >= 0 && x <= world.width && y <= world.height) send({type: "goto", x, y});
 });
+$("clear-furniture").addEventListener("click", () => send({type: "clear_obstacles"}));
+$("save-furniture").addEventListener("click", () => send({type: "save_room"}));
+
+// ---- real floor from above (calibrated camera only), refreshed every 2 s
+const floorImg = new Image();
+setInterval(() => {
+  if (state?.has_floor) floorImg.src = "/floor.jpg?t=" + Date.now();
+}, 2000);
+floorImg.onload = () => drawMap();
 connect();
 </script>
 </body>
