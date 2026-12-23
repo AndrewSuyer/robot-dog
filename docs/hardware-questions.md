@@ -15,6 +15,89 @@ it will be "Stop".
 
 ---
 
+# Round 2 (2026-12-22): current tasks
+
+Thanks for round 1 (answers kept below). Big news: I decompiled the dog's phone app and found
+how it talks to the dog (`docs/protocols/fengma-ble.md`). The laptop can now send the same
+signals with its own Bluetooth, so **the next test is controlling the dog from the laptop**.
+
+## H10. First contact: control the dog from the laptop (15 minutes, highest value)
+
+*Why:* everything else in the project builds on this. Nothing here can damage the dog; the
+worst case is that it doesn't react.
+
+Before you start:
+- Charge the dog. Switch the **THUNDER remote off** (take a battery out), so it can't
+  interfere or hold the dog's pairing.
+- Put the dog on the floor with ~1 m of free space, or hold it so its legs swing freely.
+  Keep it within 1-2 m of the laptop.
+- Have the terminal open in the project folder (`nix develop` done).
+
+Steps:
+1. Type `just dog-test` but **don't press Enter yet**.
+2. Switch the dog on. As soon as it starts speaking, press Enter. The laptop sends a 3-second
+   "pairing" signal, exactly as the phone app does when you tap connect.
+3. The program then offers one command at a time (light toggle, greet, a 1-second walk, a turn,
+   stop). Press Enter to send each one, then type what the dog did (or "nothing").
+4. When finished, tell me. Everything is saved in `data/sessions/`.
+
+If nothing reacts at all:
+- a. Try again, switching the dog on *while* the pairing signal is running (press Enter first,
+  then switch on within 3 s).
+- b. Try once with `uv run robodog dog-test` (no pairing), in case the dog accepts commands
+  without it.
+- c. **iPhone check (optional, 5 min):** install the free app **nRF Connect**, run
+  `uv run robodog dog-pair` on the laptop, and scan on the phone. You should see a device with
+  "Manufacturer data: Microsoft <0x0006>" with a long hex value. A screenshot tells me the laptop
+  really transmits.
+
+Bonus, if it works: `just teleop` lets you drive with the arrow keys (Space = stop, q = quit;
+letter keys for tricks, listed on screen).
+
+Answers:
+
+## H11. Dash cam over Wi-Fi, with Ethernet plugged in (10 minutes)
+
+*Why:* tells me which protocol the dash cam speaks, so I can get its live video. You said the
+laptop has Ethernet. Plug it into your router; then the laptop's Wi-Fi is free to join the
+camera while the internet keeps working.
+
+1. Plug the laptop into the router with Ethernet.
+2. Power the dash cam from a USB-C phone charger and switch it on.
+3. **Long-press the DOWN key** (the manual's QR page says so) until a Wi-Fi icon appears.
+4. Run `just cam-probe`. It joins the `XC201` network, sends only read-only questions to the
+   camera, saves the answers in `data/cam-probes/`, then puts your Wi-Fi back. It refuses to
+   run if Ethernet isn't connected, so you can't lose the internet by accident.
+5. If it asks for a password or permission, tell me what it said.
+
+Answers:
+
+## H12. Action camera USB, second try (5 minutes, plus a small purchase)
+
+*Why:* in round 1 the laptop didn't see the camera **at all**, not even as a USB device. The
+usual causes are a charge-only cable or a camera that needs a memory card.
+
+1. Try a cable you know carries data (e.g. one you've used to copy photos from a phone).
+   Repeat round-1 task H3 and send the `just usb-probe` output.
+2. **Please buy a microSD card**, 32 GB, "Class 10" or "U1" (any brand, ~$6-10). Both cameras
+   accept it, and many cheap cameras won't do USB modes without one. With it we can also record
+   test clips (round-1 task H6).
+
+Answers:
+
+## Purchases, updated
+
+- **USB Wi-Fi adapter:** not needed while Ethernet works. Skip it.
+- **microSD card, 32 GB:** yes, please (H12).
+- **Later, only if laptop Bluetooth turns out to be unreliable:** an ESP32 development board
+  (~$10) could become a dedicated, always-on transmitter for the dog. Not yet.
+
+---
+
+# Round 1 (2026-12-22): done
+
+Results are summarised in each dossier's "§0 Findings" table (`docs/hardware/`).
+
 ## H0. Quick questions (just answer in chat; no setup)
 
 1. **Phone:** do you have an **Android** phone you could install apps on? (Android can record
@@ -61,6 +144,9 @@ If something errors, copy the error text to me. Nothing here can harm the dog.
 
 Answers:
 Tests are done.
+
+> **Claude's conclusion:** nothing new appeared when the dog was on. The app decompile later
+> explained why: the dog only *receives* (see `docs/protocols/fengma-ble.md`).
 
 ---
 
@@ -127,6 +213,9 @@ v4l2-ctl --list-devices || true
 
 There is no microsd in the camera.
 
+> **Claude's conclusion:** the kernel log shows no USB connection attempt at all, so the
+> cable is charge-only or the camera needs a card. Follow-up: H12.
+
 ---
 
 ## H4. Does the action camera have Wi-Fi? (2 minutes)
@@ -138,6 +227,9 @@ There is no microsd in the camera.
 Answers (Wi-Fi icon? network name?):
 The up and down buttons activate mute and unmute respectively. There does not seem to be
 any WiFi networks from the camera.
+
+> **Claude's conclusion:** no Wi-Fi. This camera is the manual's 1080P model; USB is the
+> only live-video route.
 
 ---
 

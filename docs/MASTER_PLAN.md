@@ -1,17 +1,17 @@
 # Master plan
 
-Living document. Last revised 2026-12-22 (logbook entry 001). Status markers: ✅ done ·
+Living document. Last revised 2026-12-22 (logbook entry 002). Status markers: ✅ done ·
 🔄 in progress · ⏳ blocked on hardware/human · ⬜ not started.
 
 ## 1. Where we stand
 
-Three cheap devices, all with **unverified** interfaces (see `docs/hardware/`):
+Three cheap devices (see `docs/hardware/`, each dossier's §0 has the test results):
 
 | Device | Most likely interface | Confidence | First test |
 |---|---|---|---|
-| Atlas dog (Fengma 2444A) | BLE GATT, maybe the Rapidpower 7-byte protocol | Low/medium | BLE on/off scan from the laptop (H1) |
-| Action cam ("4K Sports") | USB webcam (UVC), maybe Generalplus Wi-Fi | Medium | Plug in by USB, `lsusb` (H3) |
-| Dash cam (XC201, 4 lens) | Wi-Fi hotspot, probably Jieli CTP on TCP 3333 | Medium | Join hotspot, port scan (H5) |
+| Atlas dog (Fengma 2444A) | **Decoded:** 2.4 GHz toy-radio packets disguised as BLE advertisements (`docs/protocols/fengma-ble.md`) | High (from app code), untested | Laptop sends commands (H10) |
+| Action cam ("4K Sports") | **No Wi-Fi.** USB webcam only; not detected on USB yet | Low | Data cable + microSD card (H12) |
+| Dash cam (XC201, 4 lens) | Wi-Fi hotspot; app is **Viidure**, so probably the `/app/` HTTP API | Medium | `just cam-probe` with Ethernet (H11) |
 
 Development machine: Framework laptop (i7-1360P, 16 threads, 30 GB RAM, Intel Iris Xe, **no
 CUDA GPU**), Intel AX210 Wi-Fi 6E + Bluetooth 5.3, NixOS. BLE scanning from Python works
@@ -89,21 +89,23 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ Repo layout, CLAUDE.md, master plan, logbook, ADRs, hardware questions for the human
 - ✅ BLE scan/diff/inspect tool; Rapidpower packet codec with tests
 
-### Phase 1: Identify the real interfaces ⏳ (needs short human tasks H1-H6)
-- ⬜ **Solo:** download and statically decompile the FENG MA Android APK with jadx; extract
-  the BLE UUIDs and command bytes. Highest-value thing I can do with no human.
-- ⏳ H1 BLE on/off scan of the dog → GATT dump → compare with Rapidpower.
-- ⏳ H3/H4 action cam: USB webcam mode? Wi-Fi?
-- ⏳ H5 dash cam: hotspot port scan → Jieli/Generalplus/Viidure.
-- ⬜ Decompile the dash cam's app once the QR code identifies it.
+### Phase 1: Identify the real interfaces 🔄
+- ✅ Decompiled the FENG MA APK: full protocol, encoder verified byte-for-byte (ADR 0004)
+- ✅ H1 BLE scan: the dog is silent (explained by the decompile)
+- ✅ H3/H4 action cam: no Wi-Fi; no USB enumeration yet → H12 (data cable, microSD card)
+- ✅ Dash cam QR code → Viidure app; long-press DOWN for the hotspot
+- ⏳ H10 first contact with the dog from the laptop
+- ⏳ H11 dash cam probe (`just cam-probe`, read-only, Ethernet keeps the internet up)
+- ⬜ If the Viidure API doesn't match, decompile the Viidure APK
 - Exit: a confirmed command for "Stop" and "Forward", and one live frame from each camera.
 
-### Phase 2: Dog control library + simulator v0 🔄 next
-- ⬜ `DogDriver` protocol; `SimDog` backend (kinematic: actions → velocity profiles + noise)
-- ⬜ BLE driver behind the same protocol (Rapidpower first; swap codec if the APK says otherwise)
-- ⬜ Safety: deadman timer, stop-on-exit, command rate limiting
-- ⬜ Keyboard teleop client (terminal first, arrow keys + action hotkeys)
-- ⬜ Session recorder (commands + timestamps, JSONL)
+### Phase 2: Dog control library + simulator v0 ✅ (software) / ⏳ (real-dog test)
+- ✅ `DogDriver` base; `SimDog` (noisy unicycle model, room with obstacles, collisions)
+- ✅ `FengmaDog`: real dog via BlueZ broadcast advertising (untested on the dog)
+- ✅ Safety: Stop on connect/close/exception, deadman timer, latched teleop with heartbeat
+- ✅ Keyboard teleop (`just sim-teleop`, `just teleop`), guided first test (`just dog-test`)
+- ✅ Session recorder (JSONL), `Clock` abstraction for instant deterministic sim tests
+- ⬜ Calibrate the sim and `MotionCalibration` from real measurements (needs H10 + Phase 4)
 
 ### Phase 3: Cameras
 - ⬜ `CameraSource` protocol; backends: UVC/OpenCV, ffmpeg/RTSP, Jieli CTP, file replay, sim
@@ -142,8 +144,8 @@ everything downstream; build against the simulator in parallel so I'm never idle
 
 | # | Risk | Mitigation |
 |---|---|---|
-| R1 | Dog's BLE protocol is not Rapidpower and hard to decode | APK decompile; Android HCI snoop capture; fallback to wiring the remote's buttons or an ESP32 board swap |
-| R2 | Joining a camera's hotspot drops the laptop's only Wi-Fi (and my internet link) | Buy a cheap USB Wi-Fi adapter (H0); meanwhile write probe scripts the human runs offline that save results to files |
+| R1 | ~~Dog's protocol unknown~~ Decoded. Remaining risk: the laptop radio isn't reliable enough | ESP32 transmitter (ADR 0004, option 2) |
+| R2 | Joining a camera's hotspot drops the laptop's only Wi-Fi (and my internet link) | Mitigated: Ethernet + `robodog.tools.wifi` refuses to join without another uplink and uses a never-default profile |
 | R3 | Dog has no sensors; wheels slip; open-loop motion is unrepeatable | External camera tracking (G7) |
 | R4 | Cameras are fake-spec: low real resolution, high latency | Measure early; design for 640x480 at 10-15 fps |
 | R5 | Payload too low to carry a camera | Weigh (H7); use fixed cameras only; ESP32-S3 cam (~10 g) as fallback |

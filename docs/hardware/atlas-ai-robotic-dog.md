@@ -21,9 +21,9 @@ Nothing in this document has been tested on the owner's unit.
 | 2026-12-22 | Photos (`photos/README.md`) | Battery is an **18650 Li-ion, 1200 mAh, 3.7 V, 4.44 Wh** with a 2-pin plug. Remote takes **2 × AA**. No model label on the belly | Settles §3 conflicts. **[Confirmed]** |
 | 2026-12-22 | Remote key labels | Left: ↑ ↓ ← →, centre **pause (Stop)**, PROGRAM. Centre columns: DANCE, SWIM, PATROL, URINATE / power+light, music, STUDY / GREET, AI, COQUETRY (= act cute), BLESSING. Right: KUNGFU, SIT DOWN, GET DOWN, HANDSTAND, PUSH-UP | Matches §4.1. "Backward" (↓) exists on the remote, so the dog can walk backwards. **[Confirmed]** |
 | 2026-12-22 | BLE scan, dog off vs on, 20 s each, laptop 1-2 m away (`data/ble-scans/`) | **Identical device sets (24 devices); nothing new when the dog was on.** No named devices, no `0x1100` company ID | The dog does **not** advertise over BLE while idle. Rapidpower dogs advertise at power-on, so this counts **against** §6.1. Consistent with §6.2 (silent until a phone broadcasts a pairing packet) or with classic Bluetooth (invisible to an LE scan). **[Confirmed observation; interpretation Inferred]** |
+| 2026-12-22 | Static decompile of the FENG MA APK (`docs/protocols/fengma-ble.md`) | Package `com.frank.fengma` (same developer as the YEL app in §6.2). Commands are **XN297-style 2.4 GHz packets disguised as BLE advertisements**: manufacturer id `0x0006`, non-connectable, 100 ms, pre-whitened for channel 39. Pairing = cmd `D0` for 3 s; commands = cmd `E0` carrying the held button | **None of §6.1-6.3 applies.** The dog has no Bluetooth stack, only a proprietary 2.4 GHz receiver (as the 22-key remote uses). This explains the silent scan. Encoder: `robodog.dog.protocols.fengma`, verified byte-for-byte against the app's code. **[Confirmed from app code; untested on the dog]** |
 
-Next tests: classic-Bluetooth discovery with the dog on; record every advertisement while the
-iPhone FENG MA app connects and sends commands (task H1b); static analysis of the FENG MA APK.
+Next test: control the dog from the laptop (hardware task H10).
 
 ## 1. Summary for an agent starting cold
 

@@ -1,6 +1,8 @@
-"""Rapidpower-style BLE GATT protocol: the leading hypothesis for the Atlas dog.
+"""Rapidpower-style BLE GATT protocol: the *first* hypothesis for the Atlas dog.
 
-Status: **UNVERIFIED on the Atlas.** Taken from GainSec/RapidPower-RoboDog (PROTOCOL.md), which
+Status: **SUPERSEDED.** The Atlas doesn't use this; see `fengma.py` and
+docs/protocols/fengma-ble.md. Kept because it documents a protocol used by sibling dogs.
+Original status: unverified on the Atlas. Taken from GainSec/RapidPower-RoboDog (PROTOCOL.md), which
 was tested on a Rapidpower dog whose app has the same five sections and the same eight "feed"
 items as the Atlas's FENG MA app. See docs/hardware/atlas-ai-robotic-dog.md section 6.1.
 

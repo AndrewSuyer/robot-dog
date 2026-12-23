@@ -8,3 +8,4 @@ superseded records are kept and marked, never deleted.
 | [0001](0001-python-uv-nix.md) | Python + uv on top of a Nix flake dev shell | Accepted |
 | [0002](0002-hardware-abstraction-and-sim-first.md) | Driver interfaces with real and simulated backends | Accepted |
 | [0003](0003-repo-layout-and-git-workflow.md) | Repository layout and git workflow | Accepted |
+| [0004](0004-dog-control-via-laptop-ble-broadcast.md) | Control the dog by BLE broadcast from the laptop | Accepted |
