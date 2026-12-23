@@ -200,3 +200,20 @@ async def test_lost_for_good_still_raises():
         nav = Navigator(MotionController(dog, MotionCalibration()), poses)
         with pytest.raises((TrackingLost, NavigationError)):
             await nav.go_to(1.5, 2.0)
+
+
+async def test_unknown_furniture_is_learned_by_bumping_and_avoided():
+    from robodog.nav.planner import Planner, follow_route
+
+    clock = SimClock()
+    hidden = Box(1.4, 1.35, 1.6, 1.65)  # really there, but nobody drew it on the map
+    model = _model(1, world=World(3, 3, [hidden]), x=0.6, y=1.5, heading=0.0)
+    poses = TruthPoseSource(model, pos_noise=0.003, heading_noise=math.radians(1), seed=1)
+    known = World(3, 3)  # the map the planner uses: empty
+    routes = []
+    async with SimDog(model=model, clock=clock) as dog:
+        nav = Navigator(MotionController(dog, MotionCalibration()), poses)
+        learned = await follow_route(nav, Planner, known, (2.4, 1.5), on_route=routes.append)
+    assert 1 <= len(learned) <= 3 and known.obstacles == learned
+    assert len(routes) == len(learned) + 1 and len(routes[-1]) >= 2  # detoured
+    assert math.hypot(model.state.x - 2.4, model.state.y - 1.5) < 0.07

@@ -28,7 +28,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from robodog.sim.world import World
+from robodog.sim.world import Box, World
 
 
 class NoPath(RuntimeError):
@@ -156,3 +156,46 @@ class Planner:
 def path_length(start: tuple[float, float], waypoints: list[tuple[float, float]]) -> float:
     pts = [start, *waypoints]
     return sum(math.dist(a, b) for a, b in itertools.pairwise(pts))
+
+
+async def follow_route(
+    nav,
+    planner_for,
+    world: World,
+    goal: tuple[float, float],
+    on_route=None,
+    max_bumps: int = 3,
+    on_leg=None,
+) -> list[Box]:
+    """Plan and drive to `goal`, learning unknown furniture by bumping into it.
+
+    If the dog makes no progress (it walked into something that isn't on the map), a small
+    box is added just in front of it, a new route is planned, and the drive continues. That's
+    the simplest form of *mapping by touch*. `planner_for(world)` builds a planner (so the
+    caller decides the grid and margins); `on_route(route)` is told every new route.
+    Returns the boxes it learned. Gives up after `max_bumps` bumps.
+    """
+    from robodog.nav.navigator import NavigationError
+
+    learned: list[Box] = []
+    while True:
+        here = await nav.poses.get()
+        route = planner_for(world).plan((here.x, here.y), goal)
+        if on_route is not None:
+            on_route(route)
+        try:
+            for i, (wx, wy) in enumerate(route, 1):
+                if on_leg is not None:
+                    on_leg(i, len(route), wx, wy)
+                await nav.go_to(wx, wy)
+            return learned
+        except NavigationError as e:
+            if "no progress" not in str(e) or len(learned) >= max_bumps:
+                raise
+            p = await nav.poses.get()
+            cx = p.x + 0.17 * math.cos(p.heading)  # just in front of the nose
+            cy = p.y + 0.17 * math.sin(p.heading)
+            box = Box(cx - 0.08, cy - 0.08, cx + 0.08, cy + 0.08)
+            world.obstacles.append(box)
+            learned.append(box)
+            nav._record("bump", x=cx, y=cy)

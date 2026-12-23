@@ -27,7 +27,7 @@ from robodog.dog.commands import Command, Motion, Trick
 from robodog.dog.driver import DogDriver
 from robodog.dog.motion import MotionController
 from robodog.nav.navigator import NavigationError, Navigator
-from robodog.nav.planner import NoPath, Planner
+from robodog.nav.planner import NoPath, Planner, follow_route
 from robodog.nav.pose_source import TrackingLost
 from robodog.sim.dog_model import DogModel, DogParams
 from robodog.sim.world import Box, Disc, World
@@ -199,14 +199,22 @@ class RobotSession:
     async def _run_nav(self, x: float, y: float) -> None:
         poses = _FreshPoses(self)
         nav = Navigator(self.motion, poses)
+
+        def on_route(route: list[tuple[float, float]]) -> None:
+            self.route = list(route)
+
+        def on_leg(i: int, n: int, wx: float, wy: float) -> None:
+            if n > 1:
+                self.status.nav_message = f"leg {i}/{n} to ({wx:.2f}, {wy:.2f})"
+
         try:
-            start = await poses.get()
-            self.route = self.planner.plan((start.x, start.y), (x, y))
-            pose = start
-            for i, (wx, wy) in enumerate(self.route, 1):
-                if len(self.route) > 1:
-                    self.status.nav_message = f"leg {i}/{len(self.route)} to ({wx:.2f}, {wy:.2f})"
-                pose = await nav.go_to(wx, wy)
+            learned = await follow_route(
+                nav, Planner, self.world, (x, y), on_route=on_route, on_leg=on_leg
+            )
+            if learned:  # bumped into furniture nobody drew: it's on the map now
+                self.planner = Planner(self.world)
+                self.notice = f"learned {len(learned)} obstacle(s) by bumping (not saved yet)"
+            pose = await poses.get()
             self.status.nav = "done"
             self.status.nav_message = f"arrived at ({pose.x:.2f}, {pose.y:.2f})"
         except (NavigationError, TrackingLost, NoPath) as e:
