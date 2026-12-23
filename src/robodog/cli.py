@@ -564,6 +564,19 @@ def _view_from_args(args: argparse.Namespace):
     return VirtualView(args.yaw, args.pitch, args.fov, w, h)
 
 
+def _cmd_session_report(args: argparse.Namespace) -> int:
+    from robodog.tools import session_report
+
+    path = Path(args.session)
+    if args.session == "latest":
+        found = sorted(Path("data/sessions").glob("*.jsonl"))
+        if not found:
+            print("no sessions in data/sessions/")
+            return 1
+        path = found[-1]
+    return session_report.run(path)
+
+
 def _cmd_fit_timing(args: argparse.Namespace) -> int:
     from robodog.tools import fit_timing
 
@@ -727,6 +740,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--height", type=float, default=0.25, help="X3 lens height above floor, m")
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
     s.set_defaults(func=_cmd_self_locate)
+
+    s = sub.add_parser("session-report", help="summary + path picture of a recorded session")
+    s.add_argument("session", help="data/sessions/<stamp>.jsonl, or 'latest'")
+    s.set_defaults(func=_cmd_session_report)
 
     s = sub.add_parser(
         "fit-timing", help="H22: turn the timing test's measurements into the dog's speeds"
