@@ -328,7 +328,10 @@ def _web_session(args: argparse.Namespace):
         camera = OpenCVSource(target, size=size)
         if reframe is not None:
             camera = ReframedSource(camera, *reframe)
-    world = World(args.room[0], args.room[1])
+    if args.room_file:  # furniture to route around, measured by hand (docs/print/room.example.json)
+        world = World.from_dict(json.loads(Path(args.room_file).read_text()))
+    else:
+        world = World(args.room[0], args.room[1])
     if args.driver == "sim":  # a real camera with the simulated dog: just look, nothing moves
         from robodog.sim.dog_model import DogModel
         from robodog.sim.sim_dog import SimDog
@@ -722,6 +725,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--marker-height", type=float, default=0.20, help="m above the floor")
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
     s.add_argument("--motion-calib", default=MOTION_CALIB, help="speeds from fit-timing")
+    s.add_argument("--room-file", help="room size + furniture JSON, for routes around it")
     _add_reframe_args(s)
     s.add_argument(
         "--no-reset-bluetooth",

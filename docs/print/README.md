@@ -13,3 +13,10 @@ sheet with a ruler: it must be 100 mm. If not, tell Claude the measured length.
 
 Why these sizes: a simulated sweep (logbook 003) showed a 10 cm marker is missed often by a
 640×480 camera in a room corner; 12–14 cm is detected reliably by a 720p camera 2.4 m up.
+
+## Measurement files (edit copies with your own numbers)
+
+| File | Used by | What to write in it |
+|---|---|---|
+| `floor-layout.example.json` | `robodog room-calib --layout` | Where each floor marker's centre is (metres from one corner) |
+| `room.example.json` | `robodog web --room-file` | Room size and furniture footprints (boxes and discs), so click-to-go routes around them |

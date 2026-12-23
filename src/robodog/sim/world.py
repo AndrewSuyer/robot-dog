@@ -48,6 +48,22 @@ class World:
         return any(o.distance(x, y) < radius for o in self.obstacles)
 
     @classmethod
+    def from_dict(cls, d: dict) -> World:
+        """Room file format (also what the dashboard sends the browser), metres:
+        {"width": 3, "height": 3, "obstacles": [{"type": "box", "x0":, "y0":, "x1":, "y1":},
+        {"type": "disc", "x":, "y":, "r":}]}"""
+        obs: list[Obstacle] = []
+        for o in d.get("obstacles", []):
+            kind = o.get("type")
+            if kind == "box":
+                obs.append(Box(*(float(o[k]) for k in ("x0", "y0", "x1", "y1"))))
+            elif kind == "disc":
+                obs.append(Disc(float(o["x"]), float(o["y"]), float(o["r"])))
+            else:
+                raise ValueError(f"unknown obstacle type {kind!r} (use 'box' or 'disc')")
+        return cls(float(d["width"]), float(d["height"]), obs)
+
+    @classmethod
     def demo(cls) -> World:
         """A 3 x 3 m room with a few obstacles, used by examples and the teleop sim."""
         return cls(

@@ -60,3 +60,18 @@ def test_start_brushing_an_obstacle_still_plans():
     p = Planner(world)
     wps = p.plan((0.92, 1.2), (2.5, 2.5))  # start inside the safety margin
     assert wps[-1] == (2.5, 2.5)
+
+
+def test_room_file_round_trips_through_the_dashboard_format():
+    import json
+    from pathlib import Path
+
+    from robodog.web.session import RobotSession
+
+    example = Path(__file__).parents[1] / "docs" / "print" / "room.example.json"
+    world = World.from_dict(json.loads(example.read_text()))
+    assert world.width == 3.0 and len(world.obstacles) == 2
+    sent = RobotSession.world_json(type("S", (), {"world": world})())
+    assert World.from_dict(sent) == world
+    with pytest.raises(ValueError):
+        World.from_dict({"width": 1, "height": 1, "obstacles": [{"type": "sofa"}]})
