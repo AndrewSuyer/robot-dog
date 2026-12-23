@@ -123,3 +123,49 @@ def test_x3_video_file_to_room_calib_to_dashboard(tmp_path):
         assert s.camera.read().image.shape == (960, 1280, 3)
     finally:
         s.camera.close()
+
+
+def test_auto_aim_finds_markers_off_to_the_side_of_a_low_camera():
+    """X3 on a bookshelf in a corner: straight down sees nothing; auto-aim finds the markers."""
+    from robodog.tools.room_calib import auto_aim
+
+    layout = [
+        FloorMarker(0, 1.6, 1.6, size=0.2), FloorMarker(1, 2.6, 1.5, size=0.2),
+        FloorMarker(2, 2.5, 2.6, size=0.2), FloorMarker(3, 1.5, 2.5, size=0.2),
+    ]  # fmt: skip
+    pos = (0.3, 0.3, 1.6)
+    pano = render_equirect(floor_texture(3, 3, layout), 3, 3, pos, yaw_deg=10, size=(3840, 1920))
+    view = auto_aim(pano, layout)
+    assert view.pitch_deg > -80  # not straight down
+    src = ReframedSource(Frames(pano, 0), view)
+    model, err, _, det = calibrate(src, view.intrinsics(), np.zeros(5), (1280, 960), layout)
+    assert len(det) >= 3 and err < 2.0  # the farthest one may be too oblique to read
+    assert np.allclose(model.position, pos, atol=0.05)
+
+
+def test_room_calib_cli_with_auto_aim(tmp_path, capsys):
+    import cv2
+
+    from robodog.cli import build_parser
+
+    layout = [
+        {"id": 0, "x": 1.6, "y": 1.6, "size": 0.2}, {"id": 1, "x": 2.6, "y": 1.5, "size": 0.2},
+        {"id": 2, "x": 2.5, "y": 2.6, "size": 0.2}, {"id": 3, "x": 1.5, "y": 2.5, "size": 0.2},
+    ]  # fmt: skip
+    (tmp_path / "layout.json").write_text(json.dumps(layout))
+    markers = load_layout(tmp_path / "layout.json")
+    pano = render_equirect(floor_texture(3, 3, markers), 3, 3, (0.3, 0.3, 1.6), 10, (3840, 1920))
+    clip = tmp_path / "x3.avi"
+    out = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"MJPG"), 5, (3840, 1920))
+    for _ in range(4):
+        out.write(pano)
+    out.release()
+    args = build_parser().parse_args(
+        ["room-calib", "--camera", str(clip), "--reframe", "auto", "--auto-aim",
+         "--layout", str(tmp_path / "layout.json"), "--out", str(tmp_path / "room.json")]
+    )  # fmt: skip
+    assert args.func(args) == 0
+    assert "auto-aim:" in capsys.readouterr().out
+    saved = json.loads((tmp_path / "room.json").read_text())
+    assert saved["reframe"]["pitch_deg"] > -80  # the aimed view is what gets saved
+    assert np.allclose(load_model(tmp_path / "room.json").position, (0.3, 0.3, 1.6), atol=0.05)

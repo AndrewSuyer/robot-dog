@@ -20,6 +20,7 @@ Intrinsics (focal length, lens centre) come from one of two places:
 from __future__ import annotations
 
 import json
+import math
 import time
 from dataclasses import asdict
 from pathlib import Path
@@ -28,7 +29,7 @@ import cv2
 import numpy as np
 
 from robodog.camera.model import CameraModel
-from robodog.camera.panorama import ReframedSource, VirtualView
+from robodog.camera.panorama import ReframedSource, VirtualView, rotation
 from robodog.sim.render import FloorMarker
 from robodog.vision.aruco_tracker import MarkerTracker
 from robodog.vision.calibration import estimate_extrinsics, load_model, save_model
@@ -102,6 +103,7 @@ def run(
     reframe_layout: str = "equirect",
     intrinsics: Path | None = None,
     capture_size: tuple[int, int] | None = None,
+    aim: bool = False,
 ) -> int:
     from robodog.camera.source import OpenCVSource
 
@@ -109,6 +111,13 @@ def run(
     source = OpenCVSource(target, size=capture_size)
     meta: dict = {"camera": camera, "calibrated_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ")}
     try:
+        if view is not None and aim:  # look around for the markers first
+            first = source.read()
+            if first is None:
+                print("no frame from the camera")
+                return 1
+            view = auto_aim(first.image, load_layout(layout_path), view.width, view.height)
+            print(f"auto-aim: yaw {view.yaw_deg}°, pitch {view.pitch_deg}°, fov {view.hfov_deg}°")
         if view is not None:
             source = ReframedSource(source, view, reframe_layout)
             K, dist, size = view.intrinsics(), np.zeros(5), (view.width, view.height)
@@ -137,3 +146,43 @@ def run(
     if err > 3:
         print("WARNING: large error. Re-measure the marker positions or check the layout file.")
     return 0
+
+
+def auto_aim(
+    pano: np.ndarray, layout: list[FloorMarker], width: int = 1280, height: int = 960
+) -> VirtualView:
+    """Point the virtual view at the floor markers, however the 360° camera is mounted.
+
+    Looks around (8 directions x 4 tilts), finds the floor markers, then aims at their middle
+    with a field of view wide enough for all of them (plus a margin).
+    """
+    from robodog.camera.panorama import Reframer, guess_layout, unstack
+
+    if guess_layout(pano) == "stacked_equirect":
+        pano = unstack(pano)
+    known = {m.id for m in layout}
+    rays = []
+    for pitch in (-90, -60, -35, -10):
+        for yaw in range(0, 360, 45):
+            view = VirtualView(yaw, pitch, 90, 800, 800)
+            probe = MarkerTracker(
+                CameraModel(K=view.intrinsics(), R=np.eye(3), t=np.zeros(3), size=(800, 800))
+            )
+            for mid, c in probe.detect(Reframer(view)(pano)).items():
+                if mid in known:
+                    u, v = c.mean(axis=0)
+                    d = np.array([(u - 400) / view.focal, (v - 400) / view.focal, 1.0])
+                    d = rotation(view.yaw_deg, view.pitch_deg) @ (d / np.linalg.norm(d))
+                    rays.append(d)
+    if not rays:
+        raise RuntimeError("auto-aim: no floor markers found in any direction")
+    centre = np.mean(rays, axis=0)
+    centre /= np.linalg.norm(centre)
+    yaw = math.degrees(math.atan2(centre[0], centre[2]))
+    pitch = math.degrees(math.asin(-centre[1]))
+    spread = max(math.degrees(math.acos(np.clip(r @ centre, -1, 1))) for r in rays)
+    # the shorter (vertical) side must cover every marker, plus ~12 degrees of margin
+    half_v = math.radians(min(70.0, spread + 12.0))
+    hfov = math.degrees(2 * math.atan(math.tan(half_v) * width / height))
+    hfov = float(min(150.0, max(60.0, hfov)))
+    return VirtualView(round(yaw, 1), round(pitch, 1), round(hfov, 1), width, height)

@@ -648,6 +648,7 @@ def _cmd_room_calib(args: argparse.Namespace) -> int:
         view=_view_from_args(args),
         reframe_layout=args.reframe or "equirect",
         intrinsics=Path(args.intrinsics) if args.intrinsics else None,
+        aim=args.auto_aim,
     )
 
 
@@ -766,6 +767,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--layout", required=True, help="floor marker positions JSON")
     s.add_argument("--out", default="data/calib/room.json")
     s.add_argument("--intrinsics", help="ordinary camera: checkerboard calibration JSON")
+    s.add_argument(
+        "--auto-aim", action="store_true", help="360°: look around and aim the view at the markers"
+    )
     _add_reframe_args(s)
     s.set_defaults(func=_cmd_room_calib)
 
