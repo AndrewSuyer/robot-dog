@@ -315,7 +315,8 @@ def sim_session(
         state=DogState(x=0.6, y=0.6, heading=math.radians(45)),
     )
     dog = SimDog(model=model, clock=RealClock())
-    cam_model = CameraModel.look_at((1.5, 1.0, 2.6), (1.5, 1.6, 0), size=size, hfov_deg=95)
+    # Straight down from above the room centre, like sim-demo: furniture can't hide the dog.
+    cam_model = CameraModel.look_at((1.5, 1.5, 2.4), (1.5, 1.45, 0), size=size, hfov_deg=95)
     look = DogAppearance()
     renderer = OverheadRenderer(world, cam_model, look=look, noise=2, blur=3)
     camera = SimCameraSource(lambda: renderer.render(model.state), time.monotonic)
