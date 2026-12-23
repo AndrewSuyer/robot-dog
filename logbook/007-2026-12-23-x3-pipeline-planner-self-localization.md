@@ -37,6 +37,25 @@ be ready and sim-tested before H27/H29, plus more demos.
   - Stop words never need it.
 - `docs/demos.md`: every demo, simulator and real, in one table. Linked from the README.
 
+- **`just sim-demo` upgraded:** the full furniture room, with every leg routed around
+  obstacles: 4/4 waypoints, 0 bumps, 1.2 cm final error. The GIF is regenerated.
+  - Getting there found two real issues. First, with placeholder speeds the first legs
+    overshoot by ~50%, so the planner margin went from 5 to 10 cm. Second, the tilted
+    ceiling camera lost the dog behind furniture and at the near wall, so it now looks
+    straight down from the room centre. That's also the advice for H33.
+- **Voice "show off" / "do your tricks"** runs the show's tricks (no walking); any command
+  ends it. Checked with synthesized speech through the real model.
+- **Real-room support:**
+  - `web --room-file` loads furniture as JSON, in the same format the dashboard sends.
+  - `web --pair`; `just web-dog` now pairs first. Without it, H30's dashboard step would
+    have driven an unpaired dog.
+  - `fit-timing latest`; the sim uses the measured speeds once they exist.
+- **Fixed a regression I introduced:** a checkerboard-calibrated webcam had stopped opening
+  at its calibrated size.
+- **H33** (new, conditional on H27): print and lay out the markers, `room-calib`, then the
+  first camera-guided walk on the real dog.
+- Checked every command in Round 5 and `docs/demos.md` against the real argument parser.
+
 ## Decisions
 - **Wall markers rather than floor markers for on-dog localization:**
   - From 25 cm high, floor markers are seen edge-on and are tiny.
