@@ -203,6 +203,17 @@ def _cmd_print_sheets(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_sim_demo(args: argparse.Namespace) -> int:
+    from robodog.sim import demo
+
+    r = demo.main(Path(args.out))
+    cal = r.calibration
+    print(f"wrote {args.out}: {len(r.frames)} frames, {r.sim_seconds:.0f} s simulated")
+    print(f"final position error {r.final_error * 100:.1f} cm")
+    print(f"learned forward {cal.forward_speed * 100:.1f} cm/s, turn {cal.turn_rate_deg:.1f} deg/s")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -256,6 +267,10 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("print-sheets", help="write exact-scale PDFs of markers + checkerboard")
     s.set_defaults(func=_cmd_print_sheets)
+
+    s = sub.add_parser("sim-demo", help="camera-guided navigation in the sim, saved as a video")
+    s.add_argument("--out", default="data/recordings/sim-nav-demo.mp4")
+    s.set_defaults(func=_cmd_sim_demo)
     return p
 
 

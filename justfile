@@ -52,6 +52,11 @@ cam-probe ssid="XC201" password="12345678" label="dashcam":
 sim-teleop:
     uv run robodog teleop --driver sim
 
+# Camera-guided waypoint navigation in the simulator, saved as an MP4 (+ GIF for the docs)
+sim-demo:
+    uv run robodog sim-demo --out data/recordings/sim-nav-demo.mp4
+    ffmpeg -loglevel error -y -i data/recordings/sim-nav-demo.mp4 -vf "fps=6,scale=400:-1:flags=lanczos,hqdn3d=6:6:8:8,split[a][b];[a]palettegen=max_colors=48:stats_mode=diff[p];[b][p]paletteuse=dither=none:diff_mode=rectangle" docs/media/sim-nav-demo.gif
+
 # Drive the real dog over Bluetooth (sends the pairing code first)
 teleop:
     uv run robodog teleop --driver fengma --pair

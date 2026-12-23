@@ -28,3 +28,21 @@ just test            # run the test suite (no hardware needed)
 
 Everything is declared in `flake.nix` (system tools) and `pyproject.toml` / `uv.lock`
 (Python packages), so any Linux machine with Nix can reproduce the environment.
+
+## What works so far
+
+![Simulated dog visiting 4 waypoints, steered only by the overhead camera](docs/media/sim-nav-demo.gif)
+
+*The simulator, driven by the real software stack.* A virtual overhead camera renders the room.
+The ArUco tracker finds the marker on the dog's back, and the navigator steers with
+stop-and-look steps. The green line is where the dog really went; the magenta arrow is what the
+camera measured. The top bar shows the dog's speeds as the navigator learns them. Run it with
+`just sim-demo`, or drive the sim dog yourself with `just sim-teleop`.
+
+| Piece | Status |
+|---|---|
+| Dog radio protocol (decoded from the vendor app) | ✅ encoder + golden tests; ⏳ first real test (H10) |
+| Laptop → dog over Bluetooth, safety (Stop on exit, deadman) | ✅ software; ⏳ real test |
+| Keyboard teleop (sim and real) | ✅ |
+| Camera model, calibration, ArUco tracking | ✅ in sim; ⏳ needs a webcam (H14) |
+| Closed-loop `go_to(x, y)`, motion calibration | ✅ in sim |

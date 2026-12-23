@@ -117,3 +117,12 @@ async def test_motion_calibration_recovers_true_speeds():
 def test_navigator_config_defaults_are_sane():
     c = NavConfig()
     assert c.max_turn < math.pi  # a turn must stay unambiguous after angle wrapping
+
+
+async def test_sim_demo_runs_and_records_frames():
+    from robodog.sim.demo import run_demo
+
+    r = await run_demo(fps=2.0, size=(640, 360), waypoints=[(1.6, 0.7)])
+    assert r.reached == [(1.6, 0.7)]
+    assert r.final_error < 0.07
+    assert len(r.frames) > 5 and r.frames[0].shape == (360, 640, 3)
