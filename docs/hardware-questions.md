@@ -270,6 +270,9 @@ Steps:
      same command loads it again.
 7. Click a spot on the map and watch the dog walk there, around the furniture. **Space or the
    STOP button stops everything.**
+8. Leave one object you did **not** draw (a shoe box) in the dog's way and click past it.
+   The dog should notice it's stuck and add a **yellow** box to the map, then go around.
+   (Gently stop it if it keeps pushing.)
 
 **Safety:** the X3 must sit securely so it can't fall. Keep the cable out of the dog's way.
 

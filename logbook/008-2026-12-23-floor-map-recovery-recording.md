@@ -2,7 +2,7 @@
 
 The owner asked for 30 more minutes (from 17:10), then the same hardware tests plus more.
 
-## Done (all tested; 300 tests pass, lint clean)
+## Done (all tested; 306 tests pass, lint clean)
 - **Bird's-eye floor map** (`vision/birdseye.py`).
   - A calibrated camera's frame is redrawn from above through the floor homography, and
     the dashboard map uses it as its background. Floor behind the camera is masked out,
@@ -39,6 +39,14 @@ The owner asked for 30 more minutes (from 17:10), then the same hardware tests p
     That's a physical limit, now written into H33's advice.
 - `just x3-view`, `just room-calib`, `just web-room`: short forms of H27/H33's long
   commands. The `robodog` lines in the justfile are now parse-tested as well.
+- **`web --voice [--wake]`:** voice commands while the dashboard runs. A spoken command
+  first cancels a click-to-go or the show (a new `before_action` hook in `run_voice`). Heard
+  text appears as the page's notice, and a microphone failure shows there too instead of
+  killing the task silently. A smoke run with the real microphone started cleanly.
+- Learned (bumped) boxes are yellow on the map and tagged `"learned"` in the saved room file.
+  The file still loads, because `World.from_dict` ignores extra keys.
+- H32 step 7 tries voice together with the dashboard. H33 step 8 puts an undrawn shoe box in
+  the dog's way to see bump learning.
 - H33 now has the owner draw furniture on the map instead of measuring it. New tasks H34
   and H35 are in Round 5.
 
