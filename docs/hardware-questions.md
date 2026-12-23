@@ -39,6 +39,13 @@ What changed since round 4:
   nothing even with a proven data cable, so it's probably power-only. Its **AV** jack is a
   possible future route. Both still wait for the microSD card.
 
+- **More, ready for the X3:** `robodog room-calib` works out where the camera is from the
+  printed floor markers, with no checkerboard needed for a 360° camera. The dashboard can show
+  the X3's picture with **turn / tilt / zoom** sliders. Click-to-go on the map now **plans a
+  route around furniture** (A* path planning). The dashboard also has **Demo show** buttons.
+  Voice control has an optional wake word (`--wake atlas`). Everything is listed in
+  `docs/demos.md`.
+
 **Order of value:** H27 > H30 > H22 > H32 > H31 > H28 > H29. Each takes 5-15 minutes.
 
 ## H27. Insta360 X3 as a USB webcam (10 minutes, most valuable)
@@ -89,6 +96,8 @@ Steps:
    before each step, or `--no-walk` for tricks only.)
 3. Then `just teleop`, and drive around **holding** the arrow keys. Is the movement now
    continuous? Space stops.
+4. Optional: `just web-dog`, open http://127.0.0.1:8000 and press **▶ Demo show**. The big
+   STOP button (or Space) interrupts it at any moment.
 
 **Send back:** what went well and what looked wrong. A short phone video of the show is
 welcome but optional (please don't put videos in the repo: just tell me where it is).
@@ -115,6 +124,9 @@ Steps:
 5. Bonus: with a phone stopwatch, time how long **dance**, **sit**, **greet** and **push-up**
    take from start to end (`uv run robodog dog-test --plan tricks --pair`, then write the
    seconds in your notes).
+6. Run `uv run robodog fit-timing data/sessions/<the new file>.jsonl`. It reads your
+   measurements (the first number in each note), prints the dog's speed and turning rate, and
+   saves them, so the dashboard's click-to-go uses them from now on. Paste its output below.
 
 **Answers:**
 

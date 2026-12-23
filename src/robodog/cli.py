@@ -327,7 +327,11 @@ def _web_session(args: argparse.Namespace):
         from robodog.sim.sim_dog import SimDog
 
         return RobotSession(SimDog(model=DogModel(world=world)), camera, cam_model, tracker, world)
-    return RobotSession(_fengma(args), camera, cam_model, tracker, world)
+    from robodog.tools.fit_timing import load_calibration
+
+    session = RobotSession(_fengma(args), camera, cam_model, tracker, world)
+    session.motion.cal = load_calibration(Path(args.motion_calib))  # H22 measurements
+    return session
 
 
 def _cmd_web(args: argparse.Namespace) -> int:
@@ -509,6 +513,9 @@ def _cmd_show(args: argparse.Namespace) -> int:
     return 0
 
 
+MOTION_CALIB = "data/calib/motion.json"
+
+
 def _add_reframe_args(s: argparse.ArgumentParser) -> None:
     g = s.add_argument_group("360° camera (Insta360 X3): turn its frames into a normal view")
     g.add_argument("--reframe", choices=["equirect", "dual_fisheye"], help="360° frame layout")
@@ -525,6 +532,12 @@ def _view_from_args(args: argparse.Namespace):
         return None
     w, h = (int(v) for v in args.view_size.lower().split("x"))
     return VirtualView(args.yaw, args.pitch, args.fov, w, h)
+
+
+def _cmd_fit_timing(args: argparse.Namespace) -> int:
+    from robodog.tools import fit_timing
+
+    return fit_timing.run(Path(args.session), Path(args.out))
 
 
 def _cmd_room_calib(args: argparse.Namespace) -> int:
@@ -658,6 +671,13 @@ def build_parser() -> argparse.ArgumentParser:
     _add_reframe_args(s)
     s.set_defaults(func=_cmd_room_calib)
 
+    s = sub.add_parser(
+        "fit-timing", help="H22: turn the timing test's measurements into the dog's speeds"
+    )
+    s.add_argument("session", help="data/sessions/<stamp>.jsonl from dog-test --plan timing")
+    s.add_argument("--out", default=MOTION_CALIB)
+    s.set_defaults(func=_cmd_fit_timing)
+
     s = sub.add_parser("print-sheets", help="write exact-scale PDFs of markers + checkerboard")
     s.set_defaults(func=_cmd_print_sheets)
 
@@ -690,6 +710,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--calib", help="real driver: camera model JSON (enables tracking + go-to)")
     s.add_argument("--marker-height", type=float, default=0.20, help="m above the floor")
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
+    s.add_argument("--motion-calib", default=MOTION_CALIB, help="speeds from fit-timing")
     _add_reframe_args(s)
     s.add_argument(
         "--no-reset-bluetooth",
