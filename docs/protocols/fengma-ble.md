@@ -103,9 +103,48 @@ one step; "Run" plays the steps:
 2. wait 3 s; between steps send all zeros and wait 1 s;
 3. after the last step: Stop (data4 `1`) for 1 s, then all zeros.
 
-Implemented as `FengmaDog.leg_pose(LegPose(...))` (angles snap to the nearest code). Whether the
-real dog reacts, and which way a positive angle turns a leg, is **[Unknown]**: the test is
-`robodog dog-test --plan legs` (H22).
+Implemented as `FengmaDog.leg_pose(LegPose(...))` (angles snap to the nearest code).
+**Result on the Atlas (H24, 2026-12-23): no reaction to any pose.** [Confirmed] This screen
+probably belongs to another product the app supports. The Atlas's own Program screen is the
+one below. [Inferred]
+
+## On-dog programming (the Atlas's "Program" screen)
+
+`Program2Activity`, decoded 2026-12-23. The dog seems to **record** a sequence of buttons and
+then play it back by itself, like the THUNDER remote's programming key:
+
+| App action | Packet(s) |
+|---|---|
+| Open the screen | data3 `02` (programming mode), data4 `0` |
+| Tap a step (arrow or trick) | data3 `02` + the step's own flags, data4 = its code, for **200 ms**; then back to data3 `02`, data4 `0` |
+| Tap "speed" / "rotate right" / "rotate left" | data2 = `22` / `64` / `128` with data3 `02` for 200 ms; then back (new byte-16 values, meaning [Unknown]) |
+| "Execute" | all zeros (leave programming mode): the dog should play the recording [Inferred] |
+| "Delete" | Stop (data4 `1`) |
+| Leave the screen | Stop |
+
+Implemented as `FengmaDog.record_program(steps)` / `run_program()`. The test is
+`robodog dog-test --plan program` (H31).
+
+## What each trick does on the Atlas (owner, H25) [Confirmed]
+
+| Trick | Seen |
+|---|---|
+| Dance | Full dance with music |
+| Swim | Swimming motion with sound effects |
+| Patrol | Walks forward, looks left, right, left, then up and down |
+| Urinate | Lifts the back-left leg to about 90° |
+| Greet | Waves the front-left paw up and down |
+| Coquetry | Lies down and swings its legs in the air |
+| Blessing | Sits back and lifts the front legs up and down ("beg") |
+| Kung fu | Like Blessing, with different music |
+| Sit down | Sits on its back legs, front raised |
+| Get down | Lies on its stomach and stays |
+| Handstand | Stands on its front legs, back end raised |
+| Push-up | Pushes its front and back legs outwards in turn, bobbing up and down |
+| Study | A spoken lesson (about traffic lights) |
+| AI | A long spoken dialogue with music |
+| Music | Music, no movement |
+| Stop | A chime |
 
 ## The iPhone version
 
@@ -129,5 +168,5 @@ of its 2-byte chunks have appeared (`dog_capture.commands_in_accumulated_uuids`)
 2. Stop works and visibly changes the side-light animation. **[Confirmed]**
 3. Arrow commands with the deadman (Stop sent at the end) work. Whether release-only (data4 `0`)
    stops the dog: **[Unknown]**, tested by `dog-test --plan timing` (last step).
-4. Leg nibbles: see above, **[Unknown]**.
+4. Leg nibbles: no effect on the Atlas (H24). **[Confirmed]**
 5. Range: **[Unknown]**; the laptop worked across a room.

@@ -21,6 +21,7 @@ import asyncio
 import json
 import math
 import random
+from dataclasses import replace
 from pathlib import Path
 
 from robodog.clock import Clock
@@ -110,6 +111,28 @@ class FengmaDog(DogDriver):
         """Broadcast the match code, as the app does when you tap "connect"."""
         self.radio.update(fm.pair_payload(self.app_id, pdu_offset=self.pdu_offset))
         await asyncio.sleep(seconds)
+        self._set(IDLE)
+
+    # ------------------------------------------------------------ on-dog programming
+    # The app's Program screen for this dog (Program2Activity, decoded 2026-12-23): the dog
+    # *records* a sequence of buttons while flag 0x02 is set, and plays it when the app sends
+    # all-zeros ("Execute"). Stop ("Delete") clears it. Which parts the real dog honours is
+    # [Unknown]: tested by `dog-test --plan program` (H31).
+    PROGRAM_STEP_SECONDS = 0.2  # the app's postDelayed default before returning to 0x02
+
+    async def record_program(self, steps: list[fm.ButtonState], gap: float = 0.8) -> None:
+        """Enter programming mode and record `steps` (each like a button tap in the app)."""
+        mode = fm.ButtonState(flags=fm.Flag.PROGRAM_MODE)
+        self._set(mode)
+        await asyncio.sleep(gap)
+        for st in steps:
+            self._set(replace(st, flags=st.flags | fm.Flag.PROGRAM_MODE))
+            await asyncio.sleep(self.PROGRAM_STEP_SECONDS)
+            self._set(mode)
+            await asyncio.sleep(gap)
+
+    def run_program(self) -> None:
+        """'Execute': leave programming mode; the dog should play what it recorded."""
         self._set(IDLE)
 
     def send_raw(self, state: fm.ButtonState, press: float | None = None) -> None:

@@ -1,6 +1,7 @@
 """Driver safety, simulator behaviour, motion primitives and the FENG MA driver (fake radio)."""
 
 import asyncio
+import inspect
 import math
 
 import pytest
@@ -220,10 +221,36 @@ async def test_every_dog_test_plan_step_runs():
     dog = FengmaDog(app_id=bytes([9, 8, 7, 6]), broadcaster=radio, clock=clock)
     async with dog:
         plans = _dog_test_plans(dog)
-        assert set(plans) == {"first", "tricks", "legs", "timing"}
+        assert set(plans) == {"first", "tricks", "legs", "timing", "program"}
         for steps in plans.values():
             assert steps[-1][0] == "STOP"  # every plan ends with the dog stopped
             for _label, action in steps:
-                action()
+                result = action()
+                if inspect.isawaitable(result):
+                    await result
                 await clock.sleep(5.0)
     assert all(x["crc_ok"] for x in radio.decoded())
+
+
+async def test_fengma_record_and_run_program(monkeypatch):
+    """Programming mode as the app does it: 0x02, then 0x02|step for 0.2 s, ..., then zeros."""
+    radio = FakeRadio()
+    dog = FengmaDog(app_id=bytes([9, 8, 7, 6]), broadcaster=radio, clock=SimClock())
+    sleeps = []
+
+    async def fake_sleep(s):
+        sleeps.append(s)
+
+    async with dog:
+        monkeypatch.setattr("robodog.dog.fengma_dog.asyncio.sleep", fake_sleep)
+        start = len(radio.sent)
+        await dog.record_program(
+            [fm.ButtonState(action=fm.Action.FORWARD), fm.ButtonState(flags=fm.Flag.LIGHT)]
+        )
+        dog.run_program()
+        monkeypatch.undo()
+        got = [(d["fields"][3], d["fields"][4]) for d in radio.decoded()[start:]]
+    p = fm.Flag.PROGRAM_MODE
+    assert got[:5] == [(p, 0), (p, fm.Action.FORWARD), (p, 0), (p | fm.Flag.LIGHT, 0), (p, 0)]
+    assert got[5] == (0, fm.Action.NONE)  # execute
+    assert 0.2 in sleeps

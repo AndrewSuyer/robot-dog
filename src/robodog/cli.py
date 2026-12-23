@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import inspect
 import json
 import sys
 from datetime import UTC, datetime
@@ -200,6 +201,23 @@ def _dog_test_plans(dog) -> dict[str, list[tuple[str, object]]]:
             ("all legs to 120 deg, held 3 s", legs(120, 120, 120, 120)),
             ("STOP", lambda: dog.stop()),
         ],
+        "program": [
+            (
+                "record a program INTO the dog: forward, turn left, greet (watch for beeps)",
+                lambda: dog.record_program(
+                    [
+                        fm.ButtonState(action=fm.Action.FORWARD),
+                        fm.ButtonState(action=fm.Action.TURN_LEFT),
+                        fm.ButtonState(action=fm.Action.GREET),
+                    ]
+                ),
+            ),
+            (
+                "EXECUTE: does the dog now play forward, left, greet by itself? (wait 15 s)",
+                lambda: dog.run_program(),
+            ),
+            ("STOP", lambda: dog.stop()),  # in the app, Stop also deletes the program
+        ],
         "timing": [
             ("forward 2 s: measure how far it went (cm)", lambda: dog.move(Motion.FORWARD, 2.0)),
             ("forward 4 s: measure how far it went (cm)", lambda: dog.move(Motion.FORWARD, 4.0)),
@@ -239,7 +257,9 @@ def _cmd_dog_test(args: argparse.Namespace) -> int:
                     break
                 if answer == "s":
                     continue
-                action()
+                result = action()
+                if inspect.isawaitable(result):  # multi-step actions (e.g. record_program)
+                    await result
                 await asyncio.sleep(1.2)
                 note = await asyncio.to_thread(input, "   what did the dog do? ")
                 if rec:
@@ -529,9 +549,10 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("dog-test", help="guided tests of the real dog, step by step")
     s.add_argument(
         "--plan",
-        choices=["first", "tricks", "legs", "timing"],
+        choices=["first", "tricks", "legs", "timing", "program"],
         default="first",
-        help="first: basics; tricks: every trick; legs: leg poses; timing: speed + release",
+        help="first: basics; tricks: all tricks; legs: leg poses; timing: speed + release; "
+        "program: record a sequence into the dog and play it",
     )
     s.add_argument("--pair", action="store_true", help="send the pairing code first")
     s.add_argument("--no-record", action="store_true")
