@@ -125,9 +125,10 @@ Steps:
 5. Bonus: with a phone stopwatch, time how long **dance**, **sit**, **greet** and **push-up**
    take from start to end (`uv run robodog dog-test --plan tricks --pair`, then write the
    seconds in your notes).
-6. Run `uv run robodog fit-timing data/sessions/<the new file>.jsonl`. It reads your
+6. Do this **before** the bonus step: once the timing test has finished, run
+   `uv run robodog fit-timing latest` ("latest" = the recording just made). It reads your
    measurements (the first number in each note), prints the dog's speed and turning rate, and
-   saves them, so the dashboard's click-to-go uses them from now on. Paste its output below.
+   saves them. From then on, click-to-go and the simulator use them. Paste its output below.
 
 **Answers:**
 

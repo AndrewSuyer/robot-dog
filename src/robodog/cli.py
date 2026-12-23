@@ -553,7 +553,15 @@ def _view_from_args(args: argparse.Namespace):
 def _cmd_fit_timing(args: argparse.Namespace) -> int:
     from robodog.tools import fit_timing
 
-    return fit_timing.run(Path(args.session), Path(args.out))
+    session = Path(args.session)
+    if args.session == "latest":  # the newest recorded session, usually the one just run
+        found = sorted(Path("data/sessions").glob("*.jsonl"))
+        if not found:
+            print("no sessions in data/sessions/")
+            return 1
+        session = found[-1]
+        print(f"using {session}")
+    return fit_timing.run(session, Path(args.out))
 
 
 def _cmd_room_calib(args: argparse.Namespace) -> int:
@@ -690,7 +698,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser(
         "fit-timing", help="H22: turn the timing test's measurements into the dog's speeds"
     )
-    s.add_argument("session", help="data/sessions/<stamp>.jsonl from dog-test --plan timing")
+    s.add_argument(
+        "session", help="data/sessions/<stamp>.jsonl from dog-test --plan timing, or 'latest'"
+    )
     s.add_argument("--out", default=MOTION_CALIB)
     s.set_defaults(func=_cmd_fit_timing)
 
