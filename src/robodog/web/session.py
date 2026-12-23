@@ -92,6 +92,7 @@ class RobotSession:
         self.recorder = None  # SessionRecorder: commands + tracked poses, for later analysis
         self._rec_at = -1e9
         self.voice = None  # (callable -> AsyncIterator[Heard], wake word or None)
+        self.learned: list[Box] = []  # obstacles found by bumping into them
         self.dog.add_listener(self._on_command)
 
     # ---------------------------------------------------------------- lifecycle
@@ -235,6 +236,7 @@ class RobotSession:
                 nav, Planner, self.world, (x, y), on_route=on_route, on_leg=on_leg
             )
             if learned:  # bumped into furniture nobody drew: it's on the map now
+                self.learned.extend(learned)
                 self.planner = Planner(self.world)
                 self.notice = f"learned {len(learned)} obstacle(s) by bumping (not saved yet)"
             pose = await poses.get()
@@ -323,6 +325,7 @@ class RobotSession:
 
     def clear_obstacles(self) -> None:
         self.world.obstacles.clear()
+        self.learned.clear()
         self.planner = Planner(self.world)
         self.notice = "furniture cleared (not saved yet)"
 
@@ -340,7 +343,10 @@ class RobotSession:
         obs = []
         for o in self.world.obstacles:
             if isinstance(o, Box):
-                obs.append({"type": "box", "x0": o.x0, "y0": o.y0, "x1": o.x1, "y1": o.y1})
+                box = {"type": "box", "x0": o.x0, "y0": o.y0, "x1": o.x1, "y1": o.y1}
+                if any(o is b for b in self.learned):
+                    box["learned"] = True  # found by bumping, not drawn
+                obs.append(box)
             elif isinstance(o, Disc):
                 obs.append({"type": "disc", "x": o.x, "y": o.y, "r": o.r})
         out = {"width": self.world.width, "height": self.world.height, "obstacles": obs}

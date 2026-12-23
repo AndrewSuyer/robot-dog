@@ -79,7 +79,8 @@
       <h2>Map (top view, 0.5 m grid) <span class="hint">green = sim truth, magenta = camera</span></h2>
       <canvas id="map" width="600" height="600"></canvas>
       <p class="hint">Click = send the dog there. <b>Shift + drag</b> = draw furniture (a box the
-        dog will walk around). With a calibrated camera the map shows the real floor from above.</p>
+        dog will walk around). Yellow boxes are ones the dog found by bumping into them. With a
+        calibrated camera the map shows the real floor from above.</p>
       <div class="tricks" style="grid-template-columns:1fr 1fr">
         <button id="clear-furniture">Clear furniture</button>
         <button id="save-furniture">Save furniture</button>
@@ -197,8 +198,8 @@ function drawMap() {
   ctx.strokeStyle = "#a9a59e"; ctx.lineWidth = 1;
   for (let v = 0.5; v < world.width; v += 0.5) { const [a, b] = toPx(g, v, 0), [c, d] = toPx(g, v, world.height); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
   for (let v = 0.5; v < world.height; v += 0.5) { const [a, b] = toPx(g, 0, v), [c, d] = toPx(g, world.width, v); ctx.beginPath(); ctx.moveTo(a, b); ctx.lineTo(c, d); ctx.stroke(); }
-  ctx.fillStyle = "rgba(200, 102, 47, 0.75)";
   for (const o of world.obstacles) {
+    ctx.fillStyle = o.learned ? "rgba(214, 160, 30, 0.8)" : "rgba(200, 102, 47, 0.75)";  // learned by bumping: yellow
     if (o.type === "box") { const [a, b] = toPx(g, o.x0, o.y1); ctx.fillRect(a, b, (o.x1-o.x0)*g.s, (o.y1-o.y0)*g.s); }
     else { const [a, b] = toPx(g, o.x, o.y); ctx.beginPath(); ctx.arc(a, b, o.r*g.s, 0, 2*Math.PI); ctx.fill(); }
   }

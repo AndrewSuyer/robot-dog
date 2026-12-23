@@ -1,5 +1,6 @@
 """Dashboard server: page, state stream, driving with the deadman, and stop on disconnect."""
 
+import json
 import time
 
 import pytest
@@ -292,3 +293,21 @@ def test_voice_failure_shows_as_a_notice():
         ws.receive_json()
         m = _state(ws, lambda m: m["notice"].startswith("voice stopped"))
         assert "no microphone" in m["notice"]
+
+
+def test_learned_obstacles_are_tagged_and_saved_loadable(tmp_path):
+    from robodog.sim.world import Box, World
+
+    s = sim_session(fps=10, size=(320, 180))
+    bump = Box(1.0, 1.0, 1.16, 1.16)
+    s.world.obstacles.append(bump)
+    s.learned.append(bump)
+    obs = s.world_json()["obstacles"]
+    assert [o.get("learned", False) for o in obs][-1] is True
+    assert sum(o.get("learned", False) for o in obs) == 1
+    s.room_file = tmp_path / "room.json"
+    s.save_room()
+    again = World.from_dict(json.loads((tmp_path / "room.json").read_text()))
+    assert len(again.obstacles) == len(obs)  # the extra tag doesn't break loading
+    s.clear_obstacles()
+    assert s.learned == [] and s.world_json()["obstacles"] == []
