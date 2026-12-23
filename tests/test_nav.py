@@ -165,3 +165,38 @@ async def test_sim_demo_full_route_plans_around_furniture():
     assert r.reached == WAYPOINTS
     assert r.final_error < 0.07
     assert r.bumps == 0
+
+
+class _BlindZone:
+    """Truth poses, except the camera can't see the dog where y > `blind_y` (behind a sofa)."""
+
+    def __init__(self, model, blind_y):
+        self.inner = TruthPoseSource(model, pos_noise=0.003, seed=1)
+        self.model, self.blind_y = model, blind_y
+
+    async def get(self):
+        if self.model.state.y > self.blind_y:
+            raise TrackingLost("marker not seen")
+        return await self.inner.get()
+
+
+async def test_lost_after_overshoot_undoes_the_step_and_still_arrives():
+    clock = SimClock()
+    model = _model(1, x=1.5, y=0.6, heading=math.pi / 2)
+    poses = _BlindZone(model, blind_y=1.65)  # just past the goal
+    async with SimDog(model=model, clock=clock) as dog:
+        # placeholder speeds: the true dog walks ~60% further than commanded at first
+        nav = Navigator(MotionController(dog, MotionCalibration()), poses)
+        await nav.go_to(1.5, 1.6)
+    assert any(r["kind"] == "lost" for r in nav.log)
+    assert math.hypot(model.state.x - 1.5, model.state.y - 1.6) < 0.07
+
+
+async def test_lost_for_good_still_raises():
+    clock = SimClock()
+    model = _model(1, x=1.5, y=0.6, heading=math.pi / 2)
+    poses = _BlindZone(model, blind_y=0.65)  # anything forward is invisible, even after undo
+    async with SimDog(model=model, clock=clock) as dog:
+        nav = Navigator(MotionController(dog, MotionCalibration()), poses)
+        with pytest.raises((TrackingLost, NavigationError)):
+            await nav.go_to(1.5, 2.0)
