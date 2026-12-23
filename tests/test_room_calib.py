@@ -92,3 +92,34 @@ def test_cli_parses_room_calib_and_web_reframe():
     assert _view_from_args(a) == VirtualView(0.0, -90.0, 110.0, 800, 600)
     w = build_parser().parse_args(["web", "--driver", "fengma", "--camera", "0"])
     assert _view_from_args(w) is None
+
+
+def test_x3_video_file_to_room_calib_to_dashboard(tmp_path):
+    """The H33 chain with a simulated X3 recording: room-calib, then web --calib reuses it."""
+    import cv2
+
+    from robodog.cli import _web_session, build_parser
+    from robodog.tools import room_calib
+
+    layout = load_layout(EXAMPLE)
+    pano = render_equirect(floor_texture(3, 3, layout), 3, 3, (1.4, 1.6, 2.3), 15, (2880, 1440))
+    clip = tmp_path / "x3.avi"
+    out = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"MJPG"), 5, (2880, 1440))
+    for _ in range(5):
+        out.write(pano)
+    out.release()
+    view = VirtualView(0, -90, 100, 1280, 960)
+    calib = tmp_path / "room.json"
+    assert room_calib.run(str(clip), EXAMPLE, calib, view=view, reframe_layout="auto") == 0
+    model = load_model(calib)
+    assert np.allclose(model.position, (1.4, 1.6, 2.3), atol=0.03)
+    assert json.loads(calib.read_text())["reframe"]["layout"] == "equirect"  # "auto" resolved
+
+    s = _web_session(
+        build_parser().parse_args(["web", "--camera", str(clip), "--calib", str(calib)])
+    )
+    try:
+        assert s.view == view and not s.can_look_around and s.tracker is not None
+        assert s.camera.read().image.shape == (960, 1280, 3)
+    finally:
+        s.camera.close()
