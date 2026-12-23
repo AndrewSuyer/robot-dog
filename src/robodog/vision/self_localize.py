@@ -182,15 +182,32 @@ def run(
     if camera is not None:
         from robodog.camera.source import OpenCVSource
 
+        # Webcams often deliver a few dark frames while starting up: keep the frame that shows
+        # the most markers (at most 15 frames, about half a second).
         src = OpenCVSource(int(camera) if camera.isdigit() else camera, size=None)
+        best: tuple[int, np.ndarray] | None = None
         try:
-            frame = src.read()
+            for _ in range(15):
+                frame = src.read()
+                if frame is None:
+                    break
+                if guess_layout(frame.image) not in ("equirect", "stacked_equirect"):
+                    best = best or (-1, frame.image)
+                    continue
+                pano = frame.image
+                if guess_layout(pano) == "stacked_equirect":
+                    pano = unstack(pano)
+                n = len(detect_rays(pano))
+                if best is None or n > best[0]:
+                    best = (n, frame.image)
+                if n >= 3:
+                    break
         finally:
             src.close()
-        if frame is None:
+        if best is None:
             print(f"no frame from camera {camera}")
             return 1
-        img = frame.image
+        img = best[1]
     else:
         img = cv2.imread(str(image_path))
         if img is None:

@@ -98,3 +98,26 @@ def test_dashboard_navigates_from_the_dogs_own_360_view(tmp_path):
     assert s.camera_model is None and s.state_json()["can_navigate"]
     assert math.hypot(pose.x - 2.0, pose.y - 1.0) < 0.05
     assert abs(math.degrees(pose.heading) + 70) < 3
+
+
+def test_self_locate_live_camera_skips_dark_startup_frames(tmp_path, capsys):
+    from pathlib import Path
+
+    import cv2
+
+    from robodog.cli import build_parser
+
+    walls = Path(__file__).parents[1] / "docs" / "print" / "walls.example.json"
+    pano = render_equirect(
+        floor_texture(*ROOM, []), *ROOM, (1.6, 2.0, HEIGHT), yaw_deg=100, size=(1920, 960),
+        wall_markers=WALLS,
+    )  # fmt: skip
+    clip = tmp_path / "x3.avi"
+    out = cv2.VideoWriter(str(clip), cv2.VideoWriter_fourcc(*"MJPG"), 5, (1920, 960))
+    for _ in range(3):
+        out.write(np.zeros_like(pano))  # camera warming up
+    out.write(pano)
+    out.release()
+    args = build_parser().parse_args(["self-locate", "--camera", str(clip), "--walls", str(walls)])
+    assert args.func(args) == 0
+    assert "dog at x=1.60 m, y=2.00 m, heading 100°" in capsys.readouterr().out
