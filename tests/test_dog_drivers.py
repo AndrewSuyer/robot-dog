@@ -221,7 +221,7 @@ async def test_every_dog_test_plan_step_runs():
     dog = FengmaDog(app_id=bytes([9, 8, 7, 6]), broadcaster=radio, clock=clock)
     async with dog:
         plans = _dog_test_plans(dog)
-        assert set(plans) == {"first", "tricks", "legs", "timing", "program"}
+        assert set(plans) == {"first", "tricks", "legs", "timing", "program", "speed"}
         for steps in plans.values():
             assert steps[-1][0] == "STOP"  # every plan ends with the dog stopped
             for _label, action in steps:
@@ -254,3 +254,19 @@ async def test_fengma_record_and_run_program(monkeypatch):
     assert got[:5] == [(p, 0), (p, fm.Action.FORWARD), (p, 0), (p | fm.Flag.LIGHT, 0), (p, 0)]
     assert got[5] == (0, fm.Action.NONE)  # execute
     assert 0.2 in sleeps
+
+
+async def test_speed_plan_sends_byte16_values_then_returns_to_idle():
+    from robodog.cli import _dog_test_plans
+
+    radio = FakeRadio()
+    clock = SimClock()
+    dog = FengmaDog(app_id=bytes([9, 8, 7, 6]), broadcaster=radio, clock=clock)
+    async with dog:
+        steps = dict(_dog_test_plans(dog)["speed"])
+        label = next(k for k in steps if k.startswith("'speed' tap (byte 16 = 22)"))
+        await steps[label]()
+        await clock.sleep(3.0)
+    seen = [x["fields"] for x in radio.decoded()]
+    i = next(k for k, f in enumerate(seen) if f[2] == 22)
+    assert any(f[2] == 0 and f[4] == 2 for f in seen[i:])  # then idle byte 16, walking forward

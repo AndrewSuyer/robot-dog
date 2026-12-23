@@ -55,7 +55,7 @@ What changed since round 4:
   - Real-dog dashboard sessions are recorded, so I can study them afterwards
     (`robodog session-report latest`).
 
-**Order of value:** H27 > H30 > H22 > H32 > H31 > H28 > H29, then H33 if H27 worked (the big one), and H34 if H29 went well too. Each takes 5-15 minutes.
+**Order of value:** H27 > H30 > H22 > H32 > H31 > H28 > H29, then H33 if H27 worked (the big one), and H34 if H29 went well too. H35 (5 minutes) fits in any time. Each takes 5-15 minutes.
 
 ## H27. Insta360 X3 as a USB webcam (10 minutes, most valuable)
 
@@ -299,6 +299,25 @@ Steps:
 dance could throw the camera off). Keep a hand near the dog the first time.
 
 **Send back:** the self-locate output at each spot next to your tape-measure numbers.
+
+**Answers:**
+
+
+## H35. Does the dog have a slower speed? (5 minutes, needs a tape measure)
+
+*Why:* on hardwood a slower walk might slip less. The app's Program screen has "speed" and
+"rotate" buttons. I want to know whether they also work in normal driving: a speed setting,
+and turning on the spot.
+
+Steps:
+1. Dog on the floor with 2 m clear in front. Switch it on.
+2. Run `uv run robodog dog-test --plan speed --pair`.
+3. At each step press Enter, watch, and type what you saw, e.g. `45 cm, slower`. Put the dog
+   back on its mark before each forward step.
+
+**Safety:** only walking and turning. Space or Ctrl-C stops everything.
+
+**Send back:** nothing extra: your notes are saved in the session file.
 
 **Answers:**
 

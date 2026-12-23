@@ -203,6 +203,35 @@ def _dog_test_plans(dog) -> dict[str, list[tuple[str, object]]]:
             ("all legs to 120 deg, held 3 s", legs(120, 120, 120, 120)),
             ("STOP", lambda: dog.stop()),
         ],
+        # Does the app's programming-screen "speed" / "rotate" value (byte 16 = 22 / 64 / 128)
+        # also work in normal driving? [Unknown] Same packets the app sends; harmless.
+        "speed": [
+            (
+                "forward 2 s, normal: measure the distance (cm)",
+                lambda: dog.move(Motion.FORWARD, 2.0),
+            ),
+            (
+                "'speed' tap (byte 16 = 22), then forward 2 s: distance (cm)? faster/slower?",
+                lambda: _speed_then_forward(dog, 22),
+            ),
+            (
+                "'speed' tap again, then forward 2 s: distance (cm)? (a 3-level setting cycles)",
+                lambda: _speed_then_forward(dog, 22),
+            ),
+            (
+                "'speed' tap a third time, then forward 2 s: distance (cm)?",
+                lambda: _speed_then_forward(dog, 22),
+            ),
+            (
+                "hold 'rotate right' value (byte 16 = 64) for 2 s: does it spin? which way?",
+                lambda: dog.send_raw(fm.ButtonState(data2=64), press=2.0),
+            ),
+            (
+                "hold 'rotate left' value (byte 16 = 128) for 2 s: does it spin? which way?",
+                lambda: dog.send_raw(fm.ButtonState(data2=128), press=2.0),
+            ),
+            ("STOP", lambda: dog.stop()),
+        ],
         "program": [
             (
                 "record a program INTO the dog: forward, turn left, greet (watch for beeps)",
@@ -240,6 +269,16 @@ def _dog_test_plans(dog) -> dict[str, list[tuple[str, object]]]:
             ("STOP", lambda: dog.stop()),
         ],
     }
+
+
+async def _speed_then_forward(dog, value: int) -> None:
+    """Tap the byte-16 value like the app's button (200 ms), pause, then walk forward 2 s."""
+    from robodog.dog.commands import Motion
+    from robodog.dog.protocols import fengma as fm
+
+    dog.send_raw(fm.ButtonState(data2=value), press=0.2)
+    await dog.clock.sleep(0.8)
+    dog.move(Motion.FORWARD, 2.0)
 
 
 def _cmd_dog_test(args: argparse.Namespace) -> int:
@@ -671,10 +710,10 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("dog-test", help="guided tests of the real dog, step by step")
     s.add_argument(
         "--plan",
-        choices=["first", "tricks", "legs", "timing", "program"],
+        choices=["first", "tricks", "legs", "timing", "program", "speed"],
         default="first",
         help="first: basics; tricks: all tricks; legs: leg poses; timing: speed + release; "
-        "program: record a sequence into the dog and play it",
+        "program: record a sequence into the dog and play it; speed: speed/rotate values",
     )
     s.add_argument("--pair", action="store_true", help="send the pairing code first")
     s.add_argument("--no-record", action="store_true")
