@@ -189,6 +189,12 @@ function drawMap() {
     if (o.type === "box") { const [a, b] = toPx(g, o.x0, o.y1); ctx.fillRect(a, b, (o.x1-o.x0)*g.s, (o.y1-o.y0)*g.s); }
     else { const [a, b] = toPx(g, o.x, o.y); ctx.beginPath(); ctx.arc(a, b, o.r*g.s, 0, 2*Math.PI); ctx.fill(); }
   }
+  if (state?.route?.length && state.tracked) {  // planned route around obstacles
+    ctx.strokeStyle = "#ffcc33"; ctx.setLineDash([6, 6]); ctx.lineWidth = 2; ctx.beginPath();
+    ctx.moveTo(...toPx(g, state.tracked.x, state.tracked.y));
+    for (const [x, y] of state.route) ctx.lineTo(...toPx(g, x, y));
+    ctx.stroke(); ctx.setLineDash([]);
+  }
   if (state?.goal) { const [a, b] = toPx(g, state.goal[0], state.goal[1]); ctx.strokeStyle = "#ffcc33"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(a, b, 10, 0, 2*Math.PI); ctx.stroke(); }
   if (state?.truth) arrow(g, state.truth, "#3cb44b");
   if (state?.tracked) arrow(g, state.tracked, "#e020e0");

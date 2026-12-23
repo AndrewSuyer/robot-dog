@@ -126,3 +126,33 @@ async def test_sim_demo_runs_and_records_frames():
     assert r.reached == [(1.6, 0.7)]
     assert r.final_error < 0.07
     assert len(r.frames) > 5 and r.frames[0].shape == (360, 640, 3)
+
+
+@pytest.mark.parametrize("seed", [1, 2])
+async def test_planned_route_around_obstacles_without_bumping(seed):
+    from robodog.nav.planner import Planner
+
+    world = World.demo()
+    planner = Planner(world)
+    bumps = []
+    collides = world.collides
+
+    def counting(x, y, r):  # every bump the simulated dog makes from here on
+        hit = collides(x, y, r)
+        if hit:
+            bumps.append((x, y))
+        return hit
+
+    world.collides = counting
+    clock = SimClock()
+    model = _model(seed, world=world, x=0.6, y=0.6, heading=0.8)
+    poses = TruthPoseSource(model, pos_noise=0.003, heading_noise=math.radians(1), seed=seed)
+    route = planner.plan((0.6, 0.6), (2.0, 2.0))  # straight line would cross the centre box
+    assert len(route) >= 2
+    async with SimDog(model=model, clock=clock) as dog:
+        nav = Navigator(MotionController(dog, MotionCalibration()), poses)
+        for x, y in route:
+            await nav.go_to(x, y)
+    s = model.state
+    assert math.hypot(s.x - 2.0, s.y - 2.0) < 0.07
+    assert bumps == []

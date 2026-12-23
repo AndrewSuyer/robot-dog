@@ -135,3 +135,15 @@ def test_web_session_real_camera_with_sim_dog(tmp_path):
     frame = s.camera.read()
     assert frame.image.shape == (960, 1280, 3)
     s.camera.close()
+
+
+def test_click_to_go_plans_around_the_box():
+    """The sim dog starts at (0.6, 0.6); the straight line to (2.0, 2.0) crosses the demo box."""
+    with _client() as c, c.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        _state(ws, lambda m: m["tracked"] is not None)
+        ws.send_json({"type": "goto", "x": 2.0, "y": 2.0})
+        m = _state(ws, lambda m: m["nav_message"].startswith("leg 1/"))
+        assert len(m["route"]) >= 2 and m["route"][-1] == [2.0, 2.0]
+        ws.send_json({"type": "stop"})
+        _state(ws, lambda m: m["nav"] == "idle" and m["route"] == [])

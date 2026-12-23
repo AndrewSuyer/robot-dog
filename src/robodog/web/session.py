@@ -26,6 +26,7 @@ from robodog.dog.commands import Command, Motion, Trick
 from robodog.dog.driver import DogDriver
 from robodog.dog.motion import MotionController
 from robodog.nav.navigator import NavigationError, Navigator
+from robodog.nav.planner import NoPath, Planner
 from robodog.nav.pose_source import TrackingLost
 from robodog.sim.dog_model import DogModel
 from robodog.sim.world import Box, Disc, World
@@ -82,6 +83,8 @@ class RobotSession:
         self._tasks: list[asyncio.Task] = []
         self._nav_task: asyncio.Task | None = None
         self.motion = MotionController(dog)
+        self.planner = Planner(self.world)  # routes around the room's known obstacles
+        self.route: list[tuple[float, float]] = []
         self.dog.add_listener(self._on_command)
 
     # ---------------------------------------------------------------- lifecycle
@@ -185,14 +188,22 @@ class RobotSession:
         self._nav_task = asyncio.create_task(run())
 
     async def _run_nav(self, x: float, y: float) -> None:
-        nav = Navigator(self.motion, _FreshPoses(self))
+        poses = _FreshPoses(self)
+        nav = Navigator(self.motion, poses)
         try:
-            pose = await nav.go_to(x, y)
+            start = await poses.get()
+            self.route = self.planner.plan((start.x, start.y), (x, y))
+            pose = start
+            for i, (wx, wy) in enumerate(self.route, 1):
+                if len(self.route) > 1:
+                    self.status.nav_message = f"leg {i}/{len(self.route)} to ({wx:.2f}, {wy:.2f})"
+                pose = await nav.go_to(wx, wy)
             self.status.nav = "done"
             self.status.nav_message = f"arrived at ({pose.x:.2f}, {pose.y:.2f})"
-        except (NavigationError, TrackingLost) as e:
+        except (NavigationError, TrackingLost, NoPath) as e:
             self.status.nav, self.status.nav_message = "error", str(e)
         finally:
+            self.route = []
             self.dog.stop(source="nav")
 
     # ---------------------------------------------------------------- camera
@@ -279,6 +290,7 @@ class RobotSession:
             "nav": self.status.nav,
             "nav_message": self.status.nav_message,
             "goal": self.status.goal,
+            "route": self.route,
             "calibration": {
                 "forward_cm_s": round(self.motion.cal.forward_speed * 100, 1),
                 "turn_deg_s": round(self.motion.cal.turn_rate_deg, 1),
