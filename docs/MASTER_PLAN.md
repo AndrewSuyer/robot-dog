@@ -114,7 +114,8 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ Safety: Stop on connect/close/exception, deadman timer, latched teleop with heartbeat
 - ✅ Keyboard teleop (`just sim-teleop`, `just teleop`), guided first test (`just dog-test`)
 - ✅ Session recorder (JSONL), `Clock` abstraction for instant deterministic sim tests
-- ⏳ Calibrate the sim from real measurements: tape-measure speeds (H22) now, camera later
+- ⏳ Calibrate the sim from real measurements: tape-measure speeds (H22) now, camera later.
+  ✅ `fit-timing` turns H22 notes into `data/calib/motion.json` (used by the dashboard)
 
 ### Phase 3: Cameras 🔄
 - ✅ `CameraSource` protocol; backends: UVC/OpenCV (also files/RTSP), sim. ⬜ Jieli CTP / Viidure (after H11)
@@ -123,6 +124,8 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - 🔄 Lens calibration: code + printable checkerboard done (sim-tested); ⏳ real camera
 - ✅ Insta360 X3 (owner's, 2026-12-23): dossier, `panorama.py` 360° → pinhole views,
   `x3-probe` (Wi-Fi preview); ⏳ H27 (USB webcam mode), H28 (Wi-Fi). Now the primary camera.
+- ✅ 360° room camera pipeline: `ReframedSource`, `room-calib` (floor markers → camera
+  pose, no checkerboard for 360°), sim 360° renderer; dashboard look-around sliders
 - ✅ `usb-watch` (USB webcam-mode discovery, keeps cheap cams streaming), `wifi-watch`
   (read-only hotspot detection). Strategy: ADR 0005 (owner's cameras only, USB first)
 - ⬜ Latency measurement (film a millisecond clock shown on screen)
@@ -137,11 +140,13 @@ everything downstream; build against the simulator in parallel so I'm never idle
 ### Phase 5: Web dashboard (G4, full version) 🔄
 - ✅ FastAPI + WebSocket backend; browser UI with live MJPEG video, hold-to-drive arrows
   (deadman-backed), trick buttons, top-down map (click = go to), big STOP; stop on disconnect
-- ⬜ Leg poses, session recording controls, calibration wizard, multiple cameras
+- ✅ Demo show buttons (Stop cancels), 360° look-around, planned route drawn on the map
+- ⬜ Session recording controls, calibration wizard, multiple cameras
 
 ### Phase 6: Intelligence (G5)
 - ⬜ Room mapping: obstacle detection from the fixed camera → occupancy grid
-- ⬜ Classical planning first (A* + pose feedback) as a baseline that works
+- ✅ Classical planning first: A* on an inflated grid + smoothing (`nav/planner.py`), followed
+  leg by leg with pose feedback; sim: around the demo box with zero bumps
 - ⬜ Learned components where they beat the baseline: obstacle segmentation from the dog's own
   camera, policies trained in the world sim then fine-tuned on recorded real data
 - ⬜ Gesture interface: MediaPipe-style hand/body pose → "come here", "go there" (pointing

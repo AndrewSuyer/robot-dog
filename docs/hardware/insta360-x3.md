@@ -99,6 +99,17 @@ pouch on when the camera isn't in use, and never set it down on a lens.
   - whether it runs indefinitely on USB power, and how hot it gets;
   - latency.
 - `usb-watch` reads frames continuously, saves snapshots and reports the frame rate.
+- **Ready to use the moment H27 works** (all tested in the simulator):
+  - `robodog web --camera /dev/videoN [--reframe equirect]` shows live video. With
+    `--reframe`, a virtual normal camera (`ReframedSource`) gets turn/tilt/zoom sliders.
+  - `robodog room-calib --camera /dev/videoN --reframe equirect --layout floor.json` finds
+    where the X3 is from the printed floor markers. It needs no checkerboard: a reframed
+    view's focal length is exact by construction. In the simulator (`sim/render360.py`), an
+    X3 at 2.4 m height finds its own position to within 3 cm.
+  - `robodog web --camera ... --calib data/calib/room.json` then tracks the dog and
+    navigates. The saved reframe settings are re-applied automatically.
+  - If the real 360° layout is the "two stacked halves" described above, it needs a third
+    layout in `panorama.py` (a small change once a real frame is seen).
 
 ## 4. Route 2: Wi-Fi (the phone app's protocol)
 
