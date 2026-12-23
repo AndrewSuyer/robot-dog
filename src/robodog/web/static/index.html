@@ -215,6 +215,11 @@ function drawMap() {
     ctx.strokeRect(a, b, Math.abs(drag.x1 - drag.x0)*g.s, Math.abs(drag.y1 - drag.y0)*g.s);
     ctx.setLineDash([]);
   }
+  if (world.camera) {  // the room camera, where the calibration says it is
+    const [a, b] = toPx(g, world.camera.x, world.camera.y);
+    ctx.fillStyle = "#3a8ee6"; ctx.beginPath(); ctx.arc(a, b, 7, 0, 2*Math.PI); ctx.fill();
+    ctx.fillText(`camera ${world.camera.z.toFixed(2)} m up`, a + 10, b + 4);
+  }
   if (state?.truth) arrow(g, state.truth, "#3cb44b");
   if (state?.tracked) arrow(g, state.tracked, "#e020e0");
 }

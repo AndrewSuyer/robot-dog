@@ -2,6 +2,7 @@
 
 import time
 
+import pytest
 from fastapi.testclient import TestClient
 
 from robodog.web.server import create_app
@@ -216,3 +217,9 @@ def test_floor_map_from_the_calibrated_camera():
         top = cv2.imdecode(np.frombuffer(r.content, np.uint8), cv2.IMREAD_COLOR)
         assert top.shape[:2] == (300, 300)  # 3 x 3 m at 100 px/m
         assert m["obstacles"]
+
+
+def test_world_message_shows_where_the_room_camera_is():
+    with _client() as c, c.websocket_connect("/ws") as ws:
+        cam = ws.receive_json()["camera"]
+        assert (cam["x"], cam["y"], cam["z"]) == pytest.approx((1.5, 1.5, 2.4), abs=0.01)

@@ -304,7 +304,11 @@ class RobotSession:
                 obs.append({"type": "box", "x0": o.x0, "y0": o.y0, "x1": o.x1, "y1": o.y1})
             elif isinstance(o, Disc):
                 obs.append({"type": "disc", "x": o.x, "y": o.y, "r": o.r})
-        return {"width": self.world.width, "height": self.world.height, "obstacles": obs}
+        out = {"width": self.world.width, "height": self.world.height, "obstacles": obs}
+        if self.camera_model is not None:  # where the calibration put the room camera
+            x, y, z = (round(float(v), 3) for v in self.camera_model.position)
+            out["camera"] = {"x": x, "y": y, "z": z}
+        return out
 
     def state_json(self) -> dict:
         def pose(p) -> dict | None:

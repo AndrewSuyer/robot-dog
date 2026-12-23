@@ -71,7 +71,7 @@ def test_room_file_round_trips_through_the_dashboard_format():
     example = Path(__file__).parents[1] / "docs" / "print" / "room.example.json"
     world = World.from_dict(json.loads(example.read_text()))
     assert world.width == 3.0 and len(world.obstacles) == 2
-    sent = RobotSession.world_json(type("S", (), {"world": world})())
+    sent = RobotSession.world_json(type("S", (), {"world": world, "camera_model": None})())
     assert World.from_dict(sent) == world
     with pytest.raises(ValueError):
         World.from_dict({"width": 1, "height": 1, "obstacles": [{"type": "sofa"}]})
