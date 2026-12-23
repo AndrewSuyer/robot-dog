@@ -62,7 +62,7 @@ web-sim:
 
 # Browser dashboard driving the real dog (no camera)
 web-dog:
-    uv run robodog web --driver fengma
+    uv run robodog web --driver fengma --pair
 
 # Camera-guided waypoint navigation in the simulator, saved as an MP4 (+ GIF for the docs)
 sim-demo:

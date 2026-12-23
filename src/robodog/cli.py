@@ -349,6 +349,8 @@ def _cmd_web(args: argparse.Namespace) -> int:
 
     if args.host not in ("127.0.0.1", "localhost"):
         print(f"WARNING: anyone on your network who can reach {args.host} can drive the dog.")
+    if args.driver == "fengma" and args.pair:  # like the app's connect button, before serving
+        asyncio.run(_pair_banner(_fengma(args)))
     print(f"open http://{args.host}:{args.port}/ in a browser (Ctrl-C to quit; the dog stops)")
     serve(create_app(lambda: _web_session(args)), host=args.host, port=args.port)
     return 0
@@ -726,6 +728,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
     s.add_argument("--motion-calib", default=MOTION_CALIB, help="speeds from fit-timing")
     s.add_argument("--room-file", help="room size + furniture JSON, for routes around it")
+    s.add_argument("--pair", action="store_true", help="real dog: send the pairing code first")
     _add_reframe_args(s)
     s.add_argument(
         "--no-reset-bluetooth",

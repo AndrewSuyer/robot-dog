@@ -46,7 +46,7 @@ What changed since round 4:
   Voice control has an optional wake word (`--wake atlas`). Everything is listed in
   `docs/demos.md`.
 
-**Order of value:** H27 > H30 > H22 > H32 > H31 > H28 > H29. Each takes 5-15 minutes.
+**Order of value:** H27 > H30 > H22 > H32 > H31 > H28 > H29, then H33 if H27 worked (the big one). Each takes 5-15 minutes.
 
 ## H27. Insta360 X3 as a USB webcam (10 minutes, most valuable)
 
@@ -206,6 +206,52 @@ Steps:
 2. Tape it or attach it with rubber bands to the middle of the dog's back, low and centred.
 3. Run `just teleop`, and drive forward, turn and back.
 4. Does it still walk straight, or does it tip, slip or struggle?
+
+**Answers:**
+
+
+## H33. Only if H27 worked: the dog's first camera-guided walk (30 minutes, bonus)
+
+*Why:* this is the step everything has been building towards. The X3 watches the room from
+above, the laptop sees where the dog is, and clicking on the map sends the dog there, around
+the furniture. It needs the printed sheets that H13 postponed.
+
+You need: the printer, a tape measure, some tape, and a high spot for the X3 (a tripod, a
+shelf or the top of a wardrobe), as high as you can and looking down at the floor.
+
+Steps:
+1. Print `docs/print/floor-markers-id0-3-150mm.pdf` (4 pages) and
+   `docs/print/dog-marker-id7-120mm.pdf` at **100% / "Actual size"**. Check that the 10 cm
+   bar measures 100 mm.
+2. Cut out the dog marker along the dashed line and tape it **flat on the dog's back**, with
+   the marked edge towards the dog's head. Measure the marker's height above the floor
+   (e.g. 0.19 m).
+3. Lay the 4 floor markers flat in the corners of a free area of about 2.5 × 2.5 m, with
+   their **top edges** (marked on each sheet) all facing the same way. Tape them down.
+4. Choose one corner of the room as (0, 0), so that the top edges face **along y**: y runs
+   along one wall in that direction, and x runs along the other wall. Measure each floor
+   marker's centre (where the tick marks point) as x and y in metres. Copy
+   `docs/print/floor-layout.example.json` to `data/calib/floor-layout.json` and write your
+   numbers in.
+5. Put the X3 up high, in **webcam** mode, plugged into the laptop, and run (with the
+   `/dev/videoN` from H27):
+   `uv run robodog room-calib --camera /dev/video2 --reframe auto --layout data/calib/floor-layout.json`.
+   It prints where it thinks the camera is. Does that roughly match where you put it
+   (x, y and height)?
+6. Optional: measure the big furniture in the area as boxes (copy
+   `docs/print/room.example.json` to `data/calib/furniture.json`, and put in your room's size
+   and the furniture footprints).
+7. Switch the dog on, put it on the floor, and run
+   `uv run robodog web --driver fengma --pair --camera /dev/video2 --calib data/calib/room.json --marker-height 0.19 --room-file data/calib/furniture.json`
+   (use your height from step 2; `data/calib/room.json` is what step 5 saved; leave out
+   `--room-file ...` if you skipped step 6). Open http://127.0.0.1:8000. A magenta
+   arrow should follow the dog. Click a spot on the map and watch. **Space or the STOP button
+   stops everything.**
+
+**Safety:** the X3 must sit securely so it can't fall. Keep the cable out of the dog's way.
+
+**Send back:** what `room-calib` printed, whether the arrow followed the dog, and how close it
+got to the spot you clicked. Also send one screenshot of the dashboard.
 
 **Answers:**
 
