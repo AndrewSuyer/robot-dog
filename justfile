@@ -47,3 +47,15 @@ bt-discover label="discover" seconds="25":
 # Join the dash cam hotspot (needs Ethernet connected), probe it read-only, then restore Wi-Fi
 cam-probe ssid="XC201" password="12345678" label="dashcam":
     uv run robodog cam-probe --ssid {{ssid}} --password {{password}} --label {{label}}
+
+# Drive the simulated dog with the keyboard (no hardware needed)
+sim-teleop:
+    uv run robodog teleop --driver sim
+
+# Drive the real dog over Bluetooth (sends the pairing code first)
+teleop:
+    uv run robodog teleop --driver fengma --pair
+
+# Guided first contact with the real dog, one harmless command at a time
+dog-test:
+    uv run robodog dog-test --pair

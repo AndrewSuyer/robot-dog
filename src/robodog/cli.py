@@ -92,6 +92,109 @@ def _cmd_cam_probe(args: argparse.Namespace) -> int:
     return 0
 
 
+def _make_dog(args: argparse.Namespace):
+    if args.driver == "sim":
+        from robodog.sim.dog_model import DogModel
+        from robodog.sim.sim_dog import SimDog
+
+        return SimDog(model=DogModel())
+    from robodog.dog.fengma_dog import FengmaDog
+
+    return FengmaDog()
+
+
+def _attach_recorder(dog, args: argparse.Namespace):
+    if getattr(args, "no_record", False):
+        return None
+    from robodog.recorder import SessionRecorder
+
+    rec = SessionRecorder(meta={"driver": dog.name, "command": args.command})
+    dog.add_listener(rec.on_command)
+    return rec
+
+
+def _cmd_teleop(args: argparse.Namespace) -> int:
+    from robodog.teleop import run_teleop
+
+    dog = _make_dog(args)
+    rec = _attach_recorder(dog, args)
+
+    async def go() -> None:
+        if args.driver == "fengma" and args.pair:
+            await _pair_banner(dog)
+        await run_teleop(dog)
+
+    try:
+        asyncio.run(go())
+    finally:
+        if rec:
+            rec.close()
+            print(f"session recorded to {rec.path}")
+    return 0
+
+
+async def _pair_banner(dog) -> None:
+    # Pairing needs the radio running but must happen before the normal connect sequence.
+    await dog._open()
+    print("Broadcasting the pairing code for 3 s (switch the dog on just before this) ...")
+    await dog.pair(3.0)
+    await dog._close()
+
+
+def _cmd_dog_pair(args: argparse.Namespace) -> int:
+    from robodog.dog.fengma_dog import FengmaDog
+
+    dog = FengmaDog()
+    print(f"app id {dog.app_id.hex()}")
+    asyncio.run(_pair_banner(dog))
+    print("done")
+    return 0
+
+
+def _cmd_dog_test(args: argparse.Namespace) -> int:
+    """Guided first contact with the real dog: harmless commands first, one at a time."""
+    from robodog.dog.commands import Motion, Trick
+    from robodog.dog.fengma_dog import FengmaDog
+
+    dog = FengmaDog()
+    rec = _attach_recorder(dog, args)
+    steps = [
+        ("light toggle (eyes/side lights should change)", lambda: dog.trick(Trick.LIGHT)),
+        ("light toggle again", lambda: dog.trick(Trick.LIGHT)),
+        ("STOP", lambda: dog.stop()),
+        ("greet (a short canned action + sound)", lambda: dog.trick(Trick.GREET)),
+        ("STOP", lambda: dog.stop()),
+        ("forward for 1 s (hold the dog or give it room)", lambda: dog.move(Motion.FORWARD, 1.0)),
+        ("turn left for 1 s", lambda: dog.move(Motion.TURN_LEFT, 1.0)),
+        ("STOP", lambda: dog.stop()),
+    ]
+
+    async def go() -> None:
+        if args.pair:
+            await _pair_banner(dog)
+        async with dog:
+            for i, (label, action) in enumerate(steps, 1):
+                prompt = f"[{i}/{len(steps)}] Enter = send '{label}', s = skip, q = quit: "
+                answer = (await asyncio.to_thread(input, prompt)).strip().lower()
+                if answer == "q":
+                    break
+                if answer == "s":
+                    continue
+                action()
+                await asyncio.sleep(1.2)
+                note = await asyncio.to_thread(input, "   what did the dog do? ")
+                if rec:
+                    rec.write({"type": "observation", "step": label, "note": note})
+
+    try:
+        asyncio.run(go())
+    finally:
+        if rec:
+            rec.close()
+            print(f"session recorded to {rec.path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -128,6 +231,20 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--password", default="12345678")
     s.add_argument("--label", default="dashcam")
     s.set_defaults(func=_cmd_cam_probe)
+
+    s = sub.add_parser("teleop", help="drive the dog (or the simulator) with the keyboard")
+    s.add_argument("--driver", choices=["sim", "fengma"], default="sim")
+    s.add_argument("--pair", action="store_true", help="send the pairing code first (fengma)")
+    s.add_argument("--no-record", action="store_true", help="don't record the session")
+    s.set_defaults(func=_cmd_teleop)
+
+    s = sub.add_parser("dog-pair", help="broadcast the FENG MA pairing code for 3 s")
+    s.set_defaults(func=_cmd_dog_pair)
+
+    s = sub.add_parser("dog-test", help="guided first test of the real dog, step by step")
+    s.add_argument("--pair", action="store_true", help="send the pairing code first")
+    s.add_argument("--no-record", action="store_true")
+    s.set_defaults(func=_cmd_dog_test)
     return p
 
 

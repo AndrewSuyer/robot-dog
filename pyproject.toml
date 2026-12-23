@@ -6,6 +6,7 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "bleak>=3.1.0",
+    "dbus-fast>=5.2.0",
     "numpy>=2.5.5",
 ]
 

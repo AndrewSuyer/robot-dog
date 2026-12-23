@@ -40,6 +40,8 @@ class Trick(StrEnum):
     HANDSTAND = "handstand"
     PUSH_UP = "push_up"
     MUSIC = "music"
+    # Toggle buttons rather than tricks, but sent the same way (a momentary press).
+    LIGHT = "light"
 
 
 @dataclass(frozen=True)
@@ -62,15 +64,23 @@ class LegPose:
 
 @dataclass(frozen=True)
 class Command:
-    """One instruction to the dog, timestamped when it was created (wall clock, seconds)."""
+    """One instruction to the dog.
+
+    `t` is the issuing clock's time (wall-clock seconds for real drivers, simulated seconds in
+    the simulator), so recorded sessions can be replayed on the same timeline.
+    """
 
     kind: Motion | Trick | LegPose
     t: float = field(default_factory=time.time)
-    source: str = "api"  # who issued it: api, teleop, planner, deadman, ...
+    source: str = "api"  # who issued it: api, teleop, planner, deadman, connect, close, ...
+    hold: float | None = None  # seconds a motion should last before the deadman stops it
 
     def to_json(self) -> dict:
         if isinstance(self.kind, LegPose):
             kind: object = {"leg_pose": self.kind.as_tuple()}
         else:
             kind = {type(self.kind).__name__.lower(): self.kind.value}
-        return {"t": self.t, "source": self.source, **kind}  # type: ignore[dict-item]
+        out = {"t": self.t, "source": self.source, **kind}
+        if self.hold is not None:
+            out["hold"] = self.hold
+        return out  # type: ignore[return-value]
