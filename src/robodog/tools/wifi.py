@@ -60,8 +60,15 @@ def parse_routers(dhcp_output: str) -> str | None:
 
 
 @contextlib.contextmanager
-def camera_network(ssid: str, password: str, wait: float = 20.0) -> Iterator[str]:
-    """Context manager: join `ssid` on the Wi-Fi card, yield the camera's IP, then restore."""
+def camera_network(
+    ssid: str, password: str, wait: float = 20.0, allow_offline: bool = False
+) -> Iterator[str]:
+    """Context manager: join `ssid` on the Wi-Fi card, yield the camera's IP, then restore.
+
+    With only one Wi-Fi card, joining a camera cuts the internet. That is refused unless
+    another interface is up, or `allow_offline=True`: meant for probe scripts the owner runs,
+    which save their results to disk and always reconnect afterwards (CLAUDE.md).
+    """
     devs = devices()
     wifi = next((d for d in devs if d.type == "wifi"), None)
     if wifi is None:
@@ -71,7 +78,7 @@ def camera_network(ssid: str, password: str, wait: float = 20.0) -> Iterator[str
         for d in devs
         if d.type in ("ethernet", "wifi") and d.name != wifi.name and d.state == "connected"
     ]
-    if not other_up:
+    if not other_up and not allow_offline:
         raise WifiError(
             "refusing to join the camera hotspot: no other network interface is connected, so "
             "the internet would be lost. Plug in Ethernet (or a second Wi-Fi adapter) first."

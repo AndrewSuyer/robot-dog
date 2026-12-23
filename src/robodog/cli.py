@@ -391,6 +391,12 @@ def _cmd_usb_watch(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_x3_probe(args: argparse.Namespace) -> int:
+    from robodog.tools import x3_probe
+
+    return x3_probe.run(seconds=args.seconds, password=args.password, ssid=args.ssid)
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -462,6 +468,14 @@ def build_parser() -> argparse.ArgumentParser:
         help="real dog: don't switch Bluetooth off/on if broadcasting fails",
     )
     s.set_defaults(func=_cmd_dog_test)
+
+    s = sub.add_parser(
+        "x3-probe", help="owner-run: record the Insta360 X3's Wi-Fi preview (cuts internet ~30 s)"
+    )
+    s.add_argument("--seconds", type=float, default=10.0)
+    s.add_argument("--password", default="88888888", help="X3 hotspot password")
+    s.add_argument("--ssid", help="hotspot name, if the scan doesn't find it")
+    s.set_defaults(func=_cmd_x3_probe)
 
     s = sub.add_parser("print-sheets", help="write exact-scale PDFs of markers + checkerboard")
     s.set_defaults(func=_cmd_print_sheets)
