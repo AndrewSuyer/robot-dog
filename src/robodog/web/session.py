@@ -137,6 +137,25 @@ class RobotSession:
         self.status.nav, self.status.nav_message = "running", f"going to ({x:.2f}, {y:.2f})"
         self._nav_task = asyncio.create_task(self._run_nav(x, y))
 
+    async def start_show(self, walk: bool = True) -> None:
+        """Run the demo show (robodog.demo.show). Stop, driving or a trick cancel it."""
+        from robodog.demo import show
+
+        await self.cancel_nav()
+        self.status.nav, self.status.nav_message = "running", "show starting"
+
+        def say(text: str) -> None:
+            self.status.nav_message = f"show: {text}"
+
+        async def run() -> None:
+            try:
+                await show.perform(self.dog, self.dog.clock, walk=walk, say=say)
+                self.status.nav = "done"
+            finally:
+                self.dog.stop(source="show")
+
+        self._nav_task = asyncio.create_task(run())
+
     async def _run_nav(self, x: float, y: float) -> None:
         nav = Navigator(self.motion, _FreshPoses(self))
         try:

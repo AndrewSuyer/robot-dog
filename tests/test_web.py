@@ -64,3 +64,14 @@ def test_bad_message_reports_error_and_disconnect_stops_dog():
         while session.dog.motion != "stop" and time.monotonic() < end:
             time.sleep(0.05)
         assert session.dog.motion == "stop"
+
+
+def test_show_button_runs_the_demo_and_stop_cancels_it():
+    with _client() as c, c.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        ws.send_json({"type": "show", "walk": True})
+        m = _state(ws, lambda m: m["nav"] == "running" and "show: [1/" in m["nav_message"])
+        assert any(e["source"] == "show" for e in m["commands"])
+        ws.send_json({"type": "stop"})
+        m = _state(ws, lambda m: m["nav"] == "idle" and m["motion"] == "stop")
+        assert m["nav_message"] == "cancelled"

@@ -64,6 +64,10 @@
       <p class="hint">Hold the arrow keys (or W A S D) or press and hold the buttons. Releasing stops
         the dog. Space or Esc = STOP. Click the map to send the dog to that spot.</p>
       <div class="tricks" id="tricks"></div>
+      <div class="tricks" style="grid-template-columns:1fr 1fr">
+        <button id="show" title="lights, hello, a short walk, sit, dance, push-ups">▶ Demo show</button>
+        <button id="show-nowalk" title="the same, without walking (e.g. on a table)">▶ Show, no walking</button>
+      </div>
     </div>
     <div class="panel" style="margin-top:1rem">
       <h2>Map (top view, 0.5 m grid) <span class="hint">green = sim truth, magenta = camera</span></h2>
@@ -113,6 +117,8 @@ document.querySelectorAll(".pad button").forEach(b => {
   b.addEventListener("pointercancel", endDrive);
 });
 $("stop").addEventListener("click", () => { held = null; markHeld(); send({type: "stop"}); });
+$("show").addEventListener("click", () => send({type: "show", walk: true}));
+$("show-nowalk").addEventListener("click", () => send({type: "show", walk: false}));
 
 function buildTricks(names) {
   const box = $("tricks"); box.innerHTML = "";
