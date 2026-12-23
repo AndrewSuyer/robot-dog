@@ -65,9 +65,11 @@ class Recognizer:
         return Heard(text, final=True) if text else None
 
 
-def recognize_wav(path: Path, model_path: Path = DEFAULT_MODEL) -> list[str]:
+def recognize_wav(
+    path: Path, model_path: Path = DEFAULT_MODEL, phrases: Iterable[str] | None = None
+) -> list[str]:
     """Final results for a 16 kHz mono 16-bit WAV file (used by tests and `--wav`)."""
-    rec = Recognizer(model_path)
+    rec = Recognizer(model_path, phrases)
     out = []
     with wave.open(str(path), "rb") as w:
         if (w.getframerate(), w.getnchannels(), w.getsampwidth()) != (SAMPLE_RATE, 1, 2):
@@ -83,12 +85,14 @@ def recognize_wav(path: Path, model_path: Path = DEFAULT_MODEL) -> list[str]:
 
 
 async def microphone(
-    model_path: Path = DEFAULT_MODEL, device: int | str | None = None
+    model_path: Path = DEFAULT_MODEL,
+    device: int | str | None = None,
+    phrases: Iterable[str] | None = None,
 ) -> AsyncIterator[Heard]:
     """Yield what the microphone hears, forever. Audio arrives in 0.1 s blocks."""
     import sounddevice as sd
 
-    rec = Recognizer(model_path)
+    rec = Recognizer(model_path, phrases)
     blocks: queue.Queue[bytes] = queue.Queue()
 
     def on_audio(indata, frames, time_info, status) -> None:  # runs on PortAudio's thread

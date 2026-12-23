@@ -109,3 +109,27 @@ async def test_run_voice_drives_the_sim_dog():
     assert [getattr(c.kind, "value", c.kind) for c in voice] == ["forward", "stop", "sit_down"]
     assert voice[0].hold == 2.0
     assert any("not a command" in s for s in said)
+
+
+def test_wake_word_gates_everything_but_stop():
+    assert parse("sit", wake="atlas") is None
+    assert parse("atlas sit", wake="atlas").trick is Trick.SIT_DOWN
+    assert parse("shut up", wake="atlas") is STOP  # stopping never needs the wake word
+    assert grammar("Atlas")[-2:] == ["atlas", "[unk]"]
+
+
+@needs_model
+def test_wake_word_end_to_end(tmp_path):
+    from robodog.voice.listen import recognize_wav
+
+    raw, wav = tmp_path / "raw.wav", tmp_path / "say.wav"
+    subprocess.run(
+        ["espeak-ng", "-v", "en-us", "-s", "150", "-w", str(raw), "atlas pee"], check=True
+    )
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-ar", "16000", "-ac", "1",
+         "-sample_fmt", "s16", str(wav)],
+        check=True,
+    )  # fmt: skip
+    text = " ".join(recognize_wav(wav, phrases=grammar("atlas")))
+    assert parse(text, wake="atlas").trick is Trick.URINATE

@@ -124,6 +124,9 @@ Steps:
 3. The terminal prints what it heard. Try each command a few times, then try from further
    away (2-3 m), and while the dog is playing music.
 4. Ctrl-C to quit.
+5. If the dog's own sounds (or a TV) set off commands, try the wake-word mode:
+   `uv run robodog voice --driver fengma --pair --wake atlas`, then say "atlas sit",
+   "atlas dance" and so on. "Stop" and "shut up" still work without the wake word.
 
 **Send back:** which words worked well, which were misheard (the printed `heard '...'` lines
 help), and from how far.

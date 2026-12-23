@@ -89,16 +89,20 @@ PHRASES: dict[str, VoiceAction] = {
 UNKNOWN = "[unk]"  # Vosk's "something else was said" token
 
 
-def grammar() -> list[str]:
-    """The phrase list handed to the recogniser."""
-    return [*PHRASES, UNKNOWN]
+def grammar(wake: str | None = None) -> list[str]:
+    """The phrase list handed to the recogniser (Vosk accepts any sequence of these)."""
+    return [*PHRASES, *([wake.lower()] if wake else []), UNKNOWN]
 
 
-def parse(text: str) -> VoiceAction | None:
+def parse(text: str, wake: str | None = None) -> VoiceAction | None:
     """Best action for a recognised utterance: any stop phrase wins, else the longest phrase.
 
     Matches whole words only ("go" doesn't fire on "good"); the order phrases are spoken in
     doesn't matter, since an utterance normally holds one command.
+
+    With a `wake` word (e.g. "atlas"), everything except stopping needs it in the same
+    utterance ("atlas sit"). That keeps the dog's own music, or a TV, from giving commands.
+    Stop phrases never need it: stopping must always be easy.
     """
     words = text.lower().replace(UNKNOWN, " ").split()
     padded = f" {' '.join(words)} "
@@ -108,6 +112,8 @@ def parse(text: str) -> VoiceAction | None:
     stops = [p for p in found if PHRASES[p].is_stop]
     if stops:
         return STOP
+    if wake and f" {wake.lower()} " not in padded:
+        return None
     return PHRASES[max(found, key=len)]
 
 

@@ -30,7 +30,10 @@ def execute(dog: DogDriver, action: VoiceAction) -> None:
 
 
 async def run_voice(
-    dog: DogDriver, heard: AsyncIterator[Heard], say: Callable[[str], None] = print
+    dog: DogDriver,
+    heard: AsyncIterator[Heard],
+    say: Callable[[str], None] = print,
+    wake: str | None = None,
 ) -> None:
     """Act on everything heard until the stream ends (or Ctrl-C). `dog` must be connected."""
     stopped_early = False  # this utterance already stopped the dog from a partial result
@@ -41,9 +44,10 @@ async def run_voice(
                 stopped_early = True
                 say(f"  ... '{h.text}' -> STOP (early)")
             continue
-        action = parse(h.text)
+        action = parse(h.text, wake)
         if action is None:
-            say(f"heard '{h.text}': not a command")
+            hint = f" (start with '{wake}')" if wake and parse(h.text) else ""
+            say(f"heard '{h.text}': not a command{hint}")
         elif action.is_stop and stopped_early:
             say(f"heard '{h.text}' -> stop (already stopped)")
         else:

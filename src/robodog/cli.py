@@ -431,15 +431,17 @@ def _cmd_voice(args: argparse.Namespace) -> int:
     from pathlib import Path
 
     from robodog.voice import listen
-    from robodog.voice.commands import PHRASES
+    from robodog.voice.commands import PHRASES, grammar
     from robodog.voice.run import run_voice
 
     dog = _make_dog(args)
     rec = _attach_recorder(dog, args)
 
+    phrases = grammar(args.wake)
+
     async def from_wavs():
         for w in args.wav:
-            for text in listen.recognize_wav(Path(w)):
+            for text in listen.recognize_wav(Path(w), phrases=phrases):
                 yield listen.Heard(text, final=True)
 
     async def go() -> None:
@@ -447,11 +449,14 @@ def _cmd_voice(args: argparse.Namespace) -> int:
             await _pair_banner(dog)
         async with dog:
             if args.wav:
-                await run_voice(dog, from_wavs())
+                await run_voice(dog, from_wavs(), wake=args.wake)
                 return
             print("Listening. Say one of: " + ", ".join(sorted(PHRASES)))
+            if args.wake:
+                print(f"Start each command with '{args.wake}', e.g. '{args.wake} sit'.")
             print("('stop' / 'shut up' / 'no' stop the dog at once.)  Ctrl-C quits.")
-            await run_voice(dog, listen.microphone(device=args.device))
+            mic = listen.microphone(device=args.device, phrases=phrases)
+            await run_voice(dog, mic, wake=args.wake)
 
     try:
         asyncio.run(go())
@@ -616,6 +621,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--pair", action="store_true", help="send the pairing code first (fengma)")
     s.add_argument("--device", help="microphone (number or name; see `python -m sounddevice`)")
     s.add_argument("--wav", nargs="*", default=[], help="use 16 kHz mono WAV files instead")
+    s.add_argument("--wake", help="require a wake word before commands, e.g. --wake atlas")
     s.add_argument("--no-record", action="store_true", help="don't record the session")
     s.add_argument(
         "--no-reset-bluetooth",
