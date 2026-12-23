@@ -61,6 +61,8 @@ be ready and sim-tested before H27/H29, plus more demos.
 - `web --walls`: with the X3 on the dog, the dashboard's pose source is the dog's own
   self-localization (`SelfLocator`, which has the tracker's interface). Click-to-go then needs
   no room camera. It's tested through the real session code with a simulated on-dog recording.
+  Speed: ~0.3 s per frame on this laptop (0.15 s detection + 0.12 s solve), with the same
+  accuracy at 3840, 2880 and 1920 px wide frames. That's fine for stop-and-look navigation.
 - New end-to-end test: a simulated X3 recording goes through `room-calib` (auto layout), and
   the dashboard session reuses the saved view.
 - The `web-sim` camera is now overhead too. The dashboard was checked visually with headless
