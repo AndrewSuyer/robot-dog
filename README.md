@@ -48,11 +48,12 @@ line is where the dog really went; the magenta arrow is what the camera measured
 | Laptop → dog over Bluetooth, safety (Stop on exit, deadman) | ✅ works on the real dog |
 | Keyboard teleop (sim and real) | ✅ `just teleop` (held arrows now drive continuously) |
 | Demo show (`robodog show --driver fengma --pair`) | ✅ sim; ⏳ first real run (H30) |
-| Voice commands ("sit", "pee", "shut up!"; offline Vosk) | ✅ sim + recognition tests; ⏳ real dog (H32) |
+| Voice commands ("sit", "pee", "shut up!"; offline Vosk), also inside the dashboard (`web --voice`) | ✅ sim + recognition tests; ⏳ real dog (H32) |
 | Cameras | Insta360 X3 (USB webcam / Wi-Fi preview, H27-H28) is the best bet; action cam and dash cam wait for a microSD card |
 | Camera model, calibration, ArUco tracking, 360° reframing | ✅ in sim; ⏳ needs live video (H27) |
 | Closed-loop `go_to(x, y)`, motion calibration | ✅ in sim; `fit-timing` turns tape-measure notes into speeds (H22) |
-| Path planning around furniture (A*), click-to-go on the dashboard map | ✅ in sim (0 bumps); ⏳ real room (H33) |
-| X3 as room camera: `room-calib` from floor markers, no checkerboard | ✅ in sim (3 cm); ⏳ H27, H33 |
+| Path planning around furniture (A*), click-to-go on the dashboard map; furniture drawn on the map or learned by bumping | ✅ in sim (0 bumps); ⏳ real room (H33) |
+| X3 as room camera: `room-calib` from floor markers (`--auto-aim` for a shelf), no checkerboard; bird's-eye floor map | ✅ in sim (3 cm); ⏳ H27, H33 |
 | X3 on the dog: self-localization from wall markers | ✅ in sim (<5 cm, <3°); ⏳ H29 + live link |
 | Web dashboard: video, map, hold-to-drive, tricks, Demo show, 360° look-around | ✅ `just web-sim` / `just web-dog` |
+| Session recordings → `robodog session-report latest` (summary + path picture) | ✅ |
