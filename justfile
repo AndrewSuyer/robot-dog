@@ -133,3 +133,7 @@ room-calib dev="/dev/video2":
 # Real dog + calibrated room camera: tracking, floor map, click-to-go (H33 step 6)
 web-room dev="/dev/video2" height="0.19":
     uv run robodog web --driver fengma --pair --camera {{dev}} --calib data/calib/room.json --marker-height {{height}} --room-file data/calib/furniture.json
+
+# What happened in the last recorded real-dog session (summary + path picture)
+report session="latest":
+    uv run robodog session-report {{session}}

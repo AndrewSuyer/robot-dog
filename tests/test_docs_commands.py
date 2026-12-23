@@ -62,7 +62,7 @@ def test_recipe_parser_matches_just():
     assert _recipes() == set(out.split())
 
 
-SAMPLE_ARGS = {"dev": "/dev/video2", "height": "0.19", "label": "camera"}
+SAMPLE_ARGS = {"dev": "/dev/video2", "height": "0.19", "label": "camera", "session": "latest"}
 
 
 def _recipe_commands() -> list[str]:
