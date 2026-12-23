@@ -3,7 +3,7 @@
 Second half of the owner's software hour (from ~16:05). Goal: everything the X3 needs should
 be ready and sim-tested before H27/H29, plus more demos.
 
-## Done (all tested; 223 tests pass, lint clean)
+## Done (all tested; 264 tests pass, lint clean)
 - **X3 as the room camera, end to end in the simulator.**
   - `sim/render360.py`: a simulated 360° image of the room.
   - `ReframedSource` turns it into a normal view.
