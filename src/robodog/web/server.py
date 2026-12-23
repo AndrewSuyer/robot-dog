@@ -43,6 +43,7 @@ def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
             await session.close()
 
     app = FastAPI(title="robodog", lifespan=lifespan)
+    app.state.closing = asyncio.Event()  # set on Ctrl-C: streams end, sockets close
 
     @app.get("/", response_class=HTMLResponse)
     async def index() -> str:
@@ -61,7 +62,7 @@ def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
 
         async def frames() -> AsyncIterator[bytes]:
             last = -1
-            while True:
+            while not app.state.closing.is_set():
                 if session.frame_seq != last and session.jpeg:
                     last = session.frame_seq
                     yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + session.jpeg + b"\r\n")
@@ -95,7 +96,12 @@ def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
                 await websocket.send_json(session.state_json())
                 await asyncio.sleep(STATE_PERIOD)
 
+        async def close_on_shutdown() -> None:
+            await app.state.closing.wait()
+            await websocket.close(code=1001)  # "going away"
+
         pump = asyncio.create_task(pump_state())
+        closer = asyncio.create_task(close_on_shutdown())
         try:
             while True:
                 msg = await websocket.receive_json()
@@ -103,15 +109,40 @@ def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
                     await handle(session, msg)
                 except (ValueError, KeyError, TypeError) as e:
                     await websocket.send_json({"type": "error", "message": str(e)})
-        except WebSocketDisconnect:
-            pass
+        except (WebSocketDisconnect, RuntimeError):
+            pass  # RuntimeError: receiving after our own close during shutdown
         finally:
-            pump.cancel()
-            with contextlib.suppress(asyncio.CancelledError, Exception):
-                await pump
+            for task in (pump, closer):
+                task.cancel()
+                with contextlib.suppress(asyncio.CancelledError, Exception):
+                    await task
             clients.discard(websocket)
             if not clients:
                 log.info("last browser left: stopping the dog")
                 await session.stop()
 
     return app
+
+
+def serve(app: FastAPI, host: str = "127.0.0.1", port: int = 8000) -> None:
+    """Run the dashboard. Ctrl-C stops the dog at once, then exits within ~1 s.
+
+    uvicorn normally waits for open connections before shutting down, and the video stream
+    never ends on its own; that was the owner's "Ctrl-C hangs" (H15). A second Ctrl-C also
+    skips the app's shutdown code, so the dog is stopped from the signal handler, first.
+    """
+    import uvicorn
+
+    class _StopFirstServer(uvicorn.Server):
+        def handle_exit(self, sig, frame) -> None:  # type: ignore[override]
+            session = getattr(app.state, "session", None)
+            if session is not None:
+                with contextlib.suppress(Exception):
+                    session.dog.stop(source="signal")
+            app.state.closing.set()
+            super().handle_exit(sig, frame)
+
+    config = uvicorn.Config(
+        app, host=host, port=port, log_level="warning", timeout_graceful_shutdown=1
+    )
+    _StopFirstServer(config).run()

@@ -237,16 +237,12 @@ def _web_session(args: argparse.Namespace):
 
 
 def _cmd_web(args: argparse.Namespace) -> int:
-    import uvicorn
-
-    from robodog.web.server import create_app
+    from robodog.web.server import create_app, serve
 
     if args.host not in ("127.0.0.1", "localhost"):
         print(f"WARNING: anyone on your network who can reach {args.host} can drive the dog.")
     print(f"open http://{args.host}:{args.port}/ in a browser (Ctrl-C to quit; the dog stops)")
-    uvicorn.run(
-        create_app(lambda: _web_session(args)), host=args.host, port=args.port, log_level="warning"
-    )
+    serve(create_app(lambda: _web_session(args)), host=args.host, port=args.port)
     return 0
 
 
