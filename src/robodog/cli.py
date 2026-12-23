@@ -328,6 +328,13 @@ def _cmd_ble_beacon(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_usb_watch(args: argparse.Namespace) -> int:
+    from robodog.tools.usb_watch import UsbWatcher
+
+    UsbWatcher(Path("data/usb-probes") / f"{_stamp()}-{args.label}").run()
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -405,6 +412,10 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--seconds", type=float, default=60)
     s.add_argument("--no-reset-bluetooth", action="store_true")
     s.set_defaults(func=_cmd_ble_beacon)
+
+    s = sub.add_parser("usb-watch", help="report USB devices as they appear; grab webcam video")
+    s.add_argument("--label", default="camera")
+    s.set_defaults(func=_cmd_usb_watch)
 
     s = sub.add_parser("dog-find", help="find FENG MA packets in a ble-record or btmon capture")
     s.add_argument("capture")

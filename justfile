@@ -36,6 +36,10 @@ usb-probe:
     lsusb
     v4l2-ctl --list-devices || true
 
+# Watch for USB devices while plugging in a camera; grabs webcam video if it appears
+usb-watch label="camera":
+    uv run robodog usb-watch --label {{label}}
+
 # Log every BLE advertisement while you use the phone app; type notes + Enter as you go
 ble-record label="app-session" seconds="180":
     uv run robodog ble-record --label {{label}} --seconds {{seconds}}
