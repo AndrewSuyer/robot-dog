@@ -298,7 +298,7 @@ def _cmd_sim_demo(args: argparse.Namespace) -> int:
 def _web_session(args: argparse.Namespace):
     from robodog.web.session import RobotSession, sim_session
 
-    if args.driver == "sim":
+    if args.driver == "sim" and args.camera is None:
         return sim_session()
     from robodog.camera.panorama import ReframedSource
     from robodog.camera.source import OpenCVSource
@@ -322,6 +322,11 @@ def _web_session(args: argparse.Namespace):
         if reframe is not None:
             camera = ReframedSource(camera, *reframe)
     world = World(args.room[0], args.room[1])
+    if args.driver == "sim":  # a real camera with the simulated dog: just look, nothing moves
+        from robodog.sim.dog_model import DogModel
+        from robodog.sim.sim_dog import SimDog
+
+        return RobotSession(SimDog(model=DogModel(world=world)), camera, cam_model, tracker, world)
     return RobotSession(_fengma(args), camera, cam_model, tracker, world)
 
 
@@ -681,7 +686,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--driver", choices=["sim", "fengma"], default="sim")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
-    s.add_argument("--camera", help="real driver: webcam index (0) or video URL")
+    s.add_argument("--camera", help="webcam index (0), /dev/videoN or video URL")
     s.add_argument("--calib", help="real driver: camera model JSON (enables tracking + go-to)")
     s.add_argument("--marker-height", type=float, default=0.20, help="m above the floor")
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))

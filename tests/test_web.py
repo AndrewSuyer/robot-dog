@@ -110,3 +110,28 @@ def test_360_look_around_sliders_change_the_virtual_view():
         ws.send_json({"type": "view", "yaw": 400, "pitch": -200, "fov": 70})
         m = _state(ws, lambda m: m["view"]["fov"] == 70)
         assert m["view"]["yaw"] == 40 and m["view"]["pitch"] == -90  # wrapped and clamped
+
+
+def test_web_session_real_camera_with_sim_dog(tmp_path):
+    """`robodog web --camera FILE --reframe equirect` with the sim dog: look, nothing moves."""
+    import subprocess
+
+    from robodog.camera.panorama import ReframedSource
+    from robodog.cli import _web_session, build_parser
+    from robodog.sim.sim_dog import SimDog
+
+    clip = tmp_path / "pano.avi"
+    subprocess.run(
+        ["ffmpeg", "-v", "error", "-f", "lavfi", "-i", "testsrc=size=1024x512:rate=10",
+         "-t", "1", "-c:v", "mjpeg", str(clip)],
+        check=True,
+    )  # fmt: skip
+    args = build_parser().parse_args(
+        ["web", "--camera", str(clip), "--reframe", "equirect", "--pitch", "0"]
+    )
+    s = _web_session(args)
+    assert isinstance(s.dog, SimDog) and isinstance(s.camera, ReframedSource)
+    assert s.can_look_around
+    frame = s.camera.read()
+    assert frame.image.shape == (960, 1280, 3)
+    s.camera.close()

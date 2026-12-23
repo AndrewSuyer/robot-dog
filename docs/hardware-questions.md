@@ -60,6 +60,14 @@ Steps:
 5. If the camera shows a choice of view (front lens / back lens / 360), try each one and type
    a note for each (`front lens`, `360`) + Enter. Then wait 20 seconds.
 6. Ctrl-C.
+7. If it worked, watch it live in the browser (the dog isn't needed and won't move). Use the
+   video number that `usb-watch` printed, e.g. `/dev/video2`:
+   - `uv run robodog web --camera /dev/video2`, then open http://127.0.0.1:8000. This shows
+     the picture exactly as the X3 sends it.
+   - If the picture is a 360° "world map" (stretched, wide), stop with Ctrl-C and run
+     `uv run robodog web --camera /dev/video2 --reframe equirect --pitch 0`. You get a normal
+     view plus **turn / tilt / zoom** sliders to look around the room.
+   - Tell me what the raw picture looks like (one wide image? two circles? two strips?).
 
 **Safety:** the X3's lenses stick out and scratch easily. Lay it on a cloth, lens cap on the
 side that's not in use, or stand it upright.
