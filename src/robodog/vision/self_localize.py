@@ -214,3 +214,41 @@ def run(
         f"(from {pose.markers} markers, fit error {pose.error_deg:.2f}°)"
     )
     return 0
+
+
+class SelfLocator:
+    """Pose source for the dashboard when the X3 rides on the dog: `track(frame) -> Pose`.
+
+    Same interface as `MarkerTracker.track`, so `RobotSession` can navigate with it unchanged.
+    Frames are full 360° images (equirect or stacked). Fits worse than `max_error_deg` (a
+    marker misread, the dog mid-wobble) are rejected rather than trusted.
+    """
+
+    marker_height = 0.0
+
+    def __init__(
+        self,
+        walls: list[WallMarker],
+        height: float,
+        room: tuple[float, float],
+        max_error_deg: float = 2.0,
+    ) -> None:
+        self.walls, self.height, self.room = walls, height, room
+        self.max_error_deg = max_error_deg
+
+    def track(self, img: np.ndarray, t: float = 0.0):
+        from robodog.camera.panorama import guess_layout, unstack
+        from robodog.vision.aruco_tracker import Pose
+
+        layout = guess_layout(img)
+        if layout == "stacked_equirect":
+            img = unstack(img)
+        elif layout != "equirect":
+            return None
+        try:
+            p = localize(detect_rays(img), self.walls, self.height, self.room)
+        except ValueError:
+            return None
+        if p.error_deg > self.max_error_deg:
+            return None
+        return Pose(p.x, p.y, p.heading, t)

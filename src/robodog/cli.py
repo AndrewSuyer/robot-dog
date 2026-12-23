@@ -324,8 +324,14 @@ def _web_session(args: argparse.Namespace):
             reframe = (view, args.reframe)
         # 360°: the camera's native size (the view sets the output size). Ordinary camera: the
         # size it was calibrated at, since K is only valid there.
-        size = None if reframe else cam_model.size if cam_model else (1280, 720)
+        size = None if reframe or args.walls else cam_model.size if cam_model else (1280, 720)
         camera = OpenCVSource(target, size=size)
+        if args.walls:  # X3 on the dog: the dog finds itself; the video shows its 360° view
+            from robodog.vision.self_localize import SelfLocator, load_walls
+
+            room = (args.room[0], args.room[1])
+            tracker = SelfLocator(load_walls(Path(args.walls)), args.x3_height, room)
+            cam_model = reframe = None
         if reframe is not None:
             camera = ReframedSource(camera, *reframe)
     if args.room_file:  # furniture to route around, measured by hand (docs/print/room.example.json)
@@ -758,6 +764,8 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--motion-calib", default=MOTION_CALIB, help="speeds from fit-timing")
     s.add_argument("--room-file", help="room size + furniture JSON, for routes around it")
     s.add_argument("--pair", action="store_true", help="real dog: send the pairing code first")
+    s.add_argument("--walls", help="X3 on the dog: wall markers JSON; the dog locates itself")
+    s.add_argument("--x3-height", type=float, default=0.25, help="with --walls: lens height, m")
     _add_reframe_args(s)
     s.add_argument(
         "--no-reset-bluetooth",
