@@ -38,8 +38,8 @@ or `just voice-sim`.
 
 *The simulator, driven by the real software stack.* A virtual overhead camera renders the room.
 The ArUco tracker finds the marker on the dog's back, and the navigator steers with
-stop-and-look steps. The green line is where the dog really went; the magenta arrow is what the
-camera measured. The top bar shows the dog's speeds as the navigator learns them. Run it with
+stop-and-look steps, along routes the A* planner chose around the furniture (dashed). The green
+line is where the dog really went; the magenta arrow is what the camera measured. The top bar shows the dog's speeds as the navigator learns them. Run it with
 `just sim-demo`, or drive the sim dog yourself with `just sim-teleop`.
 
 | Piece | Status |
@@ -51,4 +51,8 @@ camera measured. The top bar shows the dog's speeds as the navigator learns them
 | Voice commands ("sit", "pee", "shut up!"; offline Vosk) | ✅ sim + recognition tests; ⏳ real dog (H32) |
 | Cameras | Insta360 X3 (USB webcam / Wi-Fi preview, H27-H28) is the best bet; action cam and dash cam wait for a microSD card |
 | Camera model, calibration, ArUco tracking, 360° reframing | ✅ in sim; ⏳ needs live video (H27) |
-| Closed-loop `go_to(x, y)`, motion calibration | ✅ in sim |
+| Closed-loop `go_to(x, y)`, motion calibration | ✅ in sim; `fit-timing` turns tape-measure notes into speeds (H22) |
+| Path planning around furniture (A*), click-to-go on the dashboard map | ✅ in sim (0 bumps); ⏳ real room (H33) |
+| X3 as room camera: `room-calib` from floor markers, no checkerboard | ✅ in sim (3 cm); ⏳ H27, H33 |
+| X3 on the dog: self-localization from wall markers | ✅ in sim (<5 cm, <3°); ⏳ H29 + live link |
+| Web dashboard: video, map, hold-to-drive, tricks, Demo show, 360° look-around | ✅ `just web-sim` / `just web-dog` |
