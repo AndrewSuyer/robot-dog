@@ -310,7 +310,6 @@ def _web_session(args: argparse.Namespace):
     camera = cam_model = tracker = None
     if args.camera is not None:
         target = int(args.camera) if args.camera.isdigit() else args.camera
-        camera = OpenCVSource(target, size=None if args.reframe or args.calib else (1280, 720))
         reframe = None
         if args.calib:
             cam_model = load_model(Path(args.calib))
@@ -319,6 +318,10 @@ def _web_session(args: argparse.Namespace):
             reframe = view_from_meta(json.loads(Path(args.calib).read_text()))
         if reframe is None and (view := _view_from_args(args)) is not None:
             reframe = (view, args.reframe)
+        # 360°: the camera's native size (the view sets the output size). Ordinary camera: the
+        # size it was calibrated at, since K is only valid there.
+        size = None if reframe else cam_model.size if cam_model else (1280, 720)
+        camera = OpenCVSource(target, size=size)
         if reframe is not None:
             camera = ReframedSource(camera, *reframe)
     world = World(args.room[0], args.room[1])

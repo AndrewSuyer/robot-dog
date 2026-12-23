@@ -147,3 +147,30 @@ def test_click_to_go_plans_around_the_box():
         assert len(m["route"]) >= 2 and m["route"][-1] == [2.0, 2.0]
         ws.send_json({"type": "stop"})
         _state(ws, lambda m: m["nav"] == "idle" and m["route"] == [])
+
+
+def test_web_session_opens_a_calibrated_webcam_at_its_calibrated_size(tmp_path, monkeypatch):
+    import numpy as np
+
+    from robodog.camera import source
+    from robodog.camera.model import CameraModel
+    from robodog.cli import _web_session, build_parser
+    from robodog.vision.calibration import save_model
+
+    opened = {}
+
+    class FakeCV:
+        name = "fake"
+
+        def __init__(self, target, size=None, **kw):
+            opened["size"] = size
+
+        def close(self):
+            pass
+
+    monkeypatch.setattr(source, "OpenCVSource", FakeCV)
+    K = np.array([[600.0, 0, 320], [0, 600, 240], [0, 0, 1]])
+    save_model(CameraModel(K=K, R=np.eye(3), t=np.zeros(3), size=(640, 480)), tmp_path / "c.json")
+    args = build_parser().parse_args(["web", "--camera", "0", "--calib", str(tmp_path / "c.json")])
+    _web_session(args)
+    assert tuple(opened["size"]) == (640, 480)
