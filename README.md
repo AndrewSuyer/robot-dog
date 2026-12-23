@@ -44,5 +44,5 @@ camera measured. The top bar shows the dog's speeds as the navigator learns them
 | Dog radio protocol (decoded from the vendor app) | ✅ encoder + golden tests; ⏳ first real test (H10) |
 | Laptop → dog over Bluetooth, safety (Stop on exit, deadman) | ✅ software; ⏳ real test |
 | Keyboard teleop (sim and real) | ✅ |
-| Camera model, calibration, ArUco tracking | ✅ in sim; ⏳ needs a webcam (H14) |
+| Camera model, calibration, ArUco tracking | ✅ in sim; ⏳ needs live video from the owner's cameras (H18-H21) |
 | Closed-loop `go_to(x, y)`, motion calibration | ✅ in sim |

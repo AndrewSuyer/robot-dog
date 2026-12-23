@@ -15,13 +15,160 @@ it will be "Stop".
 
 ---
 
-# Round 2 (2026-12-22): current tasks
+# Round 3 (2026-12-23): current tasks
+
+Thank you for round 2, and understood: **no new cameras. We make the ones you have work.** Here
+is what your results told me and what I changed:
+
+- **Dog:** the laptop's Bluetooth refused to start broadcasting. The Bluetooth log shows it
+  failed only for ~10 minutes right after the laptop woke from sleep; it works now. The
+  software now retries with other settings, switches Bluetooth off and on by itself if needed
+  (your headphones/speaker reconnect after a few seconds), and explains in plain words if it
+  still can't. Not seeing the dog in nRF Connect is **normal**: the dog only *listens*, it never
+  transmits.
+- **Dash cam `cam-probe` crash:** a bug in my setup, not your camera. It's fixed. Also, the
+  manual's QR text says "WIFI products download the app (**non-WIFI products don't need to**)",
+  so this manual is shared by Wi-Fi and non-Wi-Fi versions, and yours may have no Wi-Fi. The
+  tests below settle it.
+- **Dashboard Ctrl-C hang:** fixed; it now stops the dog and quits in under a second.
+- **Both cameras:** the most promising route to live video is **USB "PC camera" (webcam)
+  mode**. Most cheap action cams and dash cams have it. I wrote a tool that watches the USB port
+  and grabs the video the moment a camera offers it.
+
+**Order of value:** H16 > H17 > H19 > H20 > H18 > H21. Each takes 5-15 minutes.
+
+## H16. Dog, second try (10 minutes, highest value)
+
+*Why:* everything builds on controlling the dog. First we prove the laptop transmits (with your
+iPhone), then we try the dog.
+
+Before you start: dog charged, THUNDER remote off (battery out), dog's legs free or ~1 m of
+floor space, within 1-2 m of the laptop.
+
+Steps:
+1. **Laptop check with the iPhone.** Run `just ble-beacon`. It broadcasts for 60 s and prints a
+   long hex string. On the iPhone, open **nRF Connect**, Scanner tab, pull down to refresh. Look
+   for the entry with the **strongest signal** (the number closest to 0, like -40 dBm) that has
+   "Manufacturer data" from **Microsoft (0x0006)**. Tap it and compare the data with the laptop's.
+   Take a screenshot.
+   - If the command prints an ERROR instead, copy the whole message here; it says what it tried.
+2. **The dog.** Type `just dog-test` but **don't press Enter yet**. Switch the dog on; as soon
+   as it starts speaking, press Enter. Then follow the prompts (press Enter for each command,
+   type what the dog did).
+3. If the dog doesn't react: run `just dog-test` again, but this time press Enter **first** and
+   switch the dog on within 3 seconds.
+
+**Send back:** the nRF Connect screenshot (into `docs/hardware/photos/`), and the terminal
+output of steps 1-3 (copy-paste is fine).
+
+## H17. Let the laptop listen to the iPhone app driving the dog (10 minutes)
+
+*Why:* your iPhone app **does** control the dog. iPhones aren't allowed to send the kind of
+signal the Android app uses, so the iPhone app must use a different layout that the dog still
+understands. If the laptop records it, I can (1) check my code against signals the dog is
+known to accept, and (2) copy the iPhone's layout as a second way for the laptop to talk to the
+dog. I wrote a tool that finds the dog's commands in such a recording automatically.
+
+Steps:
+1. Terminal 1: `just ble-record iphone-app 240` (records Bluetooth around the laptop for 4
+   minutes). Leave it running.
+2. Optional but very useful, terminal 2: `just ble-sniff iphone-app`. It asks for **your laptop
+   password** (raw Bluetooth recording needs administrator rights; it only listens). Press
+   Ctrl-C there when done.
+3. Put the iPhone next to the laptop. Open the FENG MA app and connect to the dog as usual.
+4. Do these slowly, and after each one type a short note in terminal 1 and press Enter:
+   `connect`, `forward` (hold 2 s), `stop`, `left` (hold 2 s), `light`, `greet`.
+5. Wait for terminal 1 to finish (or press Ctrl-C).
+
+**Safety:** same as always: legs free or room to walk.
+
+**Send back:** just tell me it's done; the files are saved in `data/ble-records/` and
+`data/raw/`.
+
+## H18. Does the dash cam have Wi-Fi at all? (10 minutes)
+
+*Why:* if it has a hotspot, it can stream video over Wi-Fi. This test joins **nothing** (your
+internet is safe), it only watches which Wi-Fi networks appear.
+
+Steps:
+1. Dash cam **off**. Run `just wifi-watch dashcam` and wait for "Now switch the camera ON".
+2. Plug the dash cam into power (USB charger) and switch it on. Wait 30 seconds. Then type
+   `on` + Enter.
+3. One at a time, **press and hold each key for 5 seconds**: left, right, OK, M (not power).
+   After each, wait 20 seconds and type which key you held + Enter (e.g. `held right 5s`).
+4. Lines starting with `***` mean a new strong or camera-like network appeared. Note what
+   you'd done just before.
+5. **Photos:** long-press M to open the settings menu, and take a photo of **every page** of
+   the menu (scroll through all of it). Some cameras hide Wi-Fi under a name like "APP",
+   "AP", "Wireless", "WLAN", "Hotspot" or a Chinese word.
+6. Ctrl-C to finish.
+
+**Send back:** the menu photos (into `docs/hardware/photos/`) and anything marked `***`.
+
+## H19. Dash cam as a USB webcam (10 minutes)
+
+*Why:* most dash cams turn into a webcam ("PC camera") when connected to a computer.
+
+Steps:
+1. Tell me: **what plug does the dash cam's power cable have** at the camera end (small
+   trapezoid = mini-USB; small flat = micro-USB; oval = USB-C)? Does the cable go into a car
+   lighter adapter, or end in a normal USB plug?
+2. Run `just usb-watch dashcam`.
+3. Plug the dash cam into the laptop with that cable (use an adapter if you need one, and plug
+   straight into the laptop, not via a hub). Watch both the camera screen and the terminal.
+4. If the camera screen shows a menu like "Mass storage / PC camera / Charging", choose
+   **PC camera** (or "PCCAM" / "Webcam" / "UVC"), then type `chose pc camera` + Enter.
+5. If nothing happens: switch the camera on while it's plugged in; or switch it off and on
+   again; type a note each time.
+6. Leave it 30 seconds, then Ctrl-C.
+
+**Send back:** what the camera screen showed (a photo is perfect), and the terminal output.
+
+## H20. Action cam as a USB webcam, and finding a data cable (15 minutes)
+
+*Why:* same idea for the action cam. Many micro-USB cables (especially ones that come with
+toys, lights and speakers) are **charge-only**: they have no data wires, so the laptop never
+even sees the camera. You can't tell by looking; `usb-watch` tells us.
+
+Steps:
+1. Gather **every micro-USB cable** in the house (cables from old Android phones, e-readers,
+   game controllers, Bluetooth speakers, power banks). A cable that came with a phone or a game
+   controller almost always carries data.
+2. Run `just usb-watch actioncam`.
+3. For each cable: plug it into the laptop, then into the action cam, and switch the camera
+   on. Watch the camera screen: if a menu appears (e.g. "MSDC / PCCAM", "Storage / Camera"),
+   choose the camera/PCCAM option. Wait 15 seconds. Type a note (`cable 2, phone cable, no
+   menu`) + Enter. Unplug, next cable.
+4. If you have any other gadget with a micro-USB port that normally shows up on a computer
+   (an old Android phone, a Kindle, a game controller), plugging it in with a cable is a quick
+   way to prove that cable carries data: `usb-watch` prints `+++ NEW USB DEVICE`.
+5. Ctrl-C when done.
+
+**Send back:** the terminal output, and photos of any menu the camera showed.
+
+## H21. A microSD card (purchase, about $8)
+
+*Why:* both cameras display **"No card"**, and many cheap cameras switch off their USB webcam
+mode and Wi-Fi when there's no card. This isn't a new camera: it's the part these cameras are
+designed to have. It also lets each camera record test clips, which tells me their real
+resolution, frame rate and lens.
+
+**What to buy:** one **32 GB microSD card, "Class 10" or "U1"/"U3"** (any known brand:
+SanDisk, Samsung, Kingston). 32 GB, not bigger: some cheap cameras can't read 64 GB+ cards.
+If H19 and H20 work without a card, this becomes optional.
+
+**Send back:** tell me when you have it. I'll write the next steps (format it *in the camera*,
+record clips, retry H18-H20).
+
+---
+
+# Round 2 (2026-12-22): done (answers below)
 
 Thanks for round 1 (answers kept below). Big news: I decompiled the dog's phone app and found
 how it talks to the dog (`docs/protocols/fengma-ble.md`). The laptop can now send the same
 signals with its own Bluetooth, so **the next test is controlling the dog from the laptop**.
 
-**Order of value:** H10 (dog) > H15 (try dashboard) > H13 (print sheets) > H14 (buy webcam) > H11 (dash cam) > H12.
+Round 2 outcome: H10 failed (BlueZ error, now fixed); H11 failed (nmcli bug, now fixed); H12 open (cable?); H13 deferred by the owner; H14 declined by the owner (no new cameras); H15 sim works, Ctrl-C hang fixed.
 
 ## H10. First contact: control the dog from the laptop (15 minutes, highest value)
 
@@ -58,6 +205,54 @@ letter keys for tricks, listed on screen).
 
 Answers:
 
+Output of `just dog-test`:
+```
+uv run robodog dog-test --pair
+Broadcasting the pairing code for 3 s (switch the dog on just before this) ...
+session recorded to data/sessions/20261223T130540Z.jsonl
+Traceback (most recent call last):
+  File "/home/asuyer/Documents/robot-dog/.venv/bin/robodog", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/asuyer/Documents/robot-dog/src/robodog/cli.py", line 325, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/home/asuyer/Documents/robot-dog/src/robodog/cli.py", line 190, in _cmd_dog_test
+    asyncio.run(go())
+    ~~~~~~~~~~~^^^^^^
+  File "/nix/store/d9813i38ci56mx35701n6yhq5v19q2gz-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 196, in run
+    return runner.run(main)
+           ~~~~~~~~~~^^^^^^
+  File "/nix/store/d9813i38ci56mx35701n6yhq5v19q2gz-python3-3.13.18/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/nix/store/d9813i38ci56mx35701n6yhq5v19q2gz-python3-3.13.18/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/home/asuyer/Documents/robot-dog/src/robodog/cli.py", line 175, in go
+    async with dog:
+               ^^^
+  File "/home/asuyer/Documents/robot-dog/src/robodog/dog/driver.py", line 69, in __aenter__
+    await self.connect()
+  File "/home/asuyer/Documents/robot-dog/src/robodog/dog/driver.py", line 46, in connect
+    await self._open()
+  File "/home/asuyer/Documents/robot-dog/src/robodog/dog/fengma_dog.py", line 96, in _open
+    await self.radio.start(fm.MANUFACTURER_ID, self._payload(IDLE))
+  File "/home/asuyer/Documents/robot-dog/src/robodog/dog/transports/bluez_adv.py", line 76, in start
+    await self._manager.call_register_advertisement(ADV_PATH, {})
+  File "/home/asuyer/Documents/robot-dog/.venv/lib/python3.13/site-packages/dbus_fast/aio/proxy_object.py", line 117, in method_fn
+    BaseProxyInterface._check_method_return(msg, intr_method.out_signature)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asuyer/Documents/robot-dog/.venv/lib/python3.13/site-packages/dbus_fast/proxy_object.py", line 96, in _check_method_return
+    raise DBusError._from_message(msg)
+dbus_fast.errors.DBusError: Failed to register advertisement
+error: recipe `dog-test` failed on line 74 with exit code 1
+```
+
+I was not able to connect to the dog without getting this exception after many attempts. I
+could connect to and control the dog using the official "FENG MA" app that is advertised
+in the instruction manual. I did not see the dog show up in the nRF Connect app.
+
 ## H11. Dash cam over Wi-Fi, with Ethernet plugged in (10 minutes)
 
 *Why:* tells me which protocol the dash cam speaks, so I can get its live video. You said the
@@ -73,6 +268,37 @@ camera while the internet keeps working.
 5. If it asks for a password or permission, tell me what it said.
 
 Answers:
+There is no "Down key" on the dashcam. There is power, left, M, right, and OK. The left
+key does nothing, the right key cycles between the 3 cameras, the M key cycles modes
+(video, picture, gallery?), the OK shows "Prompt. No Card". I tried long pressing each of
+the keys, only the M key does something: it brings me to a settings menu for the camera. I
+did not see any menu for WiFi connection.
+
+Output of `just cam-probe`:
+```
+v run robodog cam-probe --ssid XC201 --password 12345678 --label dashcam
+Traceback (most recent call last):
+  File "/home/asuyer/Documents/robot-dog/.venv/bin/robodog", line 10, in <module>
+    sys.exit(main())
+             ~~~~^^
+  File "/home/asuyer/Documents/robot-dog/src/robodog/cli.py", line 325, in main
+    return args.func(args)
+           ~~~~~~~~~^^^^^^
+  File "/home/asuyer/Documents/robot-dog/src/robodog/cli.py", line 85, in _cmd_cam_probe
+    with wifi.camera_network(args.ssid, args.password) as host:
+         ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/nix/store/d9813i38ci56mx35701n6yhq5v19q2gz-python3-3.13.18/lib/python3.13/contextlib.py", line 141, in __enter__
+    return next(self.gen)
+  File "/home/asuyer/Documents/robot-dog/src/robodog/tools/wifi.py", line 66, in camera_network
+    devs = devices()
+  File "/home/asuyer/Documents/robot-dog/src/robodog/tools/wifi.py", line 55, in devices
+    return parse_devices(nmcli("-t", "-f", "DEVICE,TYPE,STATE,CONNECTION", "device"))
+                         ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asuyer/Documents/robot-dog/src/robodog/tools/wifi.py", line 32, in nmcli
+    raise WifiError(f"nmcli {' '.join(args)} failed: {proc.stderr.strip() or proc.stdout}")
+robodog.tools.wifi.WifiError: nmcli -t -f DEVICE,TYPE,STATE,CONNECTION device failed: nmcli: /nix/store/pagq7gjgxqbi09g0091x2cxwq2kwxyx8-glibc-2.42-103/lib/libc.so.6: version `GLIBC_2.43' not found (required by /nix/store/6rbmc3cha6plfjlzii95vic5c4xkkcrx-glib-2.90.1/lib/libglib-2.0.so.0)
+error: recipe `cam-probe` failed on line 49 with exit code 1
+```
 
 ## H12. Action camera USB, second try (5 minutes, plus a small purchase)
 
@@ -86,6 +312,7 @@ usual causes are a charge-only cable or a camera that needs a memory card.
    test clips (round-1 task H6).
 
 Answers:
+The camera uses a Micro USB, I'm not sure how to tell if the cable can carry data.
 
 ## H13. Print the tracking sheets (10 minutes, needs only the printer)
 
@@ -105,6 +332,8 @@ this is written and tested in the simulator; the next step is paper.
 **Send back:** the measured length of the scale bar on each of the 3 PDFs (e.g. "100 mm, 100 mm,
 99 mm"), and whether your printer cut off any edge of the pages.
 
+I will do this once the camera and dog are working.
+
 ## H14. Buy a cheap USB webcam for the room (purchase, ~$20-35)
 
 **Why:** the dash cam and action cam tests weren't promising, and the plan's most important
@@ -123,6 +352,9 @@ bookshelf, taped to a door frame, or on a tripod. I'll write exact steps then.
 
 **Send back:** the product name/link when ordered. Nothing else yet.
 
+I will not be purchasing a new camera. I require us to use these cameras that we already
+have, no matter how bad they may be. Put in the work to make the cameras I have work.
+
 ## H15. Try the dashboard (5 minutes, no hardware, just for fun and feedback)
 
 **Why:** this is how you'll drive and watch the dog from now on, so your opinion counts.
@@ -137,6 +369,10 @@ bookshelf, taped to a door frame, or on a tripod. I'll write exact steps then.
    the real dog from the browser (no camera yet). Legs-free test first, same as H10.
 
 **Send back:** anything confusing, broken or missing. A screenshot is welcome.
+
+The `web-sim` seems to work just fine. `web-dog` does not work because I could not connect
+to the dog in H10. Also, Ctrl+C does not seem to stop the app (it hangs for several
+minutes). I Ctrl+C again to force quit the app.
 
 ## Purchases, updated
 

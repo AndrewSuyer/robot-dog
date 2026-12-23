@@ -39,6 +39,9 @@ spectator who does hardware tasks on request, has **limited hardware experience*
 - `uv run robodog --help`: the project CLI (`src/robodog/cli.py`).
 - If a Python wheel fails to import with a missing `.so`, add the library to `wheelLibs` in
   `flake.nix`.
+- The dev shell's `LD_LIBRARY_PATH` breaks **host** programs (e.g. NixOS `nmcli`: "GLIBC_x
+  not found"). Launch external programs through `robodog.tools.proc.run`, which strips it.
+- The owner will **not buy new cameras** (ADR 0005). Make the action cam and dash cam work.
 - The laptop has **one Wi-Fi card**. Joining a camera hotspot cuts Claude's internet. Don't do
   it from an interactive session; write a self-contained probe script that the human runs,
   which saves results to `data/` and reconnects.

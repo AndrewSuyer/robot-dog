@@ -9,9 +9,9 @@ Three cheap devices (see `docs/hardware/`, each dossier's §0 has the test resul
 
 | Device | Most likely interface | Confidence | First test |
 |---|---|---|---|
-| Atlas dog (Fengma 2444A) | **Decoded:** 2.4 GHz toy-radio packets disguised as BLE advertisements (`docs/protocols/fengma-ble.md`) | High (from app code), untested | Laptop sends commands (H10) |
-| Action cam ("4K Sports") | **No Wi-Fi.** USB webcam only; not detected on USB yet | Low | Data cable + microSD card (H12) |
-| Dash cam (XC201, 4 lens) | Wi-Fi hotspot; app is **Viidure**, so probably the `/app/` HTTP API | Medium | `just cam-probe` with Ethernet (H11) |
+| Atlas dog (Fengma 2444A) | **Decoded:** 2.4 GHz toy-radio packets disguised as BLE advertisements (`docs/protocols/fengma-ble.md`) | High (from app code), untested: H10 hit a laptop Bluetooth fault, now handled | H16 (retry), H17 (record the iPhone app) |
+| Action cam ("4K Sports") | **No Wi-Fi.** USB "PC camera" mode, not detected yet (cable? card?) | Low | `usb-watch` with every micro-USB cable (H20), microSD (H21) |
+| Dash cam (XC201, 4 lens) | USB "PC camera" mode; Wi-Fi only if this is the Wi-Fi variant (no Wi-Fi menu, no Down key) | Low | `usb-watch` (H19), `wifi-watch` + menu photos (H18) |
 
 Development machine: Framework laptop (i7-1360P, 16 threads, 30 GB RAM, Intel Iris Xe, **no
 CUDA GPU**), Intel AX210 Wi-Fi 6E + Bluetooth 5.3, NixOS. BLE scanning from Python works
@@ -111,7 +111,9 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ `CameraSource` protocol; backends: UVC/OpenCV (also files/RTSP), sim. ⬜ Jieli CTP / Viidure (after H11)
 - ✅ `CameraModel` (pinhole + distortion, floor-plane back-projection); sim overhead renderer
 - ⬜ Fake camera servers (CTP, GPSOCKET) for tests, adapted from published projects
-- 🔄 Lens calibration: code + printable checkerboard done (sim-tested); ⏳ real camera (H14 webcam)
+- 🔄 Lens calibration: code + printable checkerboard done (sim-tested); ⏳ real camera
+- ✅ `usb-watch` (USB webcam-mode discovery, keeps cheap cams streaming), `wifi-watch`
+  (read-only hotspot detection). Strategy: ADR 0005 (owner's cameras only, USB first)
 - ⬜ Latency measurement (film a millisecond clock shown on screen)
 
 ### Phase 4: Ground truth and motion model (G7): ✅ software, ⏳ hardware
@@ -119,7 +121,7 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ Pose tracker → (x, y, heading, t); sim: ~1-2 mm, <1° with a 720p ceiling camera
 - ✅ Motion calibration routine (least-squares speed + offset per motion); ⏳ run on real dog
 - ✅ Closed-loop `go_to(x, y)` / `turn_to(heading)` (stop-and-look, online speed adaptation)
-- ⏳ Needs: dog control confirmed (H10), webcam (H14), printed sheets (H13)
+- ⏳ Needs: dog control (H16), a live camera from the owner's two (H18-H21), printed sheets (H13)
 
 ### Phase 5: Web dashboard (G4, full version) 🔄
 - ✅ FastAPI + WebSocket backend; browser UI with live MJPEG video, hold-to-drive arrows
@@ -147,9 +149,11 @@ everything downstream; build against the simulator in parallel so I'm never idle
 | # | Risk | Mitigation |
 |---|---|---|
 | R1 | ~~Dog's protocol unknown~~ Decoded. Remaining risk: the laptop radio isn't reliable enough | ESP32 transmitter (ADR 0004, option 2) |
+| R1b | Laptop Bluetooth refuses to advertise (seen after suspend/resume) | Fallback profiles + automatic adapter reset + diagnosis (`bluez_adv.py`) |
 | R2 | Joining a camera's hotspot drops the laptop's only Wi-Fi (and my internet link) | Mitigated: Ethernet + `robodog.tools.wifi` refuses to join without another uplink and uses a never-default profile |
 | R3 | Dog has no sensors; wheels slip; open-loop motion is unrepeatable | External camera tracking (G7) |
 | R4 | Cameras are fake-spec: low real resolution, high latency | Measure early; design for 640x480 at 10-15 fps |
+| R4b | Neither owner camera offers live video (no Wi-Fi, USB not found); no new cameras allowed | ADR 0005: USB webcam mode with data cable + card, vendor-protocol RE, offline clips as last resort |
 | R5 | Payload too low to carry a camera | Weigh (H7); use fixed cameras only; ESP32-S3 cam (~10 g) as fallback |
 | R6 | Auto power-off interrupts long runs | Measure timeout; periodic harmless keep-alive command |
 | R7 | No GPU for ML | Small models; most "intelligence" is classical vision + planning on an overhead view |

@@ -21,6 +21,9 @@ Nothing in this document has been tested on the owner's unit.
 | 2026-12-22 | QR code on the manual cover (`photos/dashcam-manual-cover-qr.jpg`, decoded with `zbarimg`) | `https://www.6zhentan.com/app/d0001/index.html`. That page links to **Viidure**: Android `com.vidure.app`, iOS id1489090807, Huawei `com.vii.hmos.lufengzhe` | The camera is a **Viidure-family** device. Try the Viidure `/app/` HTTP API (§7) **first**, before Jieli (§5). Viidure serves several chip vendors, so "Program: JR" may still be Jieli. **[Confirmed app; Inferred protocol]** |
 | 2026-12-22 | Manual text next to the QR code | "长按下键打开机器热点" = "**long-press the DOWN key** to open the hotspot". SSID XC201, password 12345678 | Corrects the guess in §3.3, which said Up. **[Confirmed]** |
 | 2026-12-22 | Owner | The external wired rear camera **is included** | All four lenses are available. **[Confirmed]** |
+| 2026-12-23 | Owner: buttons | Keys are **power, left, M, right, OK** (no Up/Down). Left: nothing. Right: cycles the 3 camera views. M: cycles video/photo/playback; long-press M opens settings. OK: "Prompt. No Card". Long-press of each key: only M does anything | The manual's "long-press DOWN" doesn't map to a key on this unit. **[Confirmed]** |
+| 2026-12-23 | Owner: settings menu | No Wi-Fi entry seen | Combined with the manual's "WIFI products download the app (non-WIFI products don't need to)", this unit may be the **non-Wi-Fi variant**. To be settled by `wifi-watch` (H18) and menu photos. **[Inferred]** |
+| 2026-12-23 | `cam-probe` | Crashed before scanning: host `nmcli` loaded the dev shell's glibc (`GLIBC_2.43 not found`) | Our bug (fixed: `tools/proc.py`). Says nothing about the camera. **[Confirmed]** |
 
 ## 1. Summary for an agent starting cold
 
