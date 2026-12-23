@@ -20,3 +20,4 @@ Why these sizes: a simulated sweep (logbook 003) showed a 10 cm marker is missed
 |---|---|---|
 | `floor-layout.example.json` | `robodog room-calib --layout` | Where each floor marker's centre is (metres from one corner) |
 | `room.example.json` | `robodog web --room-file` | Room size and furniture footprints (boxes and discs), so click-to-go routes around them |
+| `walls.example.json` | `robodog self-locate --walls` | Each wall marker's centre (x, y, height z) and the direction it faces into the room (degrees: 0 = +x, 90 = +y) |

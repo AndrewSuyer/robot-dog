@@ -564,6 +564,14 @@ def _cmd_fit_timing(args: argparse.Namespace) -> int:
     return fit_timing.run(session, Path(args.out))
 
 
+def _cmd_self_locate(args: argparse.Namespace) -> int:
+    from robodog.vision import self_localize
+
+    return self_localize.run(
+        args.image, Path(args.walls), args.height, tuple(args.room), camera=args.camera
+    )
+
+
 def _cmd_room_calib(args: argparse.Namespace) -> int:
     from robodog.tools import room_calib
 
@@ -694,6 +702,17 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--intrinsics", help="ordinary camera: checkerboard calibration JSON")
     _add_reframe_args(s)
     s.set_defaults(func=_cmd_room_calib)
+
+    s = sub.add_parser(
+        "self-locate", help="X3 on the dog: where is the dog? (from markers on the walls)"
+    )
+    g = s.add_mutually_exclusive_group(required=True)
+    g.add_argument("--image", help="a saved 360° frame")
+    g.add_argument("--camera", help="grab one frame: webcam index or /dev/videoN")
+    s.add_argument("--walls", required=True, help="wall markers JSON (walls.example.json)")
+    s.add_argument("--height", type=float, default=0.25, help="X3 lens height above floor, m")
+    s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
+    s.set_defaults(func=_cmd_self_locate)
 
     s = sub.add_parser(
         "fit-timing", help="H22: turn the timing test's measurements into the dog's speeds"

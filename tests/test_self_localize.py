@@ -49,3 +49,24 @@ def test_corners_face_the_viewer():
 def test_needs_two_markers():
     with pytest.raises(ValueError):
         localize({10: np.zeros((4, 3))}, WALLS, HEIGHT, ROOM)
+
+
+def test_self_locate_command_on_a_saved_frame(tmp_path, capsys):
+    from pathlib import Path
+
+    import cv2
+
+    from robodog.cli import build_parser
+
+    walls = Path(__file__).parents[1] / "docs" / "print" / "walls.example.json"
+    pano = render_equirect(
+        floor_texture(*ROOM, []), *ROOM, (1.2, 1.4, HEIGHT), yaw_deg=40, size=(3840, 1920),
+        wall_markers=WALLS,
+    )  # fmt: skip
+    cv2.imwrite(str(tmp_path / "x3.png"), pano)
+    args = build_parser().parse_args(
+        ["self-locate", "--image", str(tmp_path / "x3.png"), "--walls", str(walls)]
+    )
+    assert args.func(args) == 0
+    out = capsys.readouterr().out
+    assert "dog at x=1.20 m, y=1.40 m, heading 40°" in out

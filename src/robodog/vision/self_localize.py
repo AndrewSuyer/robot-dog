@@ -153,3 +153,64 @@ def localize(
     err = math.degrees(float(np.sqrt(np.mean(np.sum(r**2, axis=1)))))  # chord ≈ angle
     heading = math.atan2(math.sin(p[2]), math.cos(p[2]))
     return SelfPose(float(p[0]), float(p[1]), heading, err, len(ids))
+
+
+def load_walls(path) -> list[WallMarker]:
+    """Wall marker file: [{"id", "x", "y", "z", "facing_deg", "size"?}, ...] in metres."""
+    import json
+    from pathlib import Path
+
+    return [
+        WallMarker(
+            int(m["id"]),
+            float(m["x"]),
+            float(m["y"]),
+            float(m["z"]),
+            float(m["facing_deg"]),
+            float(m.get("size", 0.15)),
+        )
+        for m in json.loads(Path(path).read_text())
+    ]
+
+
+def run(
+    image_path, walls_path, height: float, room: tuple[float, float], camera: str | None = None
+) -> int:
+    """`robodog self-locate`: one 360° frame (file or live camera) -> the dog's pose."""
+    from robodog.camera.panorama import guess_layout, unstack
+
+    if camera is not None:
+        from robodog.camera.source import OpenCVSource
+
+        src = OpenCVSource(int(camera) if camera.isdigit() else camera, size=None)
+        try:
+            frame = src.read()
+        finally:
+            src.close()
+        if frame is None:
+            print(f"no frame from camera {camera}")
+            return 1
+        img = frame.image
+    else:
+        img = cv2.imread(str(image_path))
+        if img is None:
+            print(f"can't read {image_path}")
+            return 1
+    layout = guess_layout(img)
+    if layout == "stacked_equirect":
+        img = unstack(img)
+    elif layout != "equirect":
+        print(f"this looks like a {layout} picture; self-locate needs a 360° (equirect) frame")
+        return 1
+    rays = detect_rays(img)
+    print(f"markers seen: {sorted(rays)}")
+    try:
+        pose = localize(rays, load_walls(walls_path), height, room)
+    except ValueError as e:
+        print(e)
+        return 1
+    print(
+        f"dog at x={pose.x:.2f} m, y={pose.y:.2f} m, heading {math.degrees(pose.heading):.0f}° "
+        f"(from {pose.markers} markers, fit error {pose.error_deg:.2f}°)"
+    )
+    return 0
