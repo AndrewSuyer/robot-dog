@@ -46,6 +46,15 @@ What changed since round 4:
   Voice control has an optional wake word (`--wake atlas`). Everything is listed in
   `docs/demos.md`.
 
+- **Added in the extra half hour:**
+  - With a calibrated camera, the dashboard map shows **your real floor from above**, plus
+    where the camera is.
+  - **Shift+drag** on the map draws furniture, and routes go around it.
+  - If the camera loses sight of the dog (behind furniture), the dog steps back and tries
+    again more carefully instead of giving up.
+  - Real-dog dashboard sessions are recorded, so I can study them afterwards
+    (`robodog session-report latest`).
+
 **Order of value:** H27 > H30 > H22 > H32 > H31 > H28 > H29, then H33 if H27 worked (the big one), and H34 if H29 went well too. Each takes 5-15 minutes.
 
 ## H27. Insta360 X3 as a USB webcam (10 minutes, most valuable)
@@ -255,7 +264,8 @@ Steps:
 
 **Send back:** what `room-calib` printed, whether the arrow followed the dog, how close it got
 to the spot you clicked, and whether the floor map looked right (straight lines straight,
-furniture in the right place). Also send one screenshot of the dashboard.
+furniture in the right place). Also send one screenshot of the dashboard, and the output of
+`uv run robodog session-report latest`.
 
 **Answers:**
 
