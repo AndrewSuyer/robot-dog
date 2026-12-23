@@ -71,8 +71,9 @@ Steps:
    video number that `usb-watch` printed, e.g. `/dev/video2`:
    - `uv run robodog web --camera /dev/video2`, then open http://127.0.0.1:8000. This shows
      the picture exactly as the X3 sends it.
-   - If the picture is a 360° "world map" (stretched, wide), stop with Ctrl-C and run
-     `uv run robodog web --camera /dev/video2 --reframe equirect --pitch 0`. You get a normal
+   - If the picture is 360° (a stretched "world map", two circles, or two strips on top
+     of each other), stop with Ctrl-C and run
+     `uv run robodog web --camera /dev/video2 --reframe auto --pitch 0`. You get a normal
      view plus **turn / tilt / zoom** sliders to look around the room.
    - Tell me what the raw picture looks like (one wide image? two circles? two strips?).
 

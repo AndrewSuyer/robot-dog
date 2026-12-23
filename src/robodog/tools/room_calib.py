@@ -112,7 +112,6 @@ def run(
         if view is not None:
             source = ReframedSource(source, view, reframe_layout)
             K, dist, size = view.intrinsics(), np.zeros(5), (view.width, view.height)
-            meta |= reframe_meta(view, reframe_layout)
         elif intrinsics is not None:
             m = load_model(intrinsics)
             K, dist, size = m.K, m.dist, m.size
@@ -123,6 +122,8 @@ def run(
         model, err, image, det = calibrate(source, K, dist, size, layout)
     finally:
         source.close()
+    if view is not None:  # "auto" is now resolved to the layout actually seen
+        meta |= reframe_meta(view, source.reframer.layout)
     meta |= {"reprojection_error_px": round(err, 2), "markers_seen": sorted(det)}
     save_model(model, out, meta)
     shown = image.copy()

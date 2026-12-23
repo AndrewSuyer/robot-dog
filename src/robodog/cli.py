@@ -518,7 +518,11 @@ MOTION_CALIB = "data/calib/motion.json"
 
 def _add_reframe_args(s: argparse.ArgumentParser) -> None:
     g = s.add_argument_group("360° camera (Insta360 X3): turn its frames into a normal view")
-    g.add_argument("--reframe", choices=["equirect", "dual_fisheye"], help="360° frame layout")
+    g.add_argument(
+        "--reframe",
+        choices=["auto", "equirect", "stacked_equirect", "dual_fisheye"],
+        help="360° frame layout (auto = guess from the first frame)",
+    )
     g.add_argument("--yaw", type=float, default=0.0, help="view direction, degrees (+ = right)")
     g.add_argument("--pitch", type=float, default=-90.0, help="degrees (+ up, -90 = straight down)")
     g.add_argument("--fov", type=float, default=100.0, help="horizontal field of view, degrees")

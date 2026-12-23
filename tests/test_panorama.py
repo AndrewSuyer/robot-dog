@@ -140,3 +140,40 @@ def test_x3_on_the_ceiling_finds_its_own_position():
     est, err = estimate_extrinsics(k, np.zeros(5), detections, layout, (1600, 1200))
     assert err < 2.0
     assert np.allclose(est.position, cam_pos, atol=0.03)
+
+
+def _checker_equirect(w=1024, h=512):
+    yy, xx = np.mgrid[0:h, 0:w]
+    img = (((xx // 32) + (yy // 32)) % 2 * 200 + 30).astype(np.uint8)
+    img = cv2.cvtColor(img, cv2.COLOR_GRAY2BGR)
+    img[:, : w // 4, 2] = 255  # a red quarter, so the halves are distinguishable
+    return img
+
+
+def test_guess_layout():
+    from robodog.camera.panorama import guess_layout
+
+    eq = _checker_equirect()
+    assert guess_layout(eq) == "equirect"
+    stacked = np.vstack([eq[:, :512], eq[:, 512:]])
+    assert guess_layout(stacked) == "stacked_equirect"
+    fisheye = np.zeros((720, 1440, 3), np.uint8)
+    for cx in (360, 1080):
+        cv2.circle(fisheye, (cx, 360), 350, (180, 160, 140), -1)
+    assert guess_layout(fisheye) == "dual_fisheye"
+    assert guess_layout(np.full((720, 1280, 3), 120, np.uint8)) == "pinhole"
+
+
+def test_auto_layout_reframes_stacked_like_the_original():
+    from robodog.camera.panorama import Reframer, unstack
+
+    eq = _checker_equirect()
+    stacked = np.vstack([eq[:, :512], eq[:, 512:]])
+    assert np.array_equal(unstack(stacked), eq)
+    view = VirtualView(-120, 10, 90, 320, 240)
+    auto = Reframer(view, "auto")
+    out = auto(stacked)
+    assert auto.layout == "stacked_equirect"
+    assert np.array_equal(out, Reframer(view, "equirect")(eq))
+    with pytest.raises(ValueError, match="360"):
+        Reframer(view, "auto")(np.full((720, 1280, 3), 120, np.uint8))

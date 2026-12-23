@@ -108,8 +108,9 @@ pouch on when the camera isn't in use, and never set it down on a lens.
     X3 at 2.4 m height finds its own position to within 3 cm.
   - `robodog web --camera ... --calib data/calib/room.json` then tracks the dog and
     navigates. The saved reframe settings are re-applied automatically.
-  - If the real 360° layout is the "two stacked halves" described above, it needs a third
-    layout in `panorama.py` (a small change once a real frame is seen).
+  - The "two stacked halves" layout is handled (`stacked_equirect`, which assumes the left
+    half is on top). `--reframe auto` picks the layout from the first frame
+    (`guess_layout`). **[Inferred]** until H27 shows a real frame.
 
 ## 4. Route 2: Wi-Fi (the phone app's protocol)
 

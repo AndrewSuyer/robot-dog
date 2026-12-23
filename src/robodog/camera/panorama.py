@@ -5,10 +5,15 @@ images come in one of two layouts:
 
 * **equirectangular** ("equirect"): the whole sphere unrolled like a world map. Image x is
   longitude (-180°..180°, centre = straight ahead), image y is latitude (+90° at the top).
-  The X3's stitched exports and (probably) its webcam "360" view look like this.
+  The X3's stitched exports look like this.
+* **stacked equirect**: the same world map cut into a left and a right half, with the halves
+  stacked (left on top). Reviews describe the X3 webcam's 360° view this way
+  **[Sibling, unverified]**. We just put the halves back side by side.
 * **dual fisheye**: two round images side by side, one per lens, each seeing a bit more than
   a half-sphere (about 200°). The raw Wi-Fi preview (1440x720) is probably this layout
   **[Unknown until H27]**.
+
+`guess_layout` tells them apart from one frame, so `--reframe auto` works on the first try.
 
 Every tracker, detector and calibration routine in this project expects a normal camera:
 straight lines stay straight and a pixel corresponds to one ray through a pinhole. So we make
@@ -113,28 +118,72 @@ class DualFisheye:
         return map_x.astype(np.float32), map_y.astype(np.float32)
 
 
+LAYOUTS = ("equirect", "stacked_equirect", "dual_fisheye")
+
+
+def unstack(frame: np.ndarray) -> np.ndarray:
+    """Stacked equirect (left half on top, right half below) -> ordinary equirect."""
+    h = frame.shape[0] // 2
+    return np.hstack([frame[:h], frame[h : 2 * h]])
+
+
+def _dark_corners(img: np.ndarray) -> bool:
+    """Fisheye circles leave the corners of their square black."""
+    g = img if img.ndim == 2 else cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    h, w = g.shape
+    c = max(2, min(h, w) // 20)
+    corners = [g[:c, :c], g[:c, -c:], g[-c:, :c], g[-c:, -c:]]
+    return all(float(x.mean()) < 25 for x in corners) and float(g.mean()) > 40
+
+
+def guess_layout(img: np.ndarray) -> str:
+    """'equirect', 'stacked_equirect', 'dual_fisheye', or 'pinhole' (an ordinary picture)."""
+    h, w = img.shape[:2]
+    aspect = w / h
+    if abs(aspect - 2.0) < 0.1:
+        halves = (img[:, : w // 2], img[:, w // 2 :])
+        return "dual_fisheye" if all(_dark_corners(x) for x in halves) else "equirect"
+    if abs(aspect - 0.5) < 0.05 and not _dark_corners(img):  # two 1:1 halves, one on top
+        return "stacked_equirect"
+    return "pinhole"
+
+
 class Reframer:
-    """Caches the lookup tables: building them is slow, applying them is fast (~1 ms)."""
+    """Caches the lookup tables: building them is slow, applying them is fast (~1 ms).
+
+    `layout="auto"` decides from the first frame (`guess_layout`).
+    """
 
     def __init__(
         self, view: VirtualView, layout: str = "equirect", fisheye: DualFisheye | None = None
     ):
-        if layout not in ("equirect", "dual_fisheye"):
+        if layout not in (*LAYOUTS, "auto"):
             raise ValueError(f"unknown layout {layout!r}")
         self.view, self.layout, self.fisheye = view, layout, fisheye or DualFisheye()
         self._maps: tuple[np.ndarray, np.ndarray] | None = None
         self._src_size: tuple[int, int] | None = None
 
     def __call__(self, frame: np.ndarray) -> np.ndarray:
+        if self.layout == "auto":
+            guess = guess_layout(frame)
+            if guess == "pinhole":
+                raise ValueError(
+                    "this doesn't look like a 360° picture (pick the 360 view on the camera, "
+                    "or drop --reframe)"
+                )
+            self.layout = guess
+        if self.layout == "stacked_equirect":
+            frame = unstack(frame)
         h, w = frame.shape[:2]
         if self._src_size != (w, h):
-            if self.layout == "equirect":
+            if self.layout in ("equirect", "stacked_equirect"):
                 self._maps = equirect_maps(self.view, w, h)
             else:
                 self._maps = self.fisheye.maps(self.view, w, h)
             self._src_size = (w, h)
         assert self._maps is not None
-        border = cv2.BORDER_WRAP if self.layout == "equirect" else cv2.BORDER_CONSTANT
+        wrap = self.layout in ("equirect", "stacked_equirect")
+        border = cv2.BORDER_WRAP if wrap else cv2.BORDER_CONSTANT
         return cv2.remap(frame, *self._maps, cv2.INTER_LINEAR, borderMode=border)
 
 
