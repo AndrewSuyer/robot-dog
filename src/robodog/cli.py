@@ -435,6 +435,41 @@ def _cmd_voice(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_show(args: argparse.Namespace) -> int:
+    """A short narrated routine: lights, hello, a walk, sit, dance, push-ups."""
+    from robodog.demo import show
+
+    dog = _make_dog(args)
+    rec = _attach_recorder(dog, args)
+
+    async def go() -> None:
+        if args.driver == "fengma" and args.pair:
+            await _pair_banner(dog)
+        async with dog:
+            if not args.step:
+                await show.countdown(dog.clock)
+            await show.perform(
+                dog,
+                dog.clock,
+                walk=not args.no_walk,
+                before_step=show.enter_to_continue() if args.step else None,
+            )
+            model = getattr(dog, "model", None)
+            if model is not None:
+                st = model.state
+                print(f"(sim) final pose x={st.x:.2f} m y={st.y:.2f} m")
+
+    try:
+        asyncio.run(go())
+    except KeyboardInterrupt:
+        print("\nshow stopped (Stop sent)")
+    finally:
+        if rec:
+            rec.close()
+            print(f"session recorded to {rec.path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -527,6 +562,19 @@ def build_parser() -> argparse.ArgumentParser:
         help="real dog: don't switch Bluetooth off/on if broadcasting fails",
     )
     s.set_defaults(func=_cmd_voice)
+
+    s = sub.add_parser("show", help="demo: a short narrated routine for the dog (or the sim)")
+    s.add_argument("--driver", choices=["sim", "fengma"], default="sim")
+    s.add_argument("--pair", action="store_true", help="send the pairing code first (fengma)")
+    s.add_argument("--no-walk", action="store_true", help="tricks only (e.g. on a table)")
+    s.add_argument("--step", action="store_true", help="press Enter before each step")
+    s.add_argument("--no-record", action="store_true", help="don't record the session")
+    s.add_argument(
+        "--no-reset-bluetooth",
+        action="store_true",
+        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
+    )
+    s.set_defaults(func=_cmd_show)
 
     s = sub.add_parser("print-sheets", help="write exact-scale PDFs of markers + checkerboard")
     s.set_defaults(func=_cmd_print_sheets)
