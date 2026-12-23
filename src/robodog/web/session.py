@@ -190,11 +190,15 @@ class RobotSession:
         def say(text: str) -> None:
             self.notice = f"voice: {text.strip()}"
 
-        self._tasks.append(
-            asyncio.create_task(
-                run_voice(self.dog, heard, say=say, wake=wake, before_action=self.cancel_nav)
-            )
-        )
+        async def guarded() -> None:
+            try:
+                await run_voice(self.dog, heard, say=say, wake=wake, before_action=self.cancel_nav)
+            except asyncio.CancelledError:
+                raise
+            except Exception as e:  # e.g. the microphone went away: say so, don't die silently
+                self.notice = f"voice stopped: {e}"
+
+        self._tasks.append(asyncio.create_task(guarded()))
 
     async def start_show(self, walk: bool = True) -> None:
         """Run the demo show (robodog.demo.show). Stop, driving or a trick cancel it."""

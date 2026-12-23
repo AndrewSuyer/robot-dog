@@ -276,3 +276,19 @@ def test_voice_in_the_dashboard_cancels_navigation():
         c.portal.call(gate["go"].set)
         m = _state(ws, lambda m: m["notice"].startswith("voice:") and m["nav"] == "idle")
         assert "stop" in m["notice"] and session.dog.motion.value == "stop"
+
+
+def test_voice_failure_shows_as_a_notice():
+    async def broken_mic():
+        raise OSError("no microphone")
+        yield  # pragma: no cover
+
+    def make():
+        s = sim_session(fps=10, size=(960, 540))
+        s.voice = (broken_mic, None)
+        return s
+
+    with TestClient(create_app(make)) as c, c.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        m = _state(ws, lambda m: m["notice"].startswith("voice stopped"))
+        assert "no microphone" in m["notice"]
