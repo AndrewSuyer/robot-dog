@@ -246,3 +246,33 @@ def test_session_recorder_gets_commands_and_poses(tmp_path):
         time.sleep(1.2)
     kinds = [json.loads(line)["type"] for line in path.read_text().splitlines()]
     assert "command" in kinds and 2 <= kinds.count("pose") <= 6  # throttled to ~2/s
+
+
+def test_voice_in_the_dashboard_cancels_navigation():
+    """`web --voice`: a spoken 'stop' ends a click-to-go; heard text shows as a notice."""
+    import asyncio
+
+    from robodog.voice.listen import Heard
+
+    gate = {}
+
+    async def speech():
+        await gate["go"].wait()
+        yield Heard("stop", final=True)
+        await asyncio.sleep(3600)  # keep "listening"
+
+    def make():
+        s = sim_session(fps=10, size=(960, 540))
+        gate["go"] = asyncio.Event()
+        s.voice = (speech, None)
+        return s
+
+    with TestClient(create_app(make)) as c, c.websocket_connect("/ws") as ws:
+        ws.receive_json()
+        _state(ws, lambda m: m["tracked"] is not None)
+        ws.send_json({"type": "goto", "x": 2.0, "y": 2.0})
+        _state(ws, lambda m: m["nav"] == "running")
+        session = c.app.state.session
+        c.portal.call(gate["go"].set)
+        m = _state(ws, lambda m: m["notice"].startswith("voice:") and m["nav"] == "idle")
+        assert "stop" in m["notice"] and session.dog.motion.value == "stop"

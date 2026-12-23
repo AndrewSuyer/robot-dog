@@ -17,7 +17,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable
 
 from robodog.dog.driver import DogDriver
 from robodog.voice.commands import VoiceAction, parse, wants_stop
@@ -38,8 +38,13 @@ async def run_voice(
     heard: AsyncIterator[Heard],
     say: Callable[[str], None] = print,
     wake: str | None = None,
+    before_action: Callable[[], Awaitable[None]] | None = None,
 ) -> None:
-    """Act on everything heard until the stream ends (or Ctrl-C). `dog` must be connected."""
+    """Act on everything heard until the stream ends (or Ctrl-C). `dog` must be connected.
+
+    `before_action` runs before each command: the dashboard uses it to cancel its own
+    navigation or show, so voice and dashboard never drive the dog at the same time.
+    """
     stopped_early = False  # this utterance already stopped the dog from a partial result
     show: asyncio.Task | None = None
 
@@ -64,6 +69,8 @@ async def run_voice(
             if not h.final:
                 if not stopped_early and wants_stop(h.text):
                     await end_show()
+                    if before_action is not None:
+                        await before_action()
                     dog.stop(source="voice")
                     stopped_early = True
                     say(f"  ... '{h.text}' -> STOP (early)")
@@ -76,6 +83,8 @@ async def run_voice(
                 say(f"heard '{h.text}' -> stop (already stopped)")
             else:
                 await end_show()
+                if before_action is not None:
+                    await before_action()
                 if action.show:
                     show = asyncio.create_task(run_show())
                 else:

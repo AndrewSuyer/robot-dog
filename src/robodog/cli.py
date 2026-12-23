@@ -342,7 +342,7 @@ def _web_session(args: argparse.Namespace):
     if args.driver == "sim" and args.camera is None:
         from robodog.tools.fit_timing import measured_sim_params
 
-        return sim_session(params=measured_sim_params())
+        return _attach_voice(sim_session(params=measured_sim_params()), args)
     from robodog.camera.panorama import ReframedSource
     from robodog.camera.source import OpenCVSource
     from robodog.sim.world import World
@@ -394,6 +394,21 @@ def _web_session(args: argparse.Namespace):
         session.motion.cal = load_calibration(Path(args.motion_calib))  # H22 measurements
         session.recorder = _attach_recorder(dog, args)  # real dog: keep a record to learn from
     session.room_file = room_file
+    return _attach_voice(session, args)
+
+
+def _attach_voice(session, args: argparse.Namespace):
+    """`web --voice`: listen to the laptop microphone while the dashboard runs."""
+    if getattr(args, "voice", False):
+        from robodog.voice import listen
+        from robodog.voice.commands import grammar
+
+        if not listen.DEFAULT_MODEL.exists():
+            print("voice: the speech model is missing; run `just voice-model` once. No voice.")
+            return session
+        phrases = grammar(args.wake)
+        session.voice = (lambda: listen.microphone(phrases=phrases), args.wake)
+        print("voice: listening (say 'stop' any time)")
     return session
 
 
@@ -835,6 +850,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.add_argument("--pair", action="store_true", help="real dog: send the pairing code first")
     s.add_argument("--no-record", action="store_true", help="real dog: don't record the session")
+    s.add_argument("--voice", action="store_true", help="also obey voice commands (microphone)")
+    s.add_argument("--wake", help="with --voice: require a wake word, e.g. --wake atlas")
     s.add_argument("--walls", help="X3 on the dog: wall markers JSON; the dog locates itself")
     s.add_argument("--x3-height", type=float, default=0.25, help="with --walls: lens height, m")
     _add_reframe_args(s)

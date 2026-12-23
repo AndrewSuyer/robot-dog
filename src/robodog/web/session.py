@@ -91,11 +91,15 @@ class RobotSession:
         self.notice = ""  # one-line message for the UI (e.g. "saved ...")
         self.recorder = None  # SessionRecorder: commands + tracked poses, for later analysis
         self._rec_at = -1e9
+        self.voice = None  # (callable -> AsyncIterator[Heard], wake word or None)
         self.dog.add_listener(self._on_command)
 
     # ---------------------------------------------------------------- lifecycle
     async def start(self) -> None:
         await self.dog.connect()  # sends Stop first
+        if self.voice is not None:  # (make the heard-stream, wake word), set by `web --voice`
+            make_heard, wake = self.voice
+            self.start_voice(make_heard(), wake)
         if self.camera is not None:
             self._tasks.append(asyncio.create_task(self._capture_loop()))
 
@@ -176,6 +180,21 @@ class RobotSession:
         )
         self.camera.view = view
         self.camera.reframer = Reframer(view, self.camera.reframer.layout)
+
+    def start_voice(self, heard, wake: str | None = None) -> None:
+        """Voice commands while the dashboard runs (robodog.voice). Heard text shows as a notice.
+
+        Each voice command first cancels the dashboard's own navigation or show."""
+        from robodog.voice.run import run_voice
+
+        def say(text: str) -> None:
+            self.notice = f"voice: {text.strip()}"
+
+        self._tasks.append(
+            asyncio.create_task(
+                run_voice(self.dog, heard, say=say, wake=wake, before_action=self.cancel_nav)
+            )
+        )
 
     async def start_show(self, walk: bool = True) -> None:
         """Run the demo show (robodog.demo.show). Stop, driving or a trick cancel it."""
