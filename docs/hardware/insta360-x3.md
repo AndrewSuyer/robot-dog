@@ -55,6 +55,11 @@ been tested on the owner's unit yet.** The owner brought this camera to the proj
   the fixed overhead "ground truth" camera that Phase 4 is waiting for. Our ArUco tracker needs
   normal (pinhole) images. `robodog.camera.panorama` converts any 360° frame into virtual
   pinhole views (tested in `tests/test_panorama.py`).
+- **Software ready for both uses** (sim-tested end to end; see sections 3 and 6):
+  - room camera: `web --camera ... --reframe auto` (look around), `room-calib` (camera pose
+    from floor markers, no checkerboard), `web --calib` (track the dog and click-to-go);
+  - on the dog: `self-locate` and `web --walls` (the dog's pose from wall markers).
+  - Owner tests: H27 (webcam), H33 (room camera), H34 (on the dog).
 
 ## 2. Specifications
 
