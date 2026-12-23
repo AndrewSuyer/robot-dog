@@ -133,3 +133,31 @@ def test_wake_word_end_to_end(tmp_path):
     )  # fmt: skip
     text = " ".join(recognize_wav(wav, phrases=grammar("atlas")))
     assert parse(text, wake="atlas").trick is Trick.URINATE
+
+
+async def test_show_off_runs_the_routine_and_stop_cancels_it():
+    from robodog.clock import SimClock
+    from robodog.sim.dog_model import DogModel
+    from robodog.sim.sim_dog import SimDog
+    from robodog.voice.listen import Heard
+    from robodog.voice.run import run_voice
+
+    clock = SimClock()
+    dog = SimDog(model=DogModel(), clock=clock)
+    issued, said = [], []
+    dog.add_listener(issued.append)
+
+    async def speech():
+        yield Heard("show off", final=True)
+        await clock.sleep(8.0)  # lights, then greeting
+        assert any(c.source == "show" for c in issued)
+        assert not any(getattr(c.kind, "value", "") == "forward" for c in issued)  # no walking
+        yield Heard("stop", final=False)
+        n = len(issued)
+        await clock.sleep(30.0)
+        assert all(c.source != "show" for c in issued[n:])  # the routine really ended
+
+    async with dog:
+        await run_voice(dog, speech(), say=said.append)
+    assert parse("do your tricks").show
+    assert any("show:" in s for s in said)

@@ -24,6 +24,7 @@ class VoiceAction:
     trick: Trick | None = None
     motion: Motion | None = None
     seconds: float = 0.0  # how long a motion lasts (the driver's deadman enforces it)
+    show: bool = False  # run the demo routine (robodog.demo.show); any new command ends it
 
     @property
     def is_stop(self) -> bool:
@@ -84,6 +85,8 @@ PHRASES: dict[str, VoiceAction] = {
     "turn right": _m(Motion.TURN_RIGHT, 1.0),
     "right": _m(Motion.TURN_RIGHT, 1.0),
     "spin": _m(Motion.TURN_LEFT, 3.0),
+    "show off": VoiceAction("demo show (tricks only)", show=True),
+    "do your tricks": VoiceAction("demo show (tricks only)", show=True),
 }
 
 UNKNOWN = "[unk]"  # Vosk's "something else was said" token

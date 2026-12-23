@@ -8,7 +8,7 @@ command first sends the pairing code for 3 seconds, like the phone app's "connec
 | Demo | Simulator | Real dog | What you'll see |
 |---|---|---|---|
 | Narrated show | `just show-sim` | `just show` | Lights, hello, a short walk, sit, dance, push-ups, bow, each step printed as it runs (~70 s) |
-| Voice control | `just voice-sim` | `just voice-dog` | Say "sit", "pee", "come here", "turn left", "shut up"; the terminal shows what it heard |
+| Voice control | `just voice-sim` | `just voice-dog` | Say "sit", "pee", "come here", "turn left", "shut up", or "show off" (the show's tricks; "stop" ends it); the terminal shows what it heard |
 | Keyboard driving | `just sim-teleop` | `just teleop` | Arrows walk/turn (keep going until Space), letters do tricks (shown on screen) |
 | Browser dashboard | `just web-sim` | `just web-dog` | Hold-to-drive arrows, trick buttons, **Demo show** buttons, map; open http://127.0.0.1:8000 |
 | Camera-guided navigation | `just sim-demo` | (needs a live room camera: H27) | The sim dog visits 4 waypoints using only what the overhead camera sees; saved as a video |
