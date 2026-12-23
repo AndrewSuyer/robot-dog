@@ -54,6 +54,8 @@ be ready and sim-tested before H27/H29, plus more demos.
   at its calibrated size.
 - **H33** (new, conditional on H27): print and lay out the markers, `room-calib`, then the
   first camera-guided walk on the real dog.
+- **H34** (new, conditional on H27 + H29): the X3 rides on the dog, with wall markers,
+  `self-locate`, then `web --walls`.
 - Checked every command in Round 5 and `docs/demos.md` against the real argument parser.
   It's now a permanent test (`tests/test_docs_commands.py`).
 - `robodog self-locate`: the dog's pose from one 360° frame (a file or one live X3 frame) and

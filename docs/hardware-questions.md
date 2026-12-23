@@ -46,7 +46,7 @@ What changed since round 4:
   Voice control has an optional wake word (`--wake atlas`). Everything is listed in
   `docs/demos.md`.
 
-**Order of value:** H27 > H30 > H22 > H32 > H31 > H28 > H29, then H33 if H27 worked (the big one). Each takes 5-15 minutes.
+**Order of value:** H27 > H30 > H22 > H32 > H31 > H28 > H29, then H33 if H27 worked (the big one), and H34 if H29 went well too. Each takes 5-15 minutes.
 
 ## H27. Insta360 X3 as a USB webcam (10 minutes, most valuable)
 
@@ -253,6 +253,39 @@ Steps:
 
 **Send back:** what `room-calib` printed, whether the arrow followed the dog, and how close it
 got to the spot you clicked. Also send one screenshot of the dashboard.
+
+**Answers:**
+
+
+## H34. Only if H27 and H29 went well: the X3 rides on the dog (20 minutes, bonus)
+
+*Why:* with the camera on its back, the dog can work out where it is **by itself**, from
+markers taped to the walls, with no camera in the room. The simulator says it should be
+accurate to a few cm.
+
+Steps:
+1. Print `docs/print/wall-markers-id10-14-150mm.pdf` (5 pages, **100%** scale).
+2. Mount the X3 on the dog as in H29: low and centred, lenses pointing up and down, with the
+   USB cable to the laptop loose enough for the dog to walk. Measure the height of the
+   lenses' centre above the floor (e.g. 0.25 m).
+3. Tape the 5 markers flat on the walls (or on boxes standing against them) around the area,
+   with their centres **at that height** and their top edges up. Use at least one per side
+   of the area.
+4. As in H33, pick a corner as (0, 0). For each marker, measure the centre's x and y (one of
+   them is the wall's position) and its height z, and note which way it faces into the room
+   (0 = towards +x, 90 = towards +y, 180 = towards -x, -90 = towards -y). Copy
+   `docs/print/walls.example.json` to `data/calib/walls.json` and write the numbers in.
+5. Put the dog somewhere you've measured, then run
+   `uv run robodog self-locate --camera /dev/video2 --walls data/calib/walls.json --height 0.25`
+   (use your video number and height). Does the printed position match? Try 3 spots.
+6. Bonus:
+   `uv run robodog web --driver fengma --pair --camera /dev/video2 --walls data/calib/walls.json --x3-height 0.25`,
+   then click on the map. The dog navigates from its own view.
+
+**Safety:** only walking and turning with the camera on: **no tricks** (handstand, push-ups or
+dance could throw the camera off). Keep a hand near the dog the first time.
+
+**Send back:** the self-locate output at each spot next to your tape-measure numbers.
 
 **Answers:**
 
