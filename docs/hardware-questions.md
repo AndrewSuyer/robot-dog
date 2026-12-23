@@ -252,6 +252,8 @@ Steps:
    (x, y and height)?
    If it says it saw fewer than 2 markers (the camera sits low or tilted), run the same
    command with `--auto-aim` added: it looks all around for the markers first.
+   A low camera sees far-away markers too much edge-on to read them. If it's below about
+   1.5 m, keep the markers within about 2 m of the spot under the camera.
 6. Switch the dog on, put it on the floor, and run
    `uv run robodog web --driver fengma --pair --camera /dev/video2 --calib data/calib/room.json --marker-height 0.19 --room-file data/calib/furniture.json`
    (use your height from step 2; `data/calib/room.json` is what step 5 saved; shortcut:
