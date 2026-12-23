@@ -187,6 +187,8 @@ Never run flips or handstands with the camera on.
 the webcam stream's resolution, and how much the dog's walking wobble hurts. Until the live
 link works, this runs on still frames:
 `uv run robodog self-locate --camera /dev/videoN --walls walls.json` (or `--image frame.png`).
+Live: `uv run robodog web --driver fengma --pair --camera /dev/videoN --walls walls.json`
+makes the dashboard navigate from the dog's own view (sim-tested end to end).
 **[Inferred]**
 
 **Mount idea, no tools needed:** a 1/4"-20 thumb screw through a small piece of stiff card or

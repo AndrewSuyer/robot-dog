@@ -58,6 +58,11 @@ be ready and sim-tested before H27/H29, plus more demos.
   It's now a permanent test (`tests/test_docs_commands.py`).
 - `robodog self-locate`: the dog's pose from one 360° frame (a file or one live X3 frame) and
   a wall-marker file (`docs/print/walls.example.json`).
+- `web --walls`: with the X3 on the dog, the dashboard's pose source is the dog's own
+  self-localization (`SelfLocator`, which has the tracker's interface). Click-to-go then needs
+  no room camera. It's tested through the real session code with a simulated on-dog recording.
+- New end-to-end test: a simulated X3 recording goes through `room-calib` (auto layout), and
+  the dashboard session reuses the saved view.
 - The `web-sim` camera is now overhead too. The dashboard was checked visually with headless
   Chromium; the full real-time `just show-sim` ran cleanly.
 
