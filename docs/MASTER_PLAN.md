@@ -142,10 +142,13 @@ everything downstream; build against the simulator in parallel so I'm never idle
   (deadman-backed), trick buttons, top-down map (click = go to), big STOP; stop on disconnect
 - ✅ Demo show buttons (Stop cancels), 360° look-around, planned route drawn on the map;
   `--room-file` (furniture JSON), `--pair`, `--walls` (X3-on-dog pose source)
-- ⬜ Session recording controls, calibration wizard, multiple cameras
+- ✅ Bird's-eye floor map from the calibrated camera; draw furniture (Shift+drag) and save it;
+  real-dog sessions recorded (commands + poses); `session-report`
+- ⬜ Calibration wizard, multiple cameras
 
 ### Phase 6: Intelligence (G5)
-- ⬜ Room mapping: obstacle detection from the fixed camera → occupancy grid
+- 🔄 Room mapping: furniture drawn by hand on the bird's-eye map ✅; automatic obstacle
+  detection from the fixed camera ⬜
 - ✅ Classical planning first: A* on an inflated grid + smoothing (`nav/planner.py`), followed
   leg by leg with pose feedback; sim: around the demo box with zero bumps
 - ✅ Self-localization with the X3 on the dog from wall markers (`self_localize.py`; sim
