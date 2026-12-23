@@ -39,6 +39,7 @@
           wayland
           mesa
           dbus # bleak talks to BlueZ over D-Bus
+          portaudio # sounddevice: microphone input for voice commands
         ];
 
         # Grouped so it is obvious why each tool is here (see docs/dev-environment.md).
@@ -61,6 +62,9 @@
             libheif # heif-dec: convert iPhone HEIC photos
             imagemagick # resize/annotate photos and test images
             zbar # zbarimg: decode QR codes in photos
+          ];
+          audio = [
+            espeak-ng # text-to-speech: makes spoken test phrases for the voice tests
           ];
           bluetooth = [
             bluez # bluetoothctl, btmon (HCI capture)

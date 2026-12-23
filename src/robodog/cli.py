@@ -397,6 +397,44 @@ def _cmd_x3_probe(args: argparse.Namespace) -> int:
     return x3_probe.run(seconds=args.seconds, password=args.password, ssid=args.ssid)
 
 
+def _cmd_voice(args: argparse.Namespace) -> int:
+    """Voice control: the laptop microphone (or WAV files) drives the dog or the simulator."""
+    from pathlib import Path
+
+    from robodog.voice import listen
+    from robodog.voice.commands import PHRASES
+    from robodog.voice.run import run_voice
+
+    dog = _make_dog(args)
+    rec = _attach_recorder(dog, args)
+
+    async def from_wavs():
+        for w in args.wav:
+            for text in listen.recognize_wav(Path(w)):
+                yield listen.Heard(text, final=True)
+
+    async def go() -> None:
+        if args.driver == "fengma" and args.pair:
+            await _pair_banner(dog)
+        async with dog:
+            if args.wav:
+                await run_voice(dog, from_wavs())
+                return
+            print("Listening. Say one of: " + ", ".join(sorted(PHRASES)))
+            print("('stop' / 'shut up' / 'no' stop the dog at once.)  Ctrl-C quits.")
+            await run_voice(dog, listen.microphone(device=args.device))
+
+    try:
+        asyncio.run(go())
+    except KeyboardInterrupt:
+        print("\nbye (the dog was told to stop)")
+    finally:
+        if rec:
+            rec.close()
+            print(f"session recorded to {rec.path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -476,6 +514,19 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--password", default="88888888", help="X3 hotspot password")
     s.add_argument("--ssid", help="hotspot name, if the scan doesn't find it")
     s.set_defaults(func=_cmd_x3_probe)
+
+    s = sub.add_parser("voice", help="drive the dog (or the simulator) with spoken commands")
+    s.add_argument("--driver", choices=["sim", "fengma"], default="sim")
+    s.add_argument("--pair", action="store_true", help="send the pairing code first (fengma)")
+    s.add_argument("--device", help="microphone (number or name; see `python -m sounddevice`)")
+    s.add_argument("--wav", nargs="*", default=[], help="use 16 kHz mono WAV files instead")
+    s.add_argument("--no-record", action="store_true", help="don't record the session")
+    s.add_argument(
+        "--no-reset-bluetooth",
+        action="store_true",
+        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
+    )
+    s.set_defaults(func=_cmd_voice)
 
     s = sub.add_parser("print-sheets", help="write exact-scale PDFs of markers + checkerboard")
     s.set_defaults(func=_cmd_print_sheets)

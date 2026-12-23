@@ -96,3 +96,21 @@ ble-sniff label="sniff":
 # Broadcast the dog's harmless idle packet for 60 s (check it on the phone with nRF Connect)
 ble-beacon:
     uv run robodog ble-beacon
+
+# Download the offline speech model for voice commands (~40 MB, checksum-verified)
+voice-model:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    mkdir -p models/vosk && cd models/vosk
+    zip=vosk-model-small-en-us-0.15.zip
+    [ -f "$zip" ] || curl -fL -o "$zip" "https://alphacephei.com/vosk/models/$zip"
+    echo "30f26242c4eb449f948e42cb302dd7a686cb29a3423a8367f99ff41780942498  $zip" | sha256sum -c -
+    [ -d vosk-model-small-en-us-0.15 ] || unzip -q "$zip"
+    echo "model ready: models/vosk/vosk-model-small-en-us-0.15"
+
+# Voice commands: talk to the simulator / the real dog ("sit", "pee", "shut up", ...)
+voice-sim: voice-model
+    uv run robodog voice --driver sim
+
+voice-dog: voice-model
+    uv run robodog voice --driver fengma --pair

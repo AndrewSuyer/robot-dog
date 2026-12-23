@@ -16,6 +16,7 @@ data/raw/
 data/recordings/
 data/apk/
 models/checkpoints/
+models/vosk/
 *.apk
 *.pcap
 *.pcapng
