@@ -107,18 +107,19 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ Session recorder (JSONL), `Clock` abstraction for instant deterministic sim tests
 - ⬜ Calibrate the sim and `MotionCalibration` from real measurements (needs H10 + Phase 4)
 
-### Phase 3: Cameras
-- ⬜ `CameraSource` protocol; backends: UVC/OpenCV, ffmpeg/RTSP, Jieli CTP, file replay, sim
+### Phase 3: Cameras 🔄
+- ✅ `CameraSource` protocol; backends: UVC/OpenCV (also files/RTSP), sim. ⬜ Jieli CTP / Viidure (after H11)
+- ✅ `CameraModel` (pinhole + distortion, floor-plane back-projection); sim overhead renderer
 - ⬜ Fake camera servers (CTP, GPSOCKET) for tests, adapted from published projects
-- ⬜ Lens calibration (checkerboard) for each camera: these are 170° fisheye-ish lenses
+- 🔄 Lens calibration: code + printable checkerboard done (sim-tested); ⏳ real camera (H14 webcam)
 - ⬜ Latency measurement (film a millisecond clock shown on screen)
 
-### Phase 4: Ground truth and motion model (G7)
-- ⬜ ArUco marker on the dog; fixed overhead/corner camera; floor-plane homography
-- ⬜ Pose tracker → (x, y, heading, t)
-- ⬜ Calibrate motion primitives: cm per second of "forward", degrees per second of "turn",
-  variance; feed these into the sim
-- ⬜ Closed-loop `go_to(x, y)` and `turn_to(heading)` using tracker feedback
+### Phase 4: Ground truth and motion model (G7): ✅ software, ⏳ hardware
+- ✅ ArUco marker on the dog; floor markers → camera pose (`solvePnP`); printable sheets (H13)
+- ✅ Pose tracker → (x, y, heading, t); sim: ~1-2 mm, <1° with a 720p ceiling camera
+- ✅ Motion calibration routine (least-squares speed + offset per motion); ⏳ run on real dog
+- ✅ Closed-loop `go_to(x, y)` / `turn_to(heading)` (stop-and-look, online speed adaptation)
+- ⏳ Needs: dog control confirmed (H10), webcam (H14), printed sheets (H13)
 
 ### Phase 5: Web dashboard (G4, full version)
 - ⬜ FastAPI + WebSocket backend; browser UI with live video, arrow-key driving, leg poses,

@@ -21,6 +21,8 @@ Thanks for round 1 (answers kept below). Big news: I decompiled the dog's phone 
 how it talks to the dog (`docs/protocols/fengma-ble.md`). The laptop can now send the same
 signals with its own Bluetooth, so **the next test is controlling the dog from the laptop**.
 
+**Order of value:** H10 (dog) > H13 (print sheets) > H14 (buy webcam) > H11 (dash cam) > H12.
+
 ## H10. First contact: control the dog from the laptop (15 minutes, highest value)
 
 *Why:* everything else in the project builds on this. Nothing here can damage the dog; the
@@ -85,10 +87,47 @@ usual causes are a charge-only cable or a camera that needs a memory card.
 
 Answers:
 
+## H13. Print the tracking sheets (10 minutes, needs only the printer)
+
+**Why:** the plan to *see* where the dog is (goal G7) uses printed square patterns ("ArUco
+markers", like simple QR codes) that a camera can find and measure precisely. The software for
+this is written and tested in the simulator; the next step is paper.
+
+**Steps:**
+1. Open the three PDFs in `docs/print/` (see `docs/print/README.md` for what each is).
+2. Print each one with the scale set to **100%** or **"Actual size"**. Do **not** use "Fit to
+   page" or "Shrink to fit". Plain paper is fine; matte is better than glossy (less glare).
+3. On each sheet, measure the black **10 cm scale bar** with a ruler or tape measure.
+4. Don't cut or stick anything yet. Just keep the sheets flat (in a book or folder).
+
+**Safety:** none.
+
+**Send back:** the measured length of the scale bar on each of the 3 PDFs (e.g. "100 mm, 100 mm,
+99 mm"), and whether your printer cut off any edge of the pages.
+
+## H14. Buy a cheap USB webcam for the room (purchase, ~$20-35)
+
+**Why:** the dash cam and action cam tests weren't promising, and the plan's most important
+camera job is a **fixed view of the floor** to track the dog. An ordinary USB webcam does that
+job well: it's plug-and-play on Linux (no Wi-Fi hotspot, no vendor app), and its resolution and
+latency are known. The simulator says a 720p-or-better camera looking down from ~2.4 m tracks a
+12 cm marker reliably anywhere in a 3 x 3 m area, with errors of a few millimetres.
+
+**What to buy:** any **1080p USB webcam that says "UVC" or "plug and play, no driver needed"**,
+ideally with a **wide field of view (90 degrees or more)** and a **tripod screw or clip**. Cheap
+no-name ones are fine. Avoid ones that need a Windows app. A **USB extension cable (3-5 m)** is
+very useful, because the camera will sit high up and the laptop on a table.
+
+**Mounting (later, when it arrives):** high up and looking down at the driving area: top of a
+bookshelf, taped to a door frame, or on a tripod. I'll write exact steps then.
+
+**Send back:** the product name/link when ordered. Nothing else yet.
+
 ## Purchases, updated
 
 - **USB Wi-Fi adapter:** not needed while Ethernet works. Skip it.
 - **microSD card, 32 GB:** yes, please (H12).
+- **USB webcam, 1080p, wide-angle, plus a 3-5 m USB extension cable:** yes, please (H14).
 - **Later, only if laptop Bluetooth turns out to be unreliable:** an ESP32 development board
   (~$10) could become a dedicated, always-on transmitter for the dog. Not yet.
 
