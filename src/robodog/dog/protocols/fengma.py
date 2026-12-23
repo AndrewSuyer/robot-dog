@@ -32,6 +32,7 @@ Consequences
 
 from __future__ import annotations
 
+import functools
 from dataclasses import dataclass, replace
 from enum import IntEnum
 
@@ -117,10 +118,14 @@ class ButtonState:
         return replace(self, action=action)
 
 
+_SWAP = [int(f"{v:08b}"[::-1], 2) for v in range(256)]
+
+
 def _swap_bits(v: int) -> int:
-    return int(f"{v & 0xFF:08b}"[::-1], 2)
+    return _SWAP[v & 0xFF]
 
 
+@functools.lru_cache(maxsize=1024)
 def whitening_keystream(channel: int, length: int, offset: int = 0) -> bytes:
     """Bluetooth LE data-whitening keystream for `channel`, starting `offset` bytes into the PDU.
 
@@ -214,3 +219,29 @@ def decode_packet(
         "checksum_ok": (sum(a[8:19]) & 0xFF) == a[19],
         "crc_ok": crc_ok,
     }
+
+
+def search_packets(
+    data: bytes,
+    channels: tuple[int, ...] = (37, 38, 39),
+    pdu_offsets: range = range(8, 40),
+) -> list[dict]:
+    """Find FENG MA packets anywhere in captured advertising bytes.
+
+    For captures from other senders (e.g. the iPhone app, whose packet layout we don't know):
+    tries every 22-byte window, every BLE channel's whitening, and every plausible position
+    of that window inside the advertising PDU, and keeps the ones whose CRC verifies. A valid
+    CRC-16 by chance is a 1-in-65536 event per try, so a hit with the expected address is
+    convincing. Several (channel, offset) pairs can describe the same hit: BLE whitening is a
+    single 127-bit sequence and the channel only chooses where in it to start.
+    """
+    hits = []
+    n = 22  # packet length (see raw_packet)
+    for start in range(len(data) - n + 1):
+        window = data[start : start + n]
+        for off in pdu_offsets:
+            for ch in channels:
+                d = decode_packet(window, channel=ch, pdu_offset=off)
+                if d["crc_ok"] and d["address"] == SYNC_ADDRESS:
+                    hits.append({"start": start, "pdu_offset": off, "channel": ch, **d})
+    return hits

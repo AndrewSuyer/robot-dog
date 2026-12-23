@@ -66,3 +66,21 @@ def test_payload_wrapper_and_legs():
 def test_crc16_ccitt_standard_check_value():
     # CRC-16/CCITT-FALSE check value for "123456789" is 0x29B1.
     assert fm.crc16_ccitt(b"123456789") == 0x29B1
+
+
+def test_search_finds_packet_at_any_layout():
+    """A packet embedded with an unknown offset/channel (e.g. iPhone layout) is found."""
+    from robodog.dog.protocols import fengma as fm
+
+    app_id = bytes([9, 8, 7, 6])
+    state = fm.ButtonState(action=fm.Action.FORWARD)
+    pkt = fm.encode_packet(app_id, fm.CMD_DATA, state.fields(), channel=38, pdu_offset=16)
+    noise = bytes(range(5))
+    hits = fm.search_packets(noise + pkt + noise)
+    # BLE whitening is one 127-bit sequence and the channel only picks the start, so several
+    # (channel, offset) pairs give the same keystream: all must point at the same packet.
+    assert (5, 16, 38) in {(h["start"], h["pdu_offset"], h["channel"]) for h in hits}
+    for h in hits:
+        assert h["start"] == 5
+        assert h["app_id"] == app_id and h["fields"][4] == fm.Action.FORWARD
+    assert fm.search_packets(bytes(40)) == []

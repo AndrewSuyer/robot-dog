@@ -76,3 +76,13 @@ dog-test:
 # Watch for new Wi-Fi networks while switching a camera on (never joins anything)
 wifi-watch label="camera":
     uv run robodog wifi-watch --label {{label}}
+
+# Raw Bluetooth capture (asks for your password: btmon needs root). Ctrl-C to stop.
+# Run `just ble-record <label>` in a second terminal at the same time so the laptop scans.
+ble-sniff label="sniff":
+    mkdir -p data/raw
+    sudo "$(command -v btmon)" -w "data/raw/$(date -u +%Y%m%dT%H%M%SZ)-{{label}}.btsnoop"
+
+# Broadcast the dog's harmless idle packet for 60 s (check it on the phone with nRF Connect)
+ble-beacon:
+    uv run robodog ble-beacon

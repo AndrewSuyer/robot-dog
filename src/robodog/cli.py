@@ -92,15 +92,22 @@ def _cmd_cam_probe(args: argparse.Namespace) -> int:
     return 0
 
 
+def _fengma(args: argparse.Namespace):
+    """The real dog over the laptop's Bluetooth (see dog/transports/bluez_adv.py)."""
+    from robodog.dog.fengma_dog import FengmaDog
+    from robodog.dog.transports.bluez_adv import BlueZBroadcaster
+
+    reset = not getattr(args, "no_reset_bluetooth", False)
+    return FengmaDog(broadcaster=BlueZBroadcaster(reset_on_failure=reset))
+
+
 def _make_dog(args: argparse.Namespace):
     if args.driver == "sim":
         from robodog.sim.dog_model import DogModel
         from robodog.sim.sim_dog import SimDog
 
         return SimDog(model=DogModel())
-    from robodog.dog.fengma_dog import FengmaDog
-
-    return FengmaDog()
+    return _fengma(args)
 
 
 def _attach_recorder(dog, args: argparse.Namespace):
@@ -142,9 +149,8 @@ async def _pair_banner(dog) -> None:
 
 
 def _cmd_dog_pair(args: argparse.Namespace) -> int:
-    from robodog.dog.fengma_dog import FengmaDog
 
-    dog = FengmaDog()
+    dog = _fengma(args)
     print(f"app id {dog.app_id.hex()}")
     asyncio.run(_pair_banner(dog))
     print("done")
@@ -154,9 +160,8 @@ def _cmd_dog_pair(args: argparse.Namespace) -> int:
 def _cmd_dog_test(args: argparse.Namespace) -> int:
     """Guided first contact with the real dog: harmless commands first, one at a time."""
     from robodog.dog.commands import Motion, Trick
-    from robodog.dog.fengma_dog import FengmaDog
 
-    dog = FengmaDog()
+    dog = _fengma(args)
     rec = _attach_recorder(dog, args)
     steps = [
         ("light toggle (eyes/side lights should change)", lambda: dog.trick(Trick.LIGHT)),
@@ -220,7 +225,6 @@ def _web_session(args: argparse.Namespace):
     if args.driver == "sim":
         return sim_session()
     from robodog.camera.source import OpenCVSource
-    from robodog.dog.fengma_dog import FengmaDog
     from robodog.sim.world import World
     from robodog.vision.aruco_tracker import MarkerTracker
     from robodog.vision.calibration import load_model
@@ -233,7 +237,7 @@ def _web_session(args: argparse.Namespace):
             cam_model = load_model(Path(args.calib))
             tracker = MarkerTracker(cam_model, marker_height=args.marker_height)
     world = World(args.room[0], args.room[1])
-    return RobotSession(FengmaDog(), camera, cam_model, tracker, world)
+    return RobotSession(_fengma(args), camera, cam_model, tracker, world)
 
 
 def _cmd_web(args: argparse.Namespace) -> int:
@@ -285,6 +289,45 @@ def _cmd_wifi_watch(args: argparse.Namespace) -> int:
     return 0
 
 
+def _cmd_dog_find(args: argparse.Namespace) -> int:
+    """Search a BLE capture for FENG MA packets (e.g. the iPhone app talking to the dog)."""
+    from robodog.tools import dog_capture
+
+    hits = dog_capture.analyze(Path(args.capture))
+    summary = dog_capture.summarize(hits)
+    print(json.dumps(summary, indent=2))
+    out = Path(args.capture).with_suffix(".dog-packets.json")
+    out.write_text(json.dumps(summary, indent=2) + "\n")
+    print(f"saved {out}" if hits else "no FENG MA packets found")
+    return 0 if hits else 1
+
+
+def _cmd_ble_beacon(args: argparse.Namespace) -> int:
+    """Broadcast the dog's idle packet so a phone (nRF Connect) can confirm the laptop sends."""
+    from robodog.dog.fengma_dog import IDLE, load_or_create_app_id
+    from robodog.dog.protocols import fengma as fm
+    from robodog.dog.transports.bluez_adv import BlueZBroadcaster
+
+    payload = fm.command_payload(load_or_create_app_id(), IDLE)
+
+    async def go() -> None:
+        radio = BlueZBroadcaster(reset_on_failure=not args.no_reset_bluetooth)
+        await radio.start(fm.MANUFACTURER_ID, payload)
+        try:
+            print(f"Broadcasting for {args.seconds:.0f} s with profile '{radio.profile.name}'.")
+            print("In nRF Connect on the iPhone (Scanner tab, pull down to refresh), look for a")
+            print("device with the strongest signal whose 'Manufacturer data' shows company")
+            print(f"0x0006 (Microsoft) and data 0x{payload.hex().upper()}")
+            print("(iPhones may show a random name like 'N/A' and a random identifier.)")
+            await asyncio.sleep(args.seconds)
+        finally:
+            await radio.stop()
+
+    asyncio.run(go())
+    print("stopped")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="robodog", description=__doc__)
     sub = p.add_subparsers(dest="command", required=True)
@@ -326,14 +369,29 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--driver", choices=["sim", "fengma"], default="sim")
     s.add_argument("--pair", action="store_true", help="send the pairing code first (fengma)")
     s.add_argument("--no-record", action="store_true", help="don't record the session")
+    s.add_argument(
+        "--no-reset-bluetooth",
+        action="store_true",
+        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
+    )
     s.set_defaults(func=_cmd_teleop)
 
     s = sub.add_parser("dog-pair", help="broadcast the FENG MA pairing code for 3 s")
+    s.add_argument(
+        "--no-reset-bluetooth",
+        action="store_true",
+        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
+    )
     s.set_defaults(func=_cmd_dog_pair)
 
     s = sub.add_parser("dog-test", help="guided first test of the real dog, step by step")
     s.add_argument("--pair", action="store_true", help="send the pairing code first")
     s.add_argument("--no-record", action="store_true")
+    s.add_argument(
+        "--no-reset-bluetooth",
+        action="store_true",
+        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
+    )
     s.set_defaults(func=_cmd_dog_test)
 
     s = sub.add_parser("print-sheets", help="write exact-scale PDFs of markers + checkerboard")
@@ -342,6 +400,15 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("sim-demo", help="camera-guided navigation in the sim, saved as a video")
     s.add_argument("--out", default="data/recordings/sim-nav-demo.mp4")
     s.set_defaults(func=_cmd_sim_demo)
+
+    s = sub.add_parser("ble-beacon", help="broadcast the dog's idle packet (phone check)")
+    s.add_argument("--seconds", type=float, default=60)
+    s.add_argument("--no-reset-bluetooth", action="store_true")
+    s.set_defaults(func=_cmd_ble_beacon)
+
+    s = sub.add_parser("dog-find", help="find FENG MA packets in a ble-record or btmon capture")
+    s.add_argument("capture")
+    s.set_defaults(func=_cmd_dog_find)
 
     s = sub.add_parser("wifi-watch", help="show Wi-Fi networks that appear (camera hotspots)")
     s.add_argument("--label", default="camera")
@@ -355,13 +422,24 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--calib", help="real driver: camera model JSON (enables tracking + go-to)")
     s.add_argument("--marker-height", type=float, default=0.20, help="m above the floor")
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
+    s.add_argument(
+        "--no-reset-bluetooth",
+        action="store_true",
+        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
+    )
     s.set_defaults(func=_cmd_web)
     return p
 
 
 def main(argv: list[str] | None = None) -> int:
+    from robodog.dog.transports.bluez_adv import BroadcastError
+
     args = build_parser().parse_args(argv)
-    return args.func(args)
+    try:
+        return args.func(args)
+    except BroadcastError as e:
+        print(f"\nERROR: {e}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

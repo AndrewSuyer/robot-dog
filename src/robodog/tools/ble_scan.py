@@ -126,6 +126,16 @@ async def inspect(address: str, timeout: float = 20.0) -> dict:
     return out
 
 
+def _raw_ad(adv) -> dict[str, str]:
+    """BlueZ's `AdvertisingData` (AD types it doesn't parse itself), if present: type -> hex."""
+    try:
+        props = adv.platform_data[1]
+        raw = props.get("AdvertisingData", {})
+        return {f"{int(k):02x}": bytes(v).hex() for k, v in raw.items()}
+    except Exception:
+        return {}
+
+
 async def record(seconds: float, out_path: Path, markers: bool = True) -> int:
     """Log *every* advertisement event (not just one summary per device) as JSON lines.
 
@@ -159,6 +169,7 @@ async def record(seconds: float, out_path: Path, markers: bool = True) -> int:
                     "mfr": {f"{k:04x}": v.hex() for k, v in adv.manufacturer_data.items()},
                     "uuids": list(adv.service_uuids),
                     "sdata": {k: v.hex() for k, v in adv.service_data.items()},
+                    "raw": _raw_ad(adv),
                 }
             )
 
