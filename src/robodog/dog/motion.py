@@ -38,7 +38,8 @@ class MotionController:
         self.dog = dog
         self.cal = calibration or MotionCalibration()
 
-    async def _timed(self, motion: Motion, seconds: float) -> None:
+    async def run_for(self, motion: Motion, seconds: float) -> None:
+        """Hold one motion for `seconds`, then Stop and wait `settle`."""
         if seconds <= 0:
             return
         # Renew the hold in short slices: if this coroutine is cancelled, the deadman still
@@ -55,7 +56,7 @@ class MotionController:
 
     async def forward(self, metres: float) -> None:
         motion = Motion.FORWARD if metres >= 0 else Motion.BACKWARD
-        await self._timed(motion, self.cal.duration(motion, metres))
+        await self.run_for(motion, self.cal.duration(motion, metres))
 
     async def backward(self, metres: float) -> None:
         await self.forward(-metres)
@@ -63,7 +64,7 @@ class MotionController:
     async def turn(self, degrees: float) -> None:
         """Turn in place; positive = left (counter-clockwise)."""
         motion = Motion.TURN_LEFT if degrees >= 0 else Motion.TURN_RIGHT
-        await self._timed(motion, self.cal.duration(motion, degrees))
+        await self.run_for(motion, self.cal.duration(motion, degrees))
 
     async def turn_radians(self, radians: float) -> None:
         await self.turn(math.degrees(radians))
