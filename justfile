@@ -84,8 +84,14 @@ wifi-watch label="camera":
 # Raw Bluetooth capture (asks for your password: btmon needs root). Ctrl-C to stop.
 # Run `just ble-record <label>` in a second terminal at the same time so the laptop scans.
 ble-sniff label="sniff":
+    #!/usr/bin/env bash
+    set -euo pipefail
     mkdir -p data/raw
-    sudo "$(command -v btmon)" -w "data/raw/$(date -u +%Y%m%dT%H%M%SZ)-{{label}}.btsnoop"
+    out="data/raw/$(date -u +%Y%m%dT%H%M%SZ)-{{label}}.btsnoop"
+    echo "Recording raw Bluetooth to $out (Ctrl-C to stop)"
+    # btmon runs as root; on exit (Ctrl-C) hand the file back to you so the tools can read it
+    sudo sh -c 'trap "chown '"$(id -u):$(id -g)"' \"$1\"" EXIT; trap "exit 0" INT; "$0" -w "$1"' \
+        "$(command -v btmon)" "$out"
 
 # Broadcast the dog's harmless idle packet for 60 s (check it on the phone with nRF Connect)
 ble-beacon:
