@@ -20,7 +20,7 @@ Here are a list of my goals in no particular order:
 - Machine learning system that uses camera feeds to to make the robot behave
   intelligently. Some example features would be: movement planning through a room with
   obstacles, responding to a person point in a direction or giving hand signals.
-- Listen to voice commands (e.g., "sit", "pee", "shut up!")
+- Listen to voice commands (e.g., "sit", "pee", "shut up!", "guard", "shake buttocks")
 
 ## Hardware
 
