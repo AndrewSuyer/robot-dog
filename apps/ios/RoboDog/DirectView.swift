@@ -64,6 +64,7 @@ struct DirectView: View {
         .onChange(of: phase) { _, newPhase in
             if newPhase != .active {
                 held = nil
+                voice.cancel()  // a routine must not keep sending moves
                 radio.stopAndGoQuiet()
             }
         }

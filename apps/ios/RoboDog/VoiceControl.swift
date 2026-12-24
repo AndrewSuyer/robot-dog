@@ -62,6 +62,14 @@ final class VoiceControl: ObservableObject {
         }
     }
 
+    /// The app is leaving the screen: stop listening and drop any routine or timed walk.
+    func cancel() {
+        running?.cancel()
+        running = nil
+        task?.cancel()
+        finish()
+    }
+
     /// The button was released: finish the utterance (the final result follows).
     func finish() {
         guard listening else { return }
@@ -113,7 +121,9 @@ final class VoiceControl: ObservableObject {
             radio.hold(move)
             try? await Task.sleep(for: .milliseconds(150))
         }
-        radio.stop()
+        // Cancelled means a newer command took over (or the app left): its own stop or
+        // command must not be overridden by a late stop from here.
+        if !Task.isCancelled { radio.stop() }
     }
 
     private static func play(_ radio: DogRadio, _ steps: [RoutineStep]) async {
@@ -130,7 +140,7 @@ final class VoiceControl: ObservableObject {
                 try? await Task.sleep(for: .seconds(step.seconds))
             }
         }
-        radio.stop()
+        if !Task.isCancelled { radio.stop() }
     }
 
     /// "Sit!" -> "sit": the phrase table is lower case without punctuation.
