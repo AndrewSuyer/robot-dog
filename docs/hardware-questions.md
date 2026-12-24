@@ -109,7 +109,9 @@ on Linux is checked: the dog-protocol part matches your iPhone recording byte fo
 
 If yes: follow `apps/ios/README.md` (install Xcode, `xcodegen`, plug in the iPhone, Run).
 Then, dog's legs free: tap Pair with the dog just after switching it on, then STOP, a trick,
-and hold ▲.
+and hold ▲. Then **Hold to talk** and say "sit" (this voice works without the laptop). For
+the laptop's video in the app: open the phone web page (H36) and tap **Open in the app** at
+the bottom.
 
 **Send back:**
 - Is a Mac available?
