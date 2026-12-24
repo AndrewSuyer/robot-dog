@@ -32,6 +32,9 @@ Everything is declared in `flake.nix` (system tools) and `pyproject.toml` / `uv.
 **Demos** (simulator and real dog): see [`docs/demos.md`](docs/demos.md). Try `just show-sim`
 or `just voice-sim`.
 
+**Phone app:** `uv run robodog web --phone`, then scan the QR code. How it works:
+[`docs/phone-app.md`](docs/phone-app.md). What you can say: [`docs/voice-commands.md`](docs/voice-commands.md).
+
 ## What works so far
 
 ![Simulated dog visiting 4 waypoints, steered only by the overhead camera](docs/media/sim-nav-demo.gif)
