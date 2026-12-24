@@ -98,6 +98,7 @@ class RobotSession:
         self.recorder = None  # SessionRecorder: commands + tracked poses, for later analysis
         self._rec_at = -1e9
         self.voice = None  # (callable -> AsyncIterator[Heard], wake word or None)
+        self._voice_tasks: set[asyncio.Task] = set()  # voice shows/routines (cancel_nav ends them)
         self._phone_heard: asyncio.Queue | None = None  # phone push-to-talk -> one voice runner
         self._phone_rec = None  # the recogniser for phone audio, loaded on first use
         self._phone_lock = asyncio.Lock()
@@ -150,6 +151,14 @@ class RobotSession:
         self.dog.stop(source=source)
 
     async def cancel_nav(self) -> None:
+        """End navigation, the show, and any voice routine: before every new command."""
+        voice_tasks = list(self._voice_tasks)  # the same set stays: runners hold its .add
+        self._voice_tasks.clear()
+        for t in voice_tasks:
+            if not t.done():
+                t.cancel()
+                with contextlib.suppress(asyncio.CancelledError):
+                    await t
         task, self._nav_task = self._nav_task, None
         if task and not task.done():
             task.cancel()
@@ -264,7 +273,14 @@ class RobotSession:
 
         async def guarded() -> None:
             try:
-                await run_voice(self.dog, heard, say=say, wake=wake, before_action=self.cancel_nav)
+                await run_voice(
+                    self.dog,
+                    heard,
+                    say=say,
+                    wake=wake,
+                    before_action=self.cancel_nav,
+                    on_task=self._voice_tasks.add,
+                )
             except asyncio.CancelledError:
                 raise
             except Exception as e:  # e.g. the microphone went away: say so, don't die silently

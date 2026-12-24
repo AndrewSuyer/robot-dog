@@ -257,3 +257,29 @@ def test_phone_talk_needs_no_wake_word_even_if_the_laptop_mic_has_one(tmp_path):
         while not any(getattr(x.kind, "value", "") == "sit_down" for x in issued):
             assert time.monotonic() < deadline, issued
             time.sleep(0.05)
+
+
+@pytest.mark.skipif(
+    not DEFAULT_MODEL.is_dir() or not shutil.which("espeak-ng") or not shutil.which("ffmpeg"),
+    reason="needs `just voice-model`, espeak-ng and ffmpeg",
+)
+def test_stop_button_also_ends_a_voice_routine(tmp_path):
+    with TestClient(create_app(make)) as c:
+        issued = []
+        c.app.state.session.dog.add_listener(issued.append)
+        for _ in range(2):  # twice: the second routine must be stoppable too
+            with c.websocket_connect("/ws/audio") as ws:
+                ws.send_bytes(_pcm("wiggle", tmp_path))
+                ws.send_text("end")
+                while not ws.receive_json().get("final"):
+                    pass
+            time.sleep(0.5)  # the wiggle is under way...
+            with c.websocket_connect("/ws?client=phone") as ws:
+                ws.send_json({"type": "stop"})  # ...and the STOP button is pressed
+                ws.send_json({"type": "ping", "t": 0})
+                while ws.receive_json()["type"] != "pong":
+                    pass
+                pressed = len(issued)
+                time.sleep(1.5)
+                later = [x for x in issued[pressed:] if x.source == "voice" and x.hold]
+                assert later == [], later  # no more voice moves after STOP

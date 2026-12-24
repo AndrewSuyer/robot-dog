@@ -58,11 +58,14 @@ async def run_voice(
     say: Callable[[str], None] = print,
     wake: str | None = None,
     before_action: Callable[[], Awaitable[None]] | None = None,
+    on_task: Callable[[asyncio.Task], None] | None = None,
 ) -> None:
     """Act on everything heard until the stream ends (or Ctrl-C). `dog` must be connected.
 
     `before_action` runs before each command: the dashboard uses it to cancel its own
     navigation or show, so voice and dashboard never drive the dog at the same time.
+    `on_task` is told about every show or routine started here, so the dashboard's STOP button
+    (and anything else) can cancel it too.
     """
     stopped_early = False  # this utterance already stopped the dog from a partial result
     show: asyncio.Task | None = None
@@ -108,7 +111,9 @@ async def run_voice(
                     show = asyncio.create_task(run_show())
                 elif action.routine is not None:
                     show = asyncio.create_task(run_routine(dog, action.routine))
-                else:
+                if show is not None and on_task is not None:
+                    on_task(show)
+                if not (action.show or action.routine is not None):
                     execute(dog, action)
                 say(f"heard '{h.text}' -> {action.label}")
             stopped_early = False
