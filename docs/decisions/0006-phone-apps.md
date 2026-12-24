@@ -55,3 +55,9 @@ iPhone, then Android". The owner has an iPhone. Facts that shape the design:
   port, H11). Its Wi-Fi then joins the X3, and the phone (on the home Wi-Fi) reaches the
   laptop through the router. The QR link uses the address of the default route, normally
   Ethernet, which is the right one. **[Inferred]**, not yet tried.
+- Voice in the native apps uses the phone's own recogniser (Apple / Android), not Vosk:
+  it's built in, works offline on most phones, and needs no 40 MB model in the app. What the
+  words *mean* is not re-invented: `just voice-export` ships the phrase table, routines and
+  sample answers from `robodog.voice.commands`, and the Swift and Kotlin tests replay them.
+  The free-text recognisers return whole sentences, so walking needs the command on its own
+  ("come here" walks; "can you come here please" doesn't); tricks and stops are lenient.
