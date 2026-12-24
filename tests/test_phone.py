@@ -66,9 +66,15 @@ def test_self_signed_certificate_names_the_laptop_address(tmp_path):
         x509.SubjectAlternativeName
     )
     assert ipaddress.ip_address("192.168.1.20") in san.value.get_values_for_type(x509.IPAddress)
+    leaf = x509.load_pem_x509_certificate(first)
+    ca = x509.load_pem_x509_certificate((tmp_path / "ca.pem").read_bytes())
+    leaf.verify_directly_issued_by(ca)  # signed by the local CA a phone can trust
+    assert ca.extensions.get_extension_for_class(x509.BasicConstraints).value.ca
     assert phone.ensure_cert("192.168.1.20", tmp_path)[0].read_bytes() == first  # reused
-    phone.ensure_cert("10.0.0.7", tmp_path)  # the laptop moved networks: made again
+    ca_before = (tmp_path / "ca.pem").read_bytes()
+    phone.ensure_cert("10.0.0.7", tmp_path)  # the laptop moved networks: made again...
     assert cert.read_bytes() != first
+    assert (tmp_path / "ca.pem").read_bytes() == ca_before  # ...by the same, already trusted CA
     assert key.stat().st_mode & 0o077 == 0
 
 
@@ -146,3 +152,13 @@ def test_voice_phrase_list_for_the_phone():
         groups = c.get("/voice-phrases").json()
     assert "shake buttocks" in groups["wiggle"] and "guard" in groups["patrol"]
     assert "stop" in groups["stop"]
+
+
+def test_certificate_download_for_iphone_trust(tmp_path):
+    phone.ensure_cert("192.168.1.20", tmp_path)
+    with TestClient(create_app(make, key="k", cert=tmp_path / "ca.pem")) as c:
+        r = c.get("/robodog.crt")  # no key needed: it's the public half
+        assert r.status_code == 200 and b"BEGIN CERTIFICATE" in r.content
+        assert b"PRIVATE" not in r.content
+    with TestClient(create_app(make)) as c:
+        assert c.get("/robodog.crt").status_code == 404

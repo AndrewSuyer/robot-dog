@@ -23,6 +23,7 @@ import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from importlib import resources
+from pathlib import Path
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
@@ -35,7 +36,8 @@ log = logging.getLogger(__name__)
 STATE_PERIOD = 0.1
 
 
-OPEN_PATHS = {"/manifest.webmanifest", "/sw.js", "/icon-192.png", "/icon-512.png"}  # no secrets
+# No secrets here: the browser fetches these without the key. (The certificate is public.)
+OPEN_PATHS = {"/manifest.webmanifest", "/sw.js", "/icon-192.png", "/icon-512.png", "/robodog.crt"}
 DENIED = """<!doctype html><meta name=viewport content="width=device-width">
 <body style="font:18px system-ui;padding:2em;background:#111;color:#eee">
 <h2>robodog: access key needed</h2><p>Scan the QR code on the laptop again
@@ -47,9 +49,14 @@ def _static(name: str) -> bytes:
 
 
 def create_app(
-    make_session: Callable[[], RobotSession], key: str | None = None, phone_link: str | None = None
+    make_session: Callable[[], RobotSession],
+    key: str | None = None,
+    phone_link: str | None = None,
+    cert: Path | None = None,
 ) -> FastAPI:
     """`key`: require this access key (query `?key=` once, then a cookie) everywhere.
+    `cert`: the HTTPS certificate (public part), offered at /robodog.crt so an iPhone can
+    install and trust it (iOS may refuse secure WebSockets to an untrusted certificate).
     `phone_link`: the URL the QR code on the dashboard should open."""
     clients: set[WebSocket] = set()
 
@@ -98,6 +105,12 @@ def create_app(
         if size not in (192, 512):
             return Response(status_code=404)
         return Response(_static(f"icon-{size}.png"), media_type="image/png")
+
+    @app.get("/robodog.crt")
+    async def certificate() -> Response:
+        if cert is None:
+            return Response(status_code=404)
+        return Response(cert.read_bytes(), media_type="application/x-x509-ca-cert")
 
     @app.get("/qr.svg")
     async def qr() -> Response:

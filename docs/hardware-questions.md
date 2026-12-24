@@ -81,10 +81,18 @@ Steps:
    what was heard. Try "shake buttocks", "good boy" and "stop", plus any from
    `docs/voice-commands.md`.
 
+If on the iPhone the page loads but the dot top-left stays red, or the buttons do nothing,
+iOS is refusing the laptop's certificate for live connections. Trust it once:
+1. In Safari open `https://<laptop address>:8000/robodog.crt` (the same address as the QR
+   link, ending in `/robodog.crt`) → **Allow** (downloads a profile).
+2. Settings → **Profile Downloaded** → Install (enter the passcode).
+3. Settings → General → About → **Certificate Trust Settings** → switch on **robodog**.
+4. Reload the page.
+
 **Safety:** "stop" works mid-sentence; so does the STOP button.
 
 **Send back:**
-- Did the microphone permission appear and work?
+- Did the microphone permission appear and work? Did you need the certificate steps?
 - Which phrases worked and which were misheard (the phone shows what it heard)?
 - On iPhone, did anything fail after the warning page, for example the controls not
   responding?

@@ -440,7 +440,8 @@ def _cmd_web(args: argparse.Namespace) -> int:
             print("The phone will warn that the connection isn't private (self-signed); that's")
             print("expected on your own Wi-Fi: choose 'Show details' / 'Advanced', then continue.")
         print(phone.FIREWALL_HINT.format(port=args.port))
-    app = create_app(lambda: _web_session(args), key=key, phone_link=link)
+    cert = phone.FOLDER / "ca.pem" if ssl else None  # what a phone installs to trust us
+    app = create_app(lambda: _web_session(args), key=key, phone_link=link, cert=cert)
     serve(app, host=args.host, port=args.port, ssl=ssl)
     return 0
 
