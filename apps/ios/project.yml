@@ -18,6 +18,9 @@ targets:
       path: RoboDog/Info.plist
       properties:
         CFBundleDisplayName: robodog
+        CFBundleURLTypes:
+          - CFBundleURLName: robodog.laptop-link
+            CFBundleURLSchemes: [robodog]
         NSBluetoothAlwaysUsageDescription: robodog drives the dog over Bluetooth.
         NSMicrophoneUsageDescription: robodog listens while you hold the talk button.
         NSSpeechRecognitionUsageDescription: robodog turns what you say into dog commands.

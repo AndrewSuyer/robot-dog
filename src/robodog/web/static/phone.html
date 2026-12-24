@@ -103,7 +103,9 @@
     </div>
   </div>
 </main>
-<footer><a href="/">Full dashboard</a> · Add this page to your home screen to use it like an app.</footer>
+<footer><a href="/">Full dashboard</a> · Add this page to your home screen to use it like an app.
+  <span id="openapp" hidden>· Have the robodog app? <a id="openapplink">Open in the app</a> (it
+  then drives the dog over Bluetooth, with this video).</span></footer>
 <script>
 "use strict";
 const $ = (id) => document.getElementById(id);
@@ -140,6 +142,13 @@ function render() {
   if (state.notice && state.notice !== lastNotice) { lastNotice = state.notice; say(state.notice); }
   if (state.can_navigate) drawMap();
 }
+
+// ---------------------------------------------------------------- hand the link to the native app
+fetch("/phone-link").then((r) => r.json()).then(({url}) => {
+  if (!url) return;
+  $("openapplink").href = `robodog://laptop?url=${encodeURIComponent(url)}`;
+  $("openapp").hidden = false;
+}).catch(() => {});
 
 // ---------------------------------------------------------------- keep the screen on, buzz on press
 // The screen dimming mid-drive is annoying (and hides STOP). Wake Lock needs a secure page

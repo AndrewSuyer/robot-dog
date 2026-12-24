@@ -8,6 +8,7 @@ package robodog.app
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
 import android.graphics.Typeface
@@ -30,6 +31,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import robodog.fengma.Action
 import robodog.fengma.ButtonState
+import robodog.fengma.DeepLink
 
 class MainActivity : Activity() {
     private lateinit var radio: DogRadio
@@ -49,9 +51,23 @@ class MainActivity : Activity() {
     }
 
     private val prefs by lazy { getSharedPreferences("robodog", MODE_PRIVATE) }
+    private lateinit var linkField: EditText
+
+    /** robodog://laptop?url=… from the phone web page: keep the link (home network only). */
+    private fun takeDeepLink(intent: Intent?) {
+        val link = intent?.dataString?.let { DeepLink.laptopUrl(it) } ?: return
+        prefs.edit().putString("laptopLink", link).apply()
+        if (::linkField.isInitialized) linkField.setText(link)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        takeDeepLink(intent) // onResume follows and loads it
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        takeDeepLink(intent)
         status = TextView(this).apply { setTextColor(Color.LTGRAY); text = "Starting…" }
         radio = DogRadio(this) { msg -> runOnUiThread { status.text = msg } }
         setContentView(buildUi())
@@ -168,6 +184,7 @@ class MainActivity : Activity() {
         col.addView(TextView(this).apply { setTextColor(Color.GRAY); text = "Pair once: switch the dog on, then tap within a few seconds." })
 
         val link = EditText(this).apply {
+            linkField = this
             hint = "Laptop link (http://…/phone?key=…)"; setTextColor(Color.WHITE); setHintTextColor(Color.GRAY)
             setText(prefs.getString("laptopLink", "")); setSingleLine()
         }

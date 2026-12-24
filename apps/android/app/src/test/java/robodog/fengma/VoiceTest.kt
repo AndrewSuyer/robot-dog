@@ -31,6 +31,29 @@ fun main(args: Array<String>) {
         if (s.kind == "trick") check(DogVoice.buttonForTrick(s.trick!!) != null, "$name step")
     }
     check(voice.wantsStop("shut up") && !voice.wantsStop("shut"), "stop on partial results")
+    failures += deepLinkFailures()
     if (failures > 0) { println("$failures failures"); kotlin.system.exitProcess(1) }
     println("OK: ${cases.size} voice cases match the Python parser; ${voice.phrases.size} phrases map to the dog")
+}
+
+/** Deep links: only a laptop on the home network (run from VoiceTest's main). */
+internal fun deepLinkFailures(): Int {
+    var failures = 0
+    fun check(ok: Boolean, what: String) { if (!ok) { failures++; println("FAIL deep link: $what") } }
+    check(DeepLink.laptopUrl("robodog://laptop?url=http%3A%2F%2F192.168.1.59%3A8000%2Fphone%3Fkey%3Dabc") == "http://192.168.1.59:8000/phone?key=abc", "LAN link")
+    check(DeepLink.laptopUrl("robodog://laptop?url=https%3A%2F%2F10.0.0.7%3A8000%2Fphone%3Fkey%3Dk") == "https://10.0.0.7:8000/phone?key=k", "https")
+    check(DeepLink.laptopUrl("robodog://laptop?url=http%3A%2F%2Fmy-laptop.local%3A8000%2Fphone") != null, ".local")
+    check(DeepLink.laptopUrl("robodog://laptop?url=http%3A%2F%2F172.20.1.2%2Fphone") != null, "172.16/12")
+    for (bad in listOf(
+        "robodog://laptop?url=http%3A%2F%2Fevil.example%2Fphone",
+        "robodog://laptop?url=http%3A%2F%2F8.8.8.8%2Fphone",
+        "robodog://laptop?url=http%3A%2F%2F172.32.0.1%2Fphone",
+        "robodog://laptop?url=javascript%3Aalert(1)",
+        "robodog://laptop?url=file%3A%2F%2F%2Fetc%2Fpasswd",
+        "robodog://laptop?url=http%3A%2F%2F192.168.1.5%2Fadmin",
+        "robodog://other?url=http%3A%2F%2F192.168.1.5%2Fphone",
+        "https://laptop?url=http%3A%2F%2F192.168.1.5%2Fphone",
+        "robodog://laptop",
+    )) check(DeepLink.laptopUrl(bad) == null, "rejects $bad")
+    return failures
 }

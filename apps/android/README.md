@@ -45,3 +45,9 @@ any stop word stops the dog mid-sentence; walking needs a clear, complete phrase
 The phrase list, routines and answer checks are in `voice-commands.json`, generated from the
 Python code by `just voice-export` (a test fails if it's out of date). The app asks for the
 microphone (and on iPhone speech recognition) the first time you hold the button.
+
+## Getting the laptop link into the app
+
+On the phone, open the web app first (scan the QR code that `robodog web --phone` prints),
+then tap **Open in the app** at the bottom of the page. The app keeps the link and shows the
+laptop's video above the Direct controls. It only accepts a laptop on your home network.
