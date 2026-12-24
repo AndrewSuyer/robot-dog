@@ -36,6 +36,10 @@ from robodog.vision.aruco_tracker import MarkerTracker, Pose
 log = logging.getLogger(__name__)
 
 DRIVE_HOLD = 0.4  # s; the browser renews every 0.15 s while a key is held
+# Phones on Wi-Fi often pause 200-400 ms (power saving), which with 0.4 s made the dog stop
+# and start: the "pulsing" the owner disliked in teleop. Letting go still sends an explicit
+# Stop at once; this only decides how soon a *lost* connection stops the dog.
+DRIVE_HOLD_PHONE = 0.7
 # 0.4 s of 16 kHz 16-bit silence, around each phone push-to-talk utterance (hear_audio).
 PAD_SILENCE = bytes(2 * 16000 * 4 // 10)
 
@@ -134,7 +138,8 @@ class RobotSession:
             await self.stop(source)
             return
         await self.cancel_nav()  # manual driving overrides navigation
-        self.dog.move(motion, hold=DRIVE_HOLD, source=source)
+        hold = DRIVE_HOLD_PHONE if source == "phone" else DRIVE_HOLD
+        self.dog.move(motion, hold=hold, source=source)
 
     async def trick(self, trick: Trick, source: str = "web") -> None:
         await self.cancel_nav()

@@ -216,3 +216,24 @@ def test_phone_commands_are_recorded_as_from_the_phone():
     sources = {str(x.kind): x.source for x in issued if x.source in ("phone", "web")}
     assert any(s == "phone" for k, s in sources.items() if "sit" in k)
     assert any(s == "web" for k, s in sources.items() if "greet" in k)
+
+
+def test_phone_drives_ride_out_wifi_pauses_but_release_stops_at_once():
+    from robodog.dog.commands import Motion
+    from robodog.web.session import DRIVE_HOLD, DRIVE_HOLD_PHONE
+
+    assert DRIVE_HOLD < DRIVE_HOLD_PHONE <= 1.0  # a lost phone still stops within a second
+    with TestClient(create_app(make)) as c:
+        issued = []
+        c.app.state.session.dog.add_listener(issued.append)
+        for path, hold in (("/ws?client=phone", DRIVE_HOLD_PHONE), ("/ws", DRIVE_HOLD)):
+            with c.websocket_connect(path) as ws:
+                ws.send_json({"type": "drive", "motion": "forward"})
+                ws.send_json({"type": "stop"})  # letting go
+                ws.send_json({"type": "ping", "t": 0})
+                while ws.receive_json()["type"] != "pong":
+                    pass
+            moves = [x for x in issued if x.kind is Motion.FORWARD]
+            assert moves[-1].hold == hold
+            after = issued[issued.index(moves[-1]) + 1]
+            assert after.kind is Motion.STOP  # the release stops straight away
