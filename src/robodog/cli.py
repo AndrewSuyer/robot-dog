@@ -530,8 +530,8 @@ def _cmd_voice(args: argparse.Namespace) -> int:
 
     async def from_wavs():
         for w in args.wav:
-            for text in listen.recognize_wav(Path(w), phrases=phrases):
-                yield listen.Heard(text, final=True)
+            for heard in listen.hear_wav(Path(w), phrases=phrases):
+                yield heard
 
     async def go() -> None:
         if args.driver == "fengma" and args.pair:
@@ -616,6 +616,12 @@ def _view_from_args(args: argparse.Namespace):
         return None
     w, h = (int(v) for v in args.view_size.lower().split("x"))
     return VirtualView(args.yaw, args.pitch, args.fov, w, h)
+
+
+def _cmd_voice_check(args: argparse.Namespace) -> int:
+    from robodog.tools import voice_check
+
+    return voice_check.run(args.phrases or None)
 
 
 def _cmd_session_report(args: argparse.Namespace) -> int:
@@ -798,6 +804,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--height", type=float, default=0.25, help="X3 lens height above floor, m")
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
     s.set_defaults(func=_cmd_self_locate)
+
+    s = sub.add_parser(
+        "voice-check", help="speak every voice command with a robot voice; how many are understood?"
+    )
+    s.add_argument("phrases", nargs="*", help="only these phrases (default: all)")
+    s.set_defaults(func=_cmd_voice_check)
 
     s = sub.add_parser("session-report", help="summary + path picture of a recorded session")
     s.add_argument("session", help="data/sessions/<stamp>.jsonl, or 'latest'")

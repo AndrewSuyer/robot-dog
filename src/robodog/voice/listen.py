@@ -24,12 +24,16 @@ from robodog.voice.commands import grammar
 REPO_ROOT = Path(__file__).resolve().parents[3]  # editable install: src/robodog/voice/..
 DEFAULT_MODEL = REPO_ROOT / "models" / "vosk" / "vosk-model-small-en-us-0.15"
 SAMPLE_RATE = 16000
+# Final results carry this many guesses. Picking the best-covering one (commands.parse_
+# alternatives) halved the mistakes in the espeak-ng sweep (`robodog voice-check`).
+ALTERNATIVES = 5
 
 
 @dataclass(frozen=True)
 class Heard:
     text: str
     final: bool  # False = partial result while the person is still speaking
+    alternatives: tuple[str, ...] = ()  # final results: the recogniser's best guesses, best first
 
 
 class Recognizer:
@@ -47,13 +51,21 @@ class Recognizer:
         self._model = vosk.Model(str(model_path))
         self._phrases = list(phrases) if phrases is not None else grammar()
         self._rec = vosk.KaldiRecognizer(self._model, SAMPLE_RATE, json.dumps(self._phrases))
+        self._rec.SetMaxAlternatives(ALTERNATIVES)
         self._last_partial = ""
+
+    @staticmethod
+    def _final(result: str) -> Heard | None:
+        data = json.loads(result)
+        # (the top guess can be empty, "nothing said", while the next ones hold words)
+        alts = tuple(t for a in data.get("alternatives", []) if (t := a.get("text", "")))
+        text = alts[0] if alts else data.get("text", "")
+        return Heard(text, final=True, alternatives=alts) if text else None
 
     def feed(self, pcm: bytes) -> Heard | None:
         if self._rec.AcceptWaveform(pcm):
             self._last_partial = ""
-            text = json.loads(self._rec.Result()).get("text", "")
-            return Heard(text, final=True) if text else None
+            return self._final(self._rec.Result())
         partial = json.loads(self._rec.PartialResult()).get("partial", "")
         if partial and partial != self._last_partial:
             self._last_partial = partial
@@ -61,26 +73,32 @@ class Recognizer:
         return None
 
     def flush(self) -> Heard | None:
-        text = json.loads(self._rec.FinalResult()).get("text", "")
-        return Heard(text, final=True) if text else None
+        return self._final(self._rec.FinalResult())
 
 
 def recognize_wav(
     path: Path, model_path: Path = DEFAULT_MODEL, phrases: Iterable[str] | None = None
 ) -> list[str]:
-    """Final results for a 16 kHz mono 16-bit WAV file (used by tests and `--wav`)."""
+    """Final texts for a 16 kHz mono 16-bit WAV file (used by tests)."""
+    return [h.text for h in hear_wav(path, model_path, phrases)]
+
+
+def hear_wav(
+    path: Path, model_path: Path = DEFAULT_MODEL, phrases: Iterable[str] | None = None
+) -> list[Heard]:
+    """Final results (with the recogniser's alternative guesses) for a 16 kHz mono WAV."""
     rec = Recognizer(model_path, phrases)
-    out = []
+    out: list[Heard] = []
     with wave.open(str(path), "rb") as w:
         if (w.getframerate(), w.getnchannels(), w.getsampwidth()) != (SAMPLE_RATE, 1, 2):
             raise ValueError(f"{path}: need 16 kHz mono 16-bit WAV")
         while chunk := w.readframes(4000):
             h = rec.feed(chunk)
             if h and h.final:
-                out.append(h.text)
+                out.append(h)
     h = rec.flush()
     if h:
-        out.append(h.text)
+        out.append(h)
     return out
 
 

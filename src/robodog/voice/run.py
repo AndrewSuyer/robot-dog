@@ -10,7 +10,8 @@ Safety:
 - The dog's own sounds (music, "ahhh") can reach the microphone. The fixed phrase list turns
   most of that into "[unk]", which does nothing.
 - "Show off" runs the demo routine without its walking steps (the speaker may be close by).
-  Any command, above all "stop", cancels it first.
+  Routines ("shake buttocks", "good boy", "fetch") are short step lists from
+  `commands.ROUTINES`. Any command, above all "stop", cancels a running show or routine first.
 """
 
 from __future__ import annotations
@@ -20,7 +21,7 @@ import contextlib
 from collections.abc import AsyncIterator, Awaitable, Callable
 
 from robodog.dog.driver import DogDriver
-from robodog.voice.commands import VoiceAction, parse, wants_stop
+from robodog.voice.commands import ROUTINES, VoiceAction, parse, parse_alternatives, wants_stop
 from robodog.voice.listen import Heard
 
 
@@ -31,6 +32,24 @@ def execute(dog: DogDriver, action: VoiceAction) -> None:
         dog.trick(action.trick, source="voice")
     elif action.motion is not None:
         dog.move(action.motion, hold=action.seconds, source="voice")
+
+
+async def run_routine(dog: DogDriver, name: str, source: str = "voice") -> None:
+    """Play one of `commands.ROUTINES`; the dog is stopped at the end (or when cancelled)."""
+    try:
+        for step in ROUTINES[name]:
+            if step[0] == "move":
+                _, motion, seconds = step
+                dog.move(motion, hold=seconds + 0.5, source=source)  # deadman as a backstop
+                await dog.clock.sleep(seconds)
+            elif step[0] == "trick":
+                _, trick, seconds = step
+                dog.trick(trick, source=source)
+                await dog.clock.sleep(seconds)
+            else:
+                await dog.clock.sleep(step[1])
+    finally:
+        dog.stop(source=source)
 
 
 async def run_voice(
@@ -75,7 +94,7 @@ async def run_voice(
                     stopped_early = True
                     say(f"  ... '{h.text}' -> STOP (early)")
                 continue
-            action = parse(h.text, wake)
+            action = parse_alternatives(list(h.alternatives) or [h.text], wake)
             if action is None:
                 hint = f" (start with '{wake}')" if wake and parse(h.text) else ""
                 say(f"heard '{h.text}': not a command{hint}")
@@ -87,6 +106,8 @@ async def run_voice(
                     await before_action()
                 if action.show:
                     show = asyncio.create_task(run_show())
+                elif action.routine is not None:
+                    show = asyncio.create_task(run_routine(dog, action.routine))
                 else:
                     execute(dog, action)
                 say(f"heard '{h.text}' -> {action.label}")
