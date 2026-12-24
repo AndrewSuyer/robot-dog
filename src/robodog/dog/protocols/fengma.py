@@ -260,3 +260,22 @@ def search_packets(
                 if d["crc_ok"] and d["address"] == SYNC_ADDRESS:
                     hits.append({"start": start, "pdu_offset": off, "channel": ch, **d})
     return hits
+
+
+# ---------------------------------------------------------------- iPhone layout
+# iOS apps can't send manufacturer data, so the iPhone app hides the packet in a list of 13
+# 16-bit service UUIDs (26 bytes): 02 0B 0B + packet + 00. iOS puts a 3-byte Flags field
+# first, so the packet sits at PDU offset 16 and is whitened from there. [Confirmed] on the
+# owner's capture (tests/data/iphone-app-capture.jsonl, test_ios_layout_matches_the_capture).
+IOS_PDU_OFFSET = 16
+_IOS_PREFIX = bytes([0x02, 0x0B, 0x0B])
+_IOS_SUFFIX = b"\x00"
+
+
+def ios_service_uuids(
+    app_id: bytes, cmd: int, fields: tuple[int, int, int, int, int] = (0, 0, 0, 0, 0)
+) -> list[str]:
+    """The 13 16-bit service UUIDs (CoreBluetooth `CBUUID(string:)` form) for one packet."""
+    blob = _IOS_PREFIX + encode_packet(app_id, cmd, fields, pdu_offset=IOS_PDU_OFFSET)
+    blob += _IOS_SUFFIX
+    return [f"{blob[i + 1]:02X}{blob[i]:02X}" for i in range(0, len(blob), 2)]  # little-endian

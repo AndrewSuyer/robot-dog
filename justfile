@@ -141,3 +141,7 @@ report session="latest":
 # Regenerate docs/voice-commands.md from the phrase table
 voice-sheet:
     uv run python -c "from robodog.voice.commands import cheat_sheet; print(cheat_sheet(), end='')" > docs/voice-commands.md
+
+# Regenerate apps/protocol-vectors.json (the phone apps' protocol tests check against it)
+protocol-vectors:
+    uv run python -m robodog.dog.protocols.vectors

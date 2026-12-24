@@ -66,3 +66,20 @@ def test_real_iphone_capture_matches_encoder():
     actions = [c["action"] for c in cmds]
     assert actions == [fm.Action.FORWARD, fm.Action.NONE, fm.Action.TURN_LEFT, fm.Action.GREET]
     assert all(c["flags"] == 0 and c["data2"] == 0 for c in cmds)
+
+
+def test_ios_layout_matches_the_capture():
+    """The iPhone app's very first advertisement: pairing, as 13 service UUIDs, in order."""
+    from pathlib import Path
+
+    path = Path(__file__).parent / "data" / "iphone-app-capture.jsonl"
+    first = next(e for e in map(json.loads, path.read_text().splitlines()) if e.get("uuids"))
+    seen = [u[4:8].upper() for u in first["uuids"]]
+    app_id = bytes([0x58, 0x28, 0x6B, 0xE7])
+    assert fm.ios_service_uuids(app_id, fm.CMD_PAIR) == seen
+
+
+def test_protocol_vectors_file_is_up_to_date():
+    from robodog.dog.protocols import vectors
+
+    assert vectors.PATH.read_text() == vectors.text(), "run `just protocol-vectors`"
