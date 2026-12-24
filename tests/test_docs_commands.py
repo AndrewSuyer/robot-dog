@@ -1,6 +1,7 @@
 """Every command the owner is told to copy-paste must still exist with those options.
 
-Checks the current hardware round (top of docs/hardware-questions.md) and docs/demos.md:
+Checks every open hardware round (those not marked "done" in docs/hardware-questions.md) and
+docs/demos.md:
 `uv run robodog ...` lines go through the real argument parser; `just ...` lines must name a
 recipe in the justfile. Lines with placeholders (<...>) or "pick one" lists (a\\|b) are skipped.
 """
@@ -19,9 +20,10 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def _commands() -> list[tuple[str, str]]:
-    current_round = (ROOT / "docs" / "hardware-questions.md").read_text().split("\n# Round ")[1]
-    sources = {"hardware-questions (current round)": current_round,
-               "demos.md": (ROOT / "docs" / "demos.md").read_text()}  # fmt: skip
+    rounds = (ROOT / "docs" / "hardware-questions.md").read_text().split("\n# Round ")[1:]
+    open_rounds = [r for r in rounds if "done" not in r.splitlines()[0]]
+    sources = {f"hardware-questions (round {r.split()[0]})": r for r in open_rounds}
+    sources["demos.md"] = (ROOT / "docs" / "demos.md").read_text()
     out = []
     for name, text in sources.items():
         for cmd in re.findall(r"`((?:uv run robodog|just) [^`]+)`", text):

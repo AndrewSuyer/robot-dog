@@ -145,6 +145,11 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ Bird's-eye floor map from the calibrated camera; draw furniture (Shift+drag) and save it;
   real-dog sessions recorded (commands + poses); `session-report`
 - ⬜ Calibration wizard, multiple cameras
+- ✅ Phone app, web (ADR 0006): `web --phone [--https]`: touch UI, video, hold-to-talk voice
+  through the laptop's recogniser, access key + QR, installable; ⏳ real phone (H36, H37)
+- 🔄 Native phone apps that drive the dog directly over Bluetooth: iPhone (`apps/ios`) and
+  Android (`apps/android`); protocol ports byte-exact vs Python ✅; ⏳ Mac build (H38),
+  Android phone (H39)
 
 ### Phase 6: Intelligence (G5)
 - 🔄 Room mapping: furniture drawn by hand on the bird's-eye map ✅; automatic obstacle
@@ -165,7 +170,9 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ⬜ On-dog camera (action cam over Wi-Fi if it has it, or a cheap ESP32-S3 camera board)
 - ⬜ ESP32 control-board replacement for true joint-level control and telemetry, only if
   BLE control is too limited
-- ⬜ Voice commands; LLM "brain" calling the high-level API as tools
+- ✅ Voice commands: ~140 phrases + routines, 93 % / 0 unsafe in the robot-voice sweep
+  (`voice-check`); ⏳ real voices (H32, H37)
+- ⬜ LLM "brain" calling the high-level API as tools
 
 ## 5. Risks and mitigations
 

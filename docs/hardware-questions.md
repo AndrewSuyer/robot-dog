@@ -15,6 +15,116 @@ it will be "Stop".
 
 ---
 
+# Round 6 (2026-12-24): the phone app (do these together with round 5)
+
+What's new: you can drive the dog and watch its camera from your **phone**.
+- **Web app (works today):** the laptop serves it to your phone over the Wi-Fi.
+- **Native iPhone and Android apps (written, need a build):** they talk to the dog directly
+  over Bluetooth, so no laptop is needed for driving.
+
+Also about 140 voice phrases, including "guard" and "shake buttocks" (list:
+`docs/voice-commands.md`).
+
+**Order of value:** H36 > H37 > H38 > H39. H36 needs no dog to start: it works with the
+simulator.
+
+## H36. The phone app in your browser (15 minutes)
+
+*Why:* this is the phone app. I tested it in a phone-sized browser on the laptop, but never
+on a real phone, over Wi-Fi, through the laptop's firewall.
+
+Steps:
+1. Make sure the phone is on the **same Wi-Fi** as the laptop.
+2. The laptop's firewall blocks phones by default. Open the port until the next reboot (it
+   asks for your password):
+   `sudo iptables -I nixos-fw -p tcp --dport 8000 -j nixos-fw-accept`
+3. Start the simulator version first (no dog needed): `uv run robodog web --phone`.
+   It prints a link and a QR code. Scan the QR code with the phone's camera and open the
+   link.
+4. You should see the simulated room as video, a red STOP, arrows, tricks and a map. Hold ▲:
+   does the dog in the video walk? Let go: does it stop? Tap a spot on the map.
+5. Add it to the home screen:
+   - iPhone: Share → **Add to Home Screen**.
+   - Android: ⋮ → **Add to Home screen** / **Install app**.
+   Open it from the home screen: it should fill the screen like an app.
+6. Ctrl-C on the laptop. Now the real dog (switch it on just before):
+   `uv run robodog web --driver fengma --pair --phone`
+   (if H27 worked, add `--camera /dev/video2 --reframe auto` to see the X3's video). Drive a
+   little, try a trick, and press STOP.
+
+**Safety:** dog's legs free the first time. STOP on the phone works at any time; so does
+Ctrl-C on the laptop. If the phone loses the connection, the dog stops by itself.
+
+**Send back:**
+- Did the page load on the phone, or did you need step 2?
+- Do the arrows feel responsive? How far behind is the video (roughly, in seconds)?
+- A screenshot from the phone.
+- Anything awkward to press.
+
+**Answers:**
+
+
+## H37. Talk to the dog through the phone (10 minutes)
+
+*Why:* phones only allow the microphone on secure (https) pages. The laptop can make its own
+certificate, but phones distrust it at first, and I can't test that flow here.
+
+Steps:
+1. Once only: `just voice-model` (downloads the 40 MB speech model, if you haven't yet).
+2. Same firewall step as H36, then `uv run robodog web --phone --https` (add
+   `--driver fengma --pair` for the real dog).
+3. Scan the new QR code (it now starts with https). The phone warns that the connection
+   "isn't private". That's expected for a device on your own Wi-Fi:
+   - iPhone: **Show Details** → **visit this website** → **Visit Website**.
+   - Android/Chrome: **Advanced** → **Proceed**.
+4. Hold **🎤 Hold to talk**, allow the microphone, say "sit", then let go. The video shows
+   what was heard. Try "shake buttocks", "good boy" and "stop", plus any from
+   `docs/voice-commands.md`.
+
+**Safety:** "stop" works mid-sentence; so does the STOP button.
+
+**Send back:**
+- Did the microphone permission appear and work?
+- Which phrases worked and which were misheard (the phone shows what it heard)?
+- On iPhone, did anything fail after the warning page, for example the controls not
+  responding?
+
+**Answers:**
+
+
+## H38. Do you have (or can you borrow) a Mac? For the native iPhone app (question + 30 minutes)
+
+*Why:* the native iPhone app drives the dog **without the laptop**, the way the FENG MA app
+does. Apple only lets iPhone apps be built on a Mac with Xcode. Everything that can be checked
+on Linux is checked: the dog-protocol part matches your iPhone recording byte for byte.
+
+If yes: follow `apps/ios/README.md` (install Xcode, `xcodegen`, plug in the iPhone, Run).
+Then, dog's legs free: tap Pair with the dog just after switching it on, then STOP, a trick,
+and hold ▲.
+
+**Send back:**
+- Is a Mac available?
+- If you tried: did it build (paste any red errors from Xcode), and did the dog react?
+
+**Answers:**
+
+
+## H39. Do you have an Android phone? (question + 30 minutes)
+
+*Why:* the Android app also drives the dog without the laptop. It builds on any computer with
+Android Studio. Only if you have an Android phone, or a friend's you can borrow.
+
+If yes: follow `apps/android/README.md`. Same test as H38.
+
+**Send back:**
+- Do you have an Android phone, and which model?
+- Did it build, and did the dog react?
+
+**Answers:**
+
+
+---
+
 # Round 5 (2026-12-23): current tasks
 
 What changed since round 4:
