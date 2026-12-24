@@ -66,7 +66,7 @@ public struct DogVoice: Decodable, Sendable {
 
     /// Choose among the recogniser's guesses (best first), with the laptop's safety rules:
     /// a stop in the top two guesses wins; moving needs the top guess and a phrase covering
-    /// every word heard; otherwise the best-covering guess wins.
+    /// every word heard, with nothing unrecognised; otherwise the best-covering guess wins.
     public func parseAlternatives(_ alternatives: [String], wake: String? = nil) -> VoiceAction? {
         var best: (coverage: Double, phrase: String)?
         for (rank, text) in alternatives.enumerated() {
@@ -75,7 +75,8 @@ public struct DogVoice: Decodable, Sendable {
             let ignore: Set<String> = [unknown_token, (wake ?? "").lowercased()]
             let heard = text.lowercased().split(separator: " ").map(String.init).filter { !ignore.contains($0) }
             let coverage = Double(phrase.split(separator: " ").count) / Double(max(1, heard.count))
-            if action.moves && (rank > 0 || coverage < 1) { continue }
+            let unrecognised = text.lowercased().split(separator: " ").contains { String($0) == unknown_token }
+            if action.moves && (rank > 0 || coverage < 1 || unrecognised) { continue }
             if best == nil || coverage > best!.coverage { best = (coverage, phrase) }
         }
         return best.flatMap { phrases[$0.phrase] }

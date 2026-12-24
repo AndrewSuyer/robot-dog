@@ -68,7 +68,7 @@ class DogVoice(json: String) {
 
     /** Choose among the recogniser's guesses (best first), with the laptop's safety rules:
      *  a stop in the top two guesses wins; moving needs the top guess and a phrase covering
-     *  every word heard; otherwise the best-covering guess wins. */
+     *  every word heard, with nothing unrecognised; otherwise the best-covering guess wins. */
     fun parseAlternatives(alternatives: List<String>, wake: String? = null): VoiceAction? {
         var bestCoverage = -1.0
         var best: String? = null
@@ -79,7 +79,8 @@ class DogVoice(json: String) {
             if (rank <= 1 && action.isStop) return action
             val heard = text.lowercase().split(" ").filter { it.isNotEmpty() && it !in ignore }
             val coverage = phrase.split(" ").size.toDouble() / maxOf(1, heard.size)
-            if (action.moves && (rank > 0 || coverage < 1)) continue
+            val unrecognised = unknown in text.lowercase().split(" ")
+            if (action.moves && (rank > 0 || coverage < 1 || unrecognised)) continue
             if (coverage > bestCoverage) { bestCoverage = coverage; best = phrase }
         }
         return best?.let { phrases[it] }

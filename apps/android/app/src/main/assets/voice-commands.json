@@ -1067,6 +1067,28 @@
   },
   {
    "alternatives": [
+    "left [unk]",
+    "lift your boogie"
+   ],
+   "wake": null,
+   "label": "dance"
+  },
+  {
+   "alternatives": [
+    "[unk] come here"
+   ],
+   "wake": null,
+   "label": null
+  },
+  {
+   "alternatives": [
+    "[unk] sit"
+   ],
+   "wake": null,
+   "label": "sit_down"
+  },
+  {
+   "alternatives": [
     "sit"
    ],
    "wake": "atlas",

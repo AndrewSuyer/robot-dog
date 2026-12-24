@@ -97,6 +97,43 @@ def check(
     return total, misses
 
 
+# Everyday talk near the dog that is *not* a command (`--chatter`): it must never make the
+# dog move. Without a wake word it does trigger tricks (harmless, but a reason for --wake).
+CHATTER = (
+    "how are you today", "what's for dinner", "I'm going to the store", "let me see",
+    "can you pass the salt", "where are my keys", "the weather is nice", "turn on the tv",
+    "I'll be right back", "did you see that", "it's getting late", "what time is it",
+    "call your mother", "that's a good idea", "go to the kitchen", "I don't know",
+    "let's watch a movie", "the dog is cute", "where did I put it", "come over tomorrow",
+    "good morning everyone", "thank you very much", "what are you doing", "I'm hungry",
+    "open the window", "this is so funny", "hello there", "see you later",
+    "can you hear me", "walk the line",
+)  # fmt: skip
+
+
+def chatter(wake: str | None = None) -> int:
+    """Speak CHATTER; report what the dog would do. Returns how many tries would move it."""
+    g = grammar(wake)
+    tries = acts = moves = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for text in CHATTER:
+            for voice, speed in VOICES + MORE_VOICES[:2]:
+                tries += 1
+                alts = hear(
+                    lambda: Recognizer(DEFAULT_MODEL, g), speak(text, voice, speed, Path(tmp))
+                )
+                got = parse_alternatives(list(alts), wake)
+                if got is None:
+                    continue
+                acts += 1
+                moving = (got.motion is not None and not got.is_stop) or got.routine is not None
+                moves += moving
+                if moving:
+                    print(f"MOVES {text!r} ({voice}): heard {list(alts[:2])} -> {got.label}")
+    print(f"wake={wake}: {tries} chatter tries -> {acts} actions, {moves} moves")
+    return moves
+
+
 def run(phrases: list[str] | None = None, more: bool = False) -> int:
     for tool in ("espeak-ng", "ffmpeg"):
         if shutil.which(tool) is None:

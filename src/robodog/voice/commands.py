@@ -254,6 +254,8 @@ def parse_alternatives(alternatives: list[str], wake: str | None = None) -> Voic
     a needless stop is harmless. Moving (walks, turns, routines) needs the top guess *and* a
     phrase covering every word heard: a less likely or half-matched guess may pick a trick,
     but never moves the dog ("let's dance" once came out as "left", "good dog" as "go dog").
+    Nor may anything in it be unrecognised (`[unk]`): chatter like "let's watch a movie" came
+    out as "left [unk]" (the robot-voice chatter sweep, logbook 011).
     """
     best: tuple[float, int, str] | None = None
     for rank, text in enumerate(alternatives):
@@ -265,7 +267,7 @@ def parse_alternatives(alternatives: list[str], wake: str | None = None) -> Voic
         heard = [w for w in text.lower().split() if w not in (UNKNOWN, (wake or "").lower())]
         coverage = len(phrase.split()) / max(1, len(heard))
         moves = PHRASES[phrase].motion is not None or PHRASES[phrase].routine is not None
-        if moves and (rank > 0 or coverage < 1):
+        if moves and (rank > 0 or coverage < 1 or UNKNOWN in text.lower().split()):
             continue
         if best is None or coverage > best[0]:
             best = (coverage, rank, phrase)

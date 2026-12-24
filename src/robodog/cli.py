@@ -643,6 +643,8 @@ def _view_from_args(args: argparse.Namespace):
 def _cmd_voice_check(args: argparse.Namespace) -> int:
     from robodog.tools import voice_check
 
+    if args.chatter:
+        return 1 if voice_check.chatter() + voice_check.chatter("atlas") else 0
     return voice_check.run(args.phrases or None, more=args.more)
 
 
@@ -832,6 +834,9 @@ def build_parser() -> argparse.ArgumentParser:
     )
     s.add_argument("phrases", nargs="*", help="only these phrases (default: all)")
     s.add_argument("--more", action="store_true", help="also 4 harder voices (3x as long)")
+    s.add_argument(
+        "--chatter", action="store_true", help="everyday non-commands: does the dog ever move?"
+    )
     s.set_defaults(func=_cmd_voice_check)
 
     s = sub.add_parser("session-report", help="summary + path picture of a recorded session")

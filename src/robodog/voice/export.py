@@ -27,6 +27,8 @@ SAMPLES: list[tuple[list[str], str | None]] = [
     (["[unk] lie down"], None), (["dance no"], None), (["go dog", "good boy"], None),
     (["hi it", "fight"], None), (["[unk]", "[unk] no", "dance"], None), (["[unk]", "left"], None),
     (["[unk]", "beg"], None), (["left"], None), ([], None), (["come here"], None),
+    (["left [unk]", "lift your boogie"], None), (["[unk] come here"], None),
+    (["[unk] sit"], None),
     (["sit"], "atlas"), (["atlas sit"], "atlas"), (["shut up"], "atlas"),
     (["atlas come here"], "atlas"), (["fetch"], None), (["turn around"], None),
 ]  # fmt: skip
