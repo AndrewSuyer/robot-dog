@@ -100,6 +100,10 @@ iOS is refusing the laptop's certificate for live connections. Trust it once:
 3. Settings → General → About → **Certificate Trust Settings** → switch on **robodog**.
 4. Reload the page.
 
+(On Android, only if needed: download the same `/robodog.crt`, then Settings → Security →
+Encryption & credentials → **Install a certificate** → **CA certificate**. Menu names vary by
+phone.)
+
 **Safety:** "stop" works mid-sentence; so does the STOP button.
 
 **Send back:**
