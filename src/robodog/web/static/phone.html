@@ -114,7 +114,7 @@ let ws = null, world = null, state = null;
 
 // ---------------------------------------------------------------- connection + state
 function connect() {
-  ws = new WebSocket(`${proto}//${location.host}/ws`);
+  ws = new WebSocket(`${proto}//${location.host}/ws?client=phone`);
   ws.onopen = () => { $("dot").classList.add("on"); };
   ws.onclose = () => { $("dot").classList.remove("on"); $("status").textContent = "reconnecting…"; setTimeout(connect, 1000); };
   ws.onmessage = (ev) => {

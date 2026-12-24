@@ -196,3 +196,23 @@ def test_ping_for_the_phones_delay_readout():
             pass
         assert m["t"] == 123.5
         assert c.app.state.session.dog.motion.value == "stop"  # a ping moves nothing
+
+
+def test_phone_commands_are_recorded_as_from_the_phone():
+    with TestClient(create_app(make)) as c:
+        issued = []
+        c.app.state.session.dog.add_listener(issued.append)
+        with c.websocket_connect("/ws?client=phone") as ws:
+            ws.send_json({"type": "trick", "name": "sit_down"})
+            ws.send_json({"type": "stop"})
+            ws.send_json({"type": "ping", "t": 1})  # replies come in order: both handled
+            while ws.receive_json()["type"] != "pong":
+                pass
+        with c.websocket_connect("/ws") as ws:
+            ws.send_json({"type": "trick", "name": "greet"})
+            ws.send_json({"type": "ping", "t": 1})
+            while ws.receive_json()["type"] != "pong":
+                pass
+    sources = {str(x.kind): x.source for x in issued if x.source in ("phone", "web")}
+    assert any(s == "phone" for k, s in sources.items() if "sit" in k)
+    assert any(s == "web" for k, s in sources.items() if "greet" in k)

@@ -192,18 +192,18 @@ def create_app(
 
         return StreamingResponse(frames(), media_type="multipart/x-mixed-replace; boundary=frame")
 
-    async def handle(session: RobotSession, msg: dict) -> None:
+    async def handle(session: RobotSession, msg: dict, source: str = "web") -> None:
         kind = msg.get("type")
         if kind == "drive":
-            await session.drive(Motion(msg["motion"]))
+            await session.drive(Motion(msg["motion"]), source)
         elif kind == "stop":
-            await session.stop()
+            await session.stop(source)
         elif kind == "view":
             session.set_view(msg["yaw"], msg["pitch"], msg["fov"])
         elif kind == "show":
             await session.start_show(walk=bool(msg.get("walk", True)))
         elif kind == "trick":
-            await session.trick(Trick(msg["name"]))
+            await session.trick(Trick(msg["name"]), source)
         elif kind == "add_box":
             session.add_box(*(float(msg[k]) for k in ("x0", "y0", "x1", "y1")))
         elif kind == "clear_obstacles":
@@ -236,6 +236,7 @@ def create_app(
             await websocket.close(code=4403)
             return
         session: RobotSession = app.state.session
+        source = "phone" if websocket.query_params.get("client") == "phone" else "web"
         await websocket.accept()
         clients.add(websocket)
         tricks = [t.value for t in Trick]
@@ -259,7 +260,7 @@ def create_app(
                     await websocket.send_json({"type": "pong", "t": msg.get("t")})
                     continue
                 try:
-                    await handle(session, msg)
+                    await handle(session, msg, source)
                 except (ValueError, KeyError, TypeError) as e:
                     await websocket.send_json({"type": "error", "message": str(e)})
         except (WebSocketDisconnect, RuntimeError):

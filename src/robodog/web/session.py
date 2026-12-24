@@ -127,20 +127,22 @@ class RobotSession:
         entry = {"t": round(time.monotonic(), 2), "cmd": str(cmd.kind), "source": cmd.source}
         self.status.last_commands = [entry, *self.status.last_commands[:9]]
 
-    async def drive(self, motion: Motion) -> None:
+    # `source` ("web" = the laptop dashboard, "phone" = the phone page) goes into the session
+    # recording, so a report can tell who drove.
+    async def drive(self, motion: Motion, source: str = "web") -> None:
         if motion is Motion.STOP:
-            await self.stop()
+            await self.stop(source)
             return
         await self.cancel_nav()  # manual driving overrides navigation
-        self.dog.move(motion, hold=DRIVE_HOLD, source="web")
+        self.dog.move(motion, hold=DRIVE_HOLD, source=source)
 
-    async def trick(self, trick: Trick) -> None:
+    async def trick(self, trick: Trick, source: str = "web") -> None:
         await self.cancel_nav()
-        self.dog.trick(trick, source="web")
+        self.dog.trick(trick, source=source)
 
-    async def stop(self) -> None:
+    async def stop(self, source: str = "web") -> None:
         await self.cancel_nav()
-        self.dog.stop(source="web")
+        self.dog.stop(source=source)
 
     async def cancel_nav(self) -> None:
         task, self._nav_task = self._nav_task, None
