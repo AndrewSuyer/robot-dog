@@ -48,6 +48,26 @@ def _static(name: str) -> bytes:
     return resources.files("robodog.web").joinpath(f"static/{name}").read_bytes()
 
 
+def _shrunk(cache: dict[int, tuple[int, bytes]], seq: int, jpeg: bytes, width: int) -> bytes:
+    """`jpeg` at most `width` pixels wide, re-encoded once per (frame, width)."""
+    hit = cache.get(width)
+    if hit is not None and hit[0] == seq:
+        return hit[1]
+    import cv2
+    import numpy as np
+
+    img = cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR)
+    out = jpeg
+    if img is not None and img.shape[1] > width:
+        h = round(img.shape[0] * width / img.shape[1])
+        small = cv2.resize(img, (width, h), interpolation=cv2.INTER_AREA)
+        ok, buf = cv2.imencode(".jpg", small, [cv2.IMWRITE_JPEG_QUALITY, 70])
+        if ok:
+            out = buf.tobytes()
+    cache[width] = (seq, out)
+    return out
+
+
 def create_app(
     make_session: Callable[[], RobotSession],
     key: str | None = None,
@@ -75,6 +95,7 @@ def create_app(
 
     app = FastAPI(title="robodog", lifespan=lifespan)
     app.state.closing = asyncio.Event()  # set on Ctrl-C: streams end, sockets close
+    app.state.shrunk = {}  # width -> (frame number, smaller JPEG), for /video.mjpg?w=
 
     @app.middleware("http")
     async def check_key(request: Request, call_next):
@@ -151,15 +172,22 @@ def create_app(
         return Response(jpeg, media_type="image/jpeg", headers={"Cache-Control": "no-store"})
 
     @app.get("/video.mjpg")
-    async def video() -> StreamingResponse:
+    async def video(w: int | None = None) -> StreamingResponse:
+        """MJPEG. `w`: at most this many pixels wide (the phone asks for its screen width:
+        less to send over Wi-Fi, so less delay). Each frame is shrunk once per width."""
         session: RobotSession = app.state.session
+        # steps of 160 px, so a few sizes serve every phone
+        width = None if w is None else max(160, min(-(-w // 160) * 160, 3840))
 
         async def frames() -> AsyncIterator[bytes]:
             last = -1
             while not app.state.closing.is_set():
                 if session.frame_seq != last and session.jpeg:
                     last = session.frame_seq
-                    yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + session.jpeg + b"\r\n")
+                    jpeg = session.jpeg
+                    if width is not None:
+                        jpeg = await asyncio.to_thread(_shrunk, app.state.shrunk, last, jpeg, width)
+                    yield (b"--frame\r\nContent-Type: image/jpeg\r\n\r\n" + jpeg + b"\r\n")
                 await asyncio.sleep(0.03)
 
         return StreamingResponse(frames(), media_type="multipart/x-mixed-replace; boundary=frame")

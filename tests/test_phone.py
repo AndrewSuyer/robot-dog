@@ -162,3 +162,28 @@ def test_certificate_download_for_iphone_trust(tmp_path):
         assert b"PRIVATE" not in r.content
     with TestClient(create_app(make)) as c:
         assert c.get("/robodog.crt").status_code == 404
+
+
+def test_video_can_be_shrunk_for_phones():
+    import cv2
+    import numpy as np
+
+    from robodog.web.server import _shrunk
+
+    big = cv2.imencode(".jpg", np.full((720, 1280, 3), 128, np.uint8))[1].tobytes()
+    cache: dict = {}
+    small = _shrunk(cache, 1, big, 640)
+    img = cv2.imdecode(np.frombuffer(small, np.uint8), cv2.IMREAD_COLOR)
+    assert img.shape[:2] == (360, 640)  # same shape, half the width
+    assert _shrunk(cache, 1, b"not used: cached", 640) is small  # once per frame and width
+    assert _shrunk(cache, 2, big, 1920) == big  # never made bigger
+    with TestClient(create_app(make)) as c:  # the 320 px sim stream, asked for at most 160
+        with c.stream("GET", "/video.mjpg?w=100") as r:
+            chunk = b""
+            for part in r.iter_bytes():
+                chunk += part
+                if chunk.count(b"\xff\xd9"):
+                    break
+        jpeg = chunk[chunk.index(b"\xff\xd8") : chunk.index(b"\xff\xd9") + 2]
+        assert cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR).shape[1] == 160
+        c.app.state.closing.set()

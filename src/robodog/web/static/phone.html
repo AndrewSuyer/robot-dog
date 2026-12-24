@@ -168,7 +168,11 @@ document.addEventListener("pointerdown", (e) => {
 });
 
 // ---------------------------------------------------------------- video (MJPEG, restarts if it drops)
-function startVideo() { $("video").src = `/video.mjpg?t=${Date.now()}`; }
+// Ask for no more pixels than the screen shows (less to send over Wi-Fi, so less delay).
+function startVideo() {
+  const w = Math.round(Math.max(screen.width, screen.height) * (window.devicePixelRatio || 1));
+  $("video").src = `/video.mjpg?w=${Math.min(w, 1920)}&t=${Date.now()}`;
+}
 $("video").onerror = () => setTimeout(startVideo, 1500);
 $("video").onload = () => {  // fit the box to the video's real shape (360° views, 16:9, ...)
   const v = $("video");
