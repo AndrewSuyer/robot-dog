@@ -298,7 +298,9 @@ Steps:
 4. Ctrl-C to quit.
 5. Say **"show off"**: the dog performs the show's tricks (no walking). Say "stop" partway
    through: does it stop at once?
-6. If the dog's own sounds (or a TV) set off commands, try the wake-word mode:
+6. If the dog's own sounds, a TV or people talking set off commands, try the wake-word mode.
+   (My robot-voice test of everyday talk set off a *trick* about half the time without it,
+   but never a walk; with the wake word, only harmless stops.)
    `uv run robodog voice --driver fengma --pair --wake atlas`, then say "atlas sit",
    "atlas dance" and so on. "Stop" and "shut up" still work without the wake word.
 7. Bonus: voice and the dashboard together. Run

@@ -29,6 +29,14 @@ The last part of the 2-hour block (20:13 to 21:07): make H36/H37 likely to work 
   - Standard voices: 266/274 understood.
   - Harder voices: 535/548 understood.
   - Both 0 unsafe. 137 phrases.
+- **Chatter sweep (`voice-check --chatter`):** 30 everyday sentences that aren't commands
+  ("let's watch a movie", "where are my keys"...) x 4 robot voices.
+  - Without a wake word they set off tricks 68/120 times, and once a *turn*: "let's watch a
+    movie" was heard as "left [unk]".
+  - Rule added in all three languages: moving also needs nothing unrecognised in the guess.
+  - Now 0 moves with or without the wake word. Commands are unchanged (266/274, 0 unsafe).
+  - H32 now mentions the wake word for chatty rooms. Phone push-to-talk is gated by the
+    button anyway.
 - `docs/phone-app.md`: how the phone app works, for learning. Also an updated screenshot,
   the server docstring, and Round 6 wording (one combined order for rounds 5 and 6).
 
