@@ -1,7 +1,7 @@
 """`robodog session-report`: what happened in a recorded session, as text and a picture.
 
 Every real-dog program writes `data/sessions/<time>.jsonl`: the commands sent (with their
-source: teleop, web, nav, voice, show, deadman ...), the owner's notes, and, for the
+source: teleop, web (dashboard), phone, nav, voice, show, deadman ...), the owner's notes, and, for the
 dashboard, the dog's tracked poses. This turns one file into:
 
 - a short text summary: duration, command counts by kind and by source, notes;
