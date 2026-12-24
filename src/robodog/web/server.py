@@ -5,6 +5,13 @@ Protocol on `/ws` (JSON):
   stopping the repeats stops the dog via the deadman), `{"type": "stop"}`,
   `{"type": "trick", "name": "dance"}`, `{"type": "goto", "x": 1.2, "y": 0.8}`
 - server → browser: `{"type": "world", ...}` once, then `{"type": "state", ...}` at 10 Hz.
+- `{"type": "ping", "t": ...}` → `{"type": "pong", "t": ...}`: the phone's delay readout.
+- `/ws?client=phone` marks the phone page, so recordings say who drove (source "phone").
+
+Other routes: `/video.mjpg` (`?w=` = at most this wide, for phones), `/phone` + manifest,
+service worker and icons (the phone app), `/voice-phrases` (its "What can I say?" list),
+`/qr.svg` and `/phone-link` (the dashboard's QR panel), `/robodog.crt` (the local CA a phone
+can trust, with `--https`).
 
 `/ws/audio` (phone voice): binary frames of 16 kHz mono 16-bit PCM while the talk button is
 held, then the text "end". The laptop's offline recogniser turns it into the same commands as
