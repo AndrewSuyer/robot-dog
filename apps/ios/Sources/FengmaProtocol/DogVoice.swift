@@ -83,13 +83,20 @@ public struct DogVoice: Decodable, Sendable {
     }
 
     /// A phone recogniser's text in the phrase table's form: "Who’s a good boy?" ->
-    /// "who's a good boy", "Push-up!" -> "push up" (typographic apostrophes, hyphens, punctuation).
+    /// "who's a good boy", "Push-up!" -> "push up", "High 5" -> "high five".
     public static func clean(_ s: String) -> String {
         let plain = s.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
             .replacingOccurrences(of: "-", with: " ")
         let kept = plain.filter { $0.isLetter || $0.isNumber || $0 == " " || $0 == "'" }
-        return kept.split(separator: " ").joined(separator: " ")
+        // recognisers write numbers as digits ("high 5"); the phrases spell them out
+        return kept.split(separator: " ").map { numberWords[String($0)] ?? String($0) }
+            .joined(separator: " ")
     }
+
+    static let numberWords = [
+        "0": "zero", "1": "one", "2": "two", "3": "three", "4": "four", "5": "five", "6": "six",
+        "7": "seven", "8": "eight", "9": "nine", "10": "ten",
+    ]
 
     /// For partial results while the person is still speaking: react to stop words at once.
     public func wantsStop(_ partial: String) -> Bool { parse(partial)?.isStop ?? false }

@@ -41,6 +41,7 @@ final class VoiceTests: XCTestCase {
         }
         XCTAssertEqual(DogVoice.clean("Who\u{2019}s a good boy?"), "who's a good boy")
         XCTAssertEqual(DogVoice.clean("Do push-ups!"), "do push ups")
+        XCTAssertEqual(voice.parse(DogVoice.clean("High 5!"))?.label, "greet")
         XCTAssertEqual(voice.parse(DogVoice.clean("Who\u{2019}s a good boy?"))?.label, "happy")
         XCTAssertTrue(voice.wantsStop("shut up"))
         XCTAssertFalse(voice.wantsStop("shut"))

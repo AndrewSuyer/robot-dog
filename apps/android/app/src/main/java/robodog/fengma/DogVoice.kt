@@ -91,11 +91,17 @@ class DogVoice(json: String) {
 
     companion object {
         /** A phone recogniser's text in the phrase table's form: "Who’s a good boy?" ->
-         *  "who's a good boy", "Push-up!" -> "push up". */
+         *  "who's a good boy", "Push-up!" -> "push up", "High 5" -> "high five". */
         fun clean(s: String): String =
             s.lowercase().replace('\u2019', '\'').replace('-', ' ')
                 .filter { it.isLetterOrDigit() || it == ' ' || it == '\'' }
-                .split(" ").filter { it.isNotEmpty() }.joinToString(" ")
+                .split(" ").filter { it.isNotEmpty() }
+                .joinToString(" ") { NUMBER_WORDS[it] ?: it } // recognisers write "high 5"
+
+        private val NUMBER_WORDS = mapOf(
+            "0" to "zero", "1" to "one", "2" to "two", "3" to "three", "4" to "four", "5" to "five",
+            "6" to "six", "7" to "seven", "8" to "eight", "9" to "nine", "10" to "ten",
+        )
 
         /** The dog button for a robodog trick name ("sit_down", "music", ...). */
         fun buttonForTrick(name: String): ButtonState? = when (name) {

@@ -33,6 +33,7 @@ fun main(args: Array<String>) {
     check(voice.wantsStop("shut up") && !voice.wantsStop("shut"), "stop on partial results")
     check(DogVoice.clean("Who\u2019s a good boy?") == "who's a good boy", "clean apostrophe")
     check(DogVoice.clean("Do push-ups!") == "do push ups", "clean hyphen")
+    check(voice.parse(DogVoice.clean("High 5!"))?.label == "greet", "clean digits")
     check(voice.parse(DogVoice.clean("Who\u2019s a good boy?"))?.label == "happy", "clean -> phrase")
     failures += deepLinkFailures()
     if (failures > 0) { println("$failures failures"); kotlin.system.exitProcess(1) }
