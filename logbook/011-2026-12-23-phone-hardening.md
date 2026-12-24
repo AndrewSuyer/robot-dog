@@ -37,6 +37,13 @@ The last part of the 2-hour block (20:13 to 21:07): make H36/H37 likely to work 
   - Now 0 moves with or without the wake word. Commands are unchanged (266/274, 0 unsafe).
   - H32 now mentions the wake word for chatty rooms. Phone push-to-talk is gated by the
     button anyway.
+- **Native voice text clean-up**, shared and tested in Swift and Kotlin. Phone recognisers
+  return free text, so it is normalised before matching:
+  - typographic apostrophes from iOS ("who’s" -> "who's");
+  - hyphens ("push-up" -> "push up");
+  - digits ("high 5" -> "high five").
+  With exact text, the chatter sentences only ever trigger a harmless wave. Walking needs
+  the command on its own; ADR 0006, the cheat sheet and both app READMEs say so.
 - `docs/phone-app.md`: how the phone app works, for learning. Also an updated screenshot,
   the server docstring, and Round 6 wording (one combined order for rounds 5 and 6).
 
