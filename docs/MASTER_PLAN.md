@@ -148,8 +148,9 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ✅ Phone app, web (ADR 0006): `web --phone [--https]`: touch UI, video, hold-to-talk voice
   through the laptop's recogniser, access key + QR, installable; ⏳ real phone (H36, H37)
 - 🔄 Native phone apps that drive the dog directly over Bluetooth: iPhone (`apps/ios`) and
-  Android (`apps/android`); protocol ports byte-exact vs Python ✅; ⏳ Mac build (H38),
-  Android phone (H39)
+  Android (`apps/android`); protocol ports byte-exact vs Python ✅; voice with the phone's
+  recogniser, same rules as Python (301 shared cases) ✅; "Open in the app" link ✅;
+  ⏳ Mac build (H38), Android phone (H39)
 
 ### Phase 6: Intelligence (G5)
 - 🔄 Room mapping: furniture drawn by hand on the bird's-eye map ✅; automatic obstacle
@@ -170,7 +171,8 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ⬜ On-dog camera (action cam over Wi-Fi if it has it, or a cheap ESP32-S3 camera board)
 - ⬜ ESP32 control-board replacement for true joint-level control and telemetry, only if
   BLE control is too limited
-- ✅ Voice commands: 137 phrases + routines, 97 % / 0 unsafe in the robot-voice sweep
+- ✅ Voice commands: 137 phrases + routines; robot-voice sweep 801/822 over 6 voices, 0 unsafe;
+  everyday chatter never moves the dog (`voice-check --chatter`)
   (`voice-check`); ⏳ real voices (H32, H37)
 - ⬜ LLM "brain" calling the high-level API as tools
 
