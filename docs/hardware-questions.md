@@ -25,8 +25,17 @@ What's new: you can drive the dog and watch its camera from your **phone**.
 Also about 140 voice phrases, including "guard" and "shake buttocks" (list:
 `docs/voice-commands.md`).
 
-**Order of value:** H36 > H37 > H38 > H39. H36 needs no dog to start: it works with the
-simulator.
+**Order for rounds 5 and 6 together:**
+1. **Answer H38 and H39 now.** Each is a yes/no question: do you have a Mac, and an Android
+   phone?
+2. **H27** (X3 as a webcam, 10 min): it unlocks everything camera-based.
+3. **H36** (phone app in the browser, 15 min). It starts with the simulator, so no dog is
+   needed.
+4. **H30** (demo show), then **H22** (speeds, tape measure).
+5. **H32 + H37** (voice from the laptop, then from the phone): do them together.
+6. **H31, H28, H29, H35** as time allows. **H33/H34** are the bonus rounds once H27 and H29
+   worked.
+7. H38/H39 building, only if you said yes.
 
 ## H36. The phone app in your browser (15 minutes)
 
@@ -146,7 +155,7 @@ What changed since round 4:
   walk-stop-walk-stop. Your recording showed exactly that. Now holding (or tapping) an arrow
   keeps the dog walking until you press Space or another arrow.
 - **Your new goal, voice commands: built.** `just voice-dog` listens to the laptop microphone
-  and understands about 40 phrases, including "sit", "pee" and "shut up". It runs offline.
+  and understands about 40 phrases (138 now, see round 6), including "sit", "pee" and "shut up". It runs offline.
   "Stop", "shut up" and "no" stop the dog before you've finished saying them.
 - **A demo: `robodog show`**, a 70-second narrated routine: lights, hello, a short walk,
   sit, dance, push-ups, bow.
@@ -275,7 +284,7 @@ Steps:
    just before you run it, as with the other tests.
 2. Speak normally from about 1 m from the laptop: "sit", "hello", "come here", "turn left",
    "shut up", "pee", "dance", "stop", and your new ones, "guard" and "shake buttocks". The
-   full list (about 140 phrases, such as "roll over", "good boy", "fetch", "play dead") is
+   full list (138 phrases, such as "roll over", "good boy", "fetch", "play dead") is
    in `docs/voice-commands.md`; try any you like.
 3. The terminal prints what it heard. Try each command a few times, then try from further
    away (2-3 m), and while the dog is playing music.
