@@ -415,12 +415,33 @@ def _attach_voice(session, args: argparse.Namespace):
 def _cmd_web(args: argparse.Namespace) -> int:
     from robodog.web.server import create_app, serve
 
-    if args.host not in ("127.0.0.1", "localhost"):
+    key = link = ssl = None
+    scheme = "https" if args.https else "http"
+    if args.phone or args.https:  # reachable from a phone on the Wi-Fi (robodog.web.phone)
+        from robodog.web import phone
+
+        if args.host == "127.0.0.1":
+            args.host = "0.0.0.0"
+        ip = phone.lan_ip()
+        key = phone.load_or_create_key()
+        if args.https:
+            ssl = tuple(str(p) for p in phone.ensure_cert(ip))
+        link = phone.phone_url(ip, args.port, key, args.https)
+    elif args.host not in ("127.0.0.1", "localhost"):
         print(f"WARNING: anyone on your network who can reach {args.host} can drive the dog.")
     if args.driver == "fengma" and args.pair:  # like the app's connect button, before serving
         asyncio.run(_pair_banner(_fengma(args)))
-    print(f"open http://{args.host}:{args.port}/ in a browser (Ctrl-C to quit; the dog stops)")
-    serve(create_app(lambda: _web_session(args)), host=args.host, port=args.port)
+    local = f"{scheme}://127.0.0.1:{args.port}/" + (f"?key={key}" if key else "")
+    print(f"open {local} in a browser (Ctrl-C to quit; the dog stops)")
+    if link:
+        print(f"\nOn your phone (same Wi-Fi), scan this or open {link}")
+        phone.print_qr(link)
+        if args.https:
+            print("The phone will warn that the connection isn't private (self-signed); that's")
+            print("expected on your own Wi-Fi: choose 'Show details' / 'Advanced', then continue.")
+        print(phone.FIREWALL_HINT.format(port=args.port))
+    app = create_app(lambda: _web_session(args), key=key, phone_link=link)
+    serve(app, host=args.host, port=args.port, ssl=ssl)
     return 0
 
 
@@ -863,6 +884,14 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--pair", action="store_true", help="real dog: send the pairing code first")
     s.add_argument("--no-record", action="store_true", help="real dog: don't record the session")
     s.add_argument("--voice", action="store_true", help="also obey voice commands (microphone)")
+    s.add_argument(
+        "--phone",
+        action="store_true",
+        help="also serve the phone app on the Wi-Fi (access key + QR)",
+    )
+    s.add_argument(
+        "--https", action="store_true", help="with --phone: HTTPS, needed for phone voice"
+    )
     s.add_argument("--wake", help="with --voice: require a wake word, e.g. --wake atlas")
     s.add_argument("--walls", help="X3 on the dog: wall markers JSON; the dog locates itself")
     s.add_argument("--x3-height", type=float, default=0.25, help="with --walls: lens height, m")

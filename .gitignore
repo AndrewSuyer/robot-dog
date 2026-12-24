@@ -24,3 +24,6 @@ models/vosk/
 *.MOV
 *.AVI
 *.mp4
+
+# phone access key + self-signed certificate (secrets)
+data/phone/

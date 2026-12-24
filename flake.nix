@@ -65,6 +65,7 @@
           ];
           audio = [
             espeak-ng # text-to-speech: makes spoken test phrases for the voice tests
+            nodejs # node --check: syntax tests for the web pages' JavaScript
           ];
           bluetooth = [
             bluez # bluetoothctl, btmon (HCI capture)

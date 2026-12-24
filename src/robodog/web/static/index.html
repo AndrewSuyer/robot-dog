@@ -87,6 +87,13 @@
       </div>
       <p class="hint" id="notice"></p>
     </div>
+    <div class="panel" id="phonebox" hidden>
+      <h2>On your phone</h2>
+      <p class="hint">Scan with the phone's camera (same Wi-Fi). Then "Add to Home Screen" to
+        use it like an app.</p>
+      <img id="phoneqr" alt="QR code for the phone app" style="width:180px;background:#fff;border-radius:8px">
+      <p class="hint" id="phonelink"></p>
+    </div>
   </div>
 </main>
 <script>
@@ -263,6 +270,12 @@ setInterval(() => {
 }, 2000);
 floorImg.onload = () => drawMap();
 connect();
+fetch("/phone-link").then((r) => r.json()).then(({url}) => {  // only with `web --phone`
+  if (!url) return;
+  $("phoneqr").src = "/qr.svg";
+  $("phonelink").textContent = url;
+  $("phonebox").hidden = false;
+}).catch(() => {});
 </script>
 </body>
 </html>

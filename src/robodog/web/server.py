@@ -6,8 +6,13 @@ Protocol on `/ws` (JSON):
   `{"type": "trick", "name": "dance"}`, `{"type": "goto", "x": 1.2, "y": 0.8}`
 - server → browser: `{"type": "world", ...}` once, then `{"type": "state", ...}` at 10 Hz.
 
+`/ws/audio` (phone voice): binary frames of 16 kHz mono 16-bit PCM while the talk button is
+held, then the text "end". The laptop's offline recogniser turns it into the same commands as
+`robodog voice` (robodog.voice.run), including stop-on-partial-result.
+
 Safety: when the last browser disconnects, the dog is told to Stop. The server binds to
-127.0.0.1 by default, so only this laptop can drive the dog.
+127.0.0.1 by default, so only this laptop can drive the dog. With `--phone` it listens on the
+Wi-Fi too, and every page, stream and socket then needs the access key (robodog.web.phone).
 """
 
 from __future__ import annotations
@@ -19,18 +24,37 @@ from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from importlib import resources
 
-from fastapi import FastAPI, WebSocket, WebSocketDisconnect
-from fastapi.responses import HTMLResponse, Response, StreamingResponse
+from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
+from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
 
 from robodog.dog.commands import Motion, Trick
+from robodog.web.phone import COOKIE, qr_svg
 from robodog.web.session import RobotSession
 
 log = logging.getLogger(__name__)
 STATE_PERIOD = 0.1
 
 
-def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
+OPEN_PATHS = {"/manifest.webmanifest", "/sw.js", "/icon-192.png", "/icon-512.png"}  # no secrets
+DENIED = """<!doctype html><meta name=viewport content="width=device-width">
+<body style="font:18px system-ui;padding:2em;background:#111;color:#eee">
+<h2>robodog: access key needed</h2><p>Scan the QR code on the laptop again
+(it's printed in the terminal and shown on the laptop's dashboard).</p>"""
+
+
+def _static(name: str) -> bytes:
+    return resources.files("robodog.web").joinpath(f"static/{name}").read_bytes()
+
+
+def create_app(
+    make_session: Callable[[], RobotSession], key: str | None = None, phone_link: str | None = None
+) -> FastAPI:
+    """`key`: require this access key (query `?key=` once, then a cookie) everywhere.
+    `phone_link`: the URL the QR code on the dashboard should open."""
     clients: set[WebSocket] = set()
+
+    def allowed(query_key: str | None, cookie_key: str | None) -> bool:
+        return key is None or key in (query_key, cookie_key)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -44,6 +68,46 @@ def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
 
     app = FastAPI(title="robodog", lifespan=lifespan)
     app.state.closing = asyncio.Event()  # set on Ctrl-C: streams end, sockets close
+
+    @app.middleware("http")
+    async def check_key(request: Request, call_next):
+        if request.url.path in OPEN_PATHS:
+            return await call_next(request)
+        query_key = request.query_params.get("key")
+        if not allowed(query_key, request.cookies.get(COOKIE)):
+            return HTMLResponse(DENIED, status_code=403)
+        response = await call_next(request)
+        if key is not None and query_key == key:  # remember it: home-screen app, video, ws
+            response.set_cookie(COOKIE, key, max_age=10 * 365 * 86400, samesite="strict")
+        return response
+
+    @app.get("/phone", response_class=HTMLResponse)
+    async def phone_page() -> str:
+        return _static("phone.html").decode()
+
+    @app.get("/manifest.webmanifest")
+    async def manifest() -> Response:
+        return Response(_static("manifest.webmanifest"), media_type="application/manifest+json")
+
+    @app.get("/sw.js")
+    async def service_worker() -> Response:
+        return Response(_static("sw.js"), media_type="text/javascript")
+
+    @app.get("/icon-{size}.png")
+    async def icon(size: int) -> Response:
+        if size not in (192, 512):
+            return Response(status_code=404)
+        return Response(_static(f"icon-{size}.png"), media_type="image/png")
+
+    @app.get("/qr.svg")
+    async def qr() -> Response:
+        if phone_link is None:
+            return Response(status_code=404)
+        return Response(qr_svg(phone_link), media_type="image/svg+xml")
+
+    @app.get("/phone-link")
+    async def phone_link_json() -> JSONResponse:
+        return JSONResponse({"url": phone_link})
 
     @app.get("/", response_class=HTMLResponse)
     async def index() -> str:
@@ -100,8 +164,26 @@ def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
         else:
             raise ValueError(f"unknown message type {kind!r}")
 
+    @app.websocket("/ws/audio")
+    async def ws_audio(websocket: WebSocket) -> None:
+        """Push-to-talk from the phone: PCM in, dog commands out (robodog.voice.run)."""
+        if not allowed(websocket.query_params.get("key"), websocket.cookies.get(COOKIE)):
+            await websocket.close(code=4403)
+            return
+        session: RobotSession = app.state.session
+        await websocket.accept()
+        try:
+            await session.hear_audio(websocket)
+        except FileNotFoundError as e:  # no speech model yet
+            await websocket.send_json({"type": "error", "message": str(e)})
+        except (WebSocketDisconnect, RuntimeError):
+            pass
+
     @app.websocket("/ws")
     async def ws(websocket: WebSocket) -> None:
+        if not allowed(websocket.query_params.get("key"), websocket.cookies.get(COOKIE)):
+            await websocket.close(code=4403)
+            return
         session: RobotSession = app.state.session
         await websocket.accept()
         clients.add(websocket)
@@ -141,7 +223,9 @@ def create_app(make_session: Callable[[], RobotSession]) -> FastAPI:
     return app
 
 
-def serve(app: FastAPI, host: str = "127.0.0.1", port: int = 8000) -> None:
+def serve(
+    app: FastAPI, host: str = "127.0.0.1", port: int = 8000, ssl: tuple[str, str] | None = None
+) -> None:
     """Run the dashboard. Ctrl-C stops the dog at once, then exits within ~1 s.
 
     uvicorn normally waits for open connections before shutting down, and the video stream
@@ -159,7 +243,14 @@ def serve(app: FastAPI, host: str = "127.0.0.1", port: int = 8000) -> None:
             app.state.closing.set()
             super().handle_exit(sig, frame)
 
+    certfile, keyfile = ssl if ssl else (None, None)
     config = uvicorn.Config(
-        app, host=host, port=port, log_level="warning", timeout_graceful_shutdown=1
+        app,
+        host=host,
+        port=port,
+        log_level="warning",
+        timeout_graceful_shutdown=1,
+        ssl_certfile=certfile,
+        ssl_keyfile=keyfile,
     )
     _StopFirstServer(config).run()

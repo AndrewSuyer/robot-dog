@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<!-- The phone app (ADR 0006): a page served by the laptop, which holds the Bluetooth link to
+     the dog and the camera. Add it to the home screen to use it like an app. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#14161a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="robodog">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>robodog</title>
+<style>
+  :root { --bg: #14161a; --panel: #1f2329; --line: #2e333b; --text: #e8eaed; --dim: #9aa0a6;
+          --accent: #e07a3a; --stop: #d93025; --ok: #34a853; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; background: var(--bg); color: var(--text);
+               font: 15px/1.3 system-ui, -apple-system, sans-serif; }
+  body { padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+         env(safe-area-inset-left); user-select: none; -webkit-user-select: none; }
+  header { display: flex; align-items: center; gap: .5em; padding: .5em .8em; }
+  header b { font-size: 17px; }
+  #dot { width: .7em; height: .7em; border-radius: 50%; background: var(--stop); }
+  #dot.on { background: var(--ok); }
+  #status { color: var(--dim); margin-left: auto; font-size: 13px; text-align: right; }
+  main { display: grid; gap: .6em; padding: 0 .6em .8em; }
+  @media (orientation: landscape) and (min-width: 600px) {
+    main { grid-template-columns: 1.4fr 1fr; align-items: start; }
+    #left { position: sticky; top: .5em; }
+  }
+  #videobox { position: relative; background: #000; border-radius: 12px; overflow: hidden;
+              aspect-ratio: 4 / 3; touch-action: none; }
+  #video { width: 100%; height: 100%; object-fit: contain; display: block; }
+  #novideo { position: absolute; inset: 0; display: grid; place-items: center; color: var(--dim);
+             text-align: center; padding: 1em; }
+  #lookhint { position: absolute; top: .5em; left: .5em; background: #000a; padding: .2em .5em;
+              border-radius: 6px; font-size: 12px; color: var(--dim); }
+  #bubble { position: absolute; left: .5em; right: .5em; bottom: .5em; background: #000b;
+            padding: .4em .6em; border-radius: 8px; font-size: 14px; min-height: 1.4em; }
+  #bubble:empty { display: none; }
+  button { font: inherit; color: var(--text); background: var(--panel); border: 1px solid var(--line);
+           border-radius: 12px; padding: .7em .4em; touch-action: manipulation; }
+  button:active, button.held { background: var(--accent); border-color: var(--accent); color: #fff; }
+  #stop { width: 100%; background: var(--stop); border-color: var(--stop); font-size: 22px;
+          font-weight: 700; padding: .55em; letter-spacing: .05em; }
+  #pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: .45em; }
+  #pad button { font-size: 26px; padding: .45em 0; touch-action: none; }
+  #pad .blank { visibility: hidden; }
+  #talkrow { display: grid; grid-template-columns: 1fr auto; gap: .5em; align-items: center; }
+  #talk { font-size: 18px; padding: .8em; touch-action: none; }
+  #talk.held { background: var(--ok); border-color: var(--ok); }
+  #voicehelp { color: var(--dim); font-size: 12px; max-width: 9em; }
+  h3 { margin: .6em 0 .3em; font-size: 13px; color: var(--dim); text-transform: uppercase;
+       letter-spacing: .06em; }
+  #tricks { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4em; }
+  #tricks button { font-size: 14px; padding: .65em .2em; }
+  #map { width: 100%; max-width: 420px; display: block; margin: 0 auto; background: var(--panel);
+         border-radius: 12px; touch-action: manipulation; }
+  #mapbox[hidden] { display: none; }
+  footer { color: var(--dim); font-size: 12px; padding: .5em .8em 1.5em; }
+  footer a { color: var(--dim); }
+</style>
+</head>
+<body>
+<header><span id="dot"></span><b>robodog</b><span id="status">connecting…</span></header>
+<main>
+  <div id="left">
+    <div id="videobox">
+      <img id="video" alt="" draggable="false">
+      <div id="novideo" hidden>No camera on the laptop.<br>Start it with <code>--camera</code>.</div>
+      <div id="lookhint" hidden>drag to look around · pinch to zoom</div>
+      <div id="bubble"></div>
+    </div>
+  </div>
+  <div id="right">
+    <button id="stop">STOP</button>
+    <h3>Drive (hold)</h3>
+    <div id="pad">
+      <span class="blank"></span><button data-m="forward" aria-label="forward">▲</button><span class="blank"></span>
+      <button data-m="turn_left" aria-label="turn left">↺</button>
+      <button data-m="backward" aria-label="backward">▼</button>
+      <button data-m="turn_right" aria-label="turn right">↻</button>
+    </div>
+    <h3>Voice</h3>
+    <div id="talkrow">
+      <button id="talk">🎤 Hold to talk</button>
+      <span id="voicehelp">e.g. “sit”, “good boy”, “shake buttocks”</span>
+    </div>
+    <h3>Tricks</h3>
+    <div id="tricks"></div>
+    <div id="mapbox" hidden>
+      <h3>Map: tap to send the dog</h3>
+      <canvas id="map" width="600" height="600"></canvas>
+    </div>
+  </div>
+</main>
+<footer><a href="/">Full dashboard</a> · Add this page to your home screen to use it like an app.</footer>
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const proto = location.protocol === "https:" ? "wss:" : "ws:";
+let ws = null, world = null, state = null;
+
+// ---------------------------------------------------------------- connection + state
+function connect() {
+  ws = new WebSocket(`${proto}//${location.host}/ws`);
+  ws.onopen = () => { $("dot").classList.add("on"); };
+  ws.onclose = () => { $("dot").classList.remove("on"); $("status").textContent = "reconnecting…"; setTimeout(connect, 1000); };
+  ws.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.type === "world") { world = m; buildTricks(m.tricks); }
+    else if (m.type === "state") { state = m; if (world) world.obstacles = m.obstacles; render(); }
+    else if (m.type === "error") { say(`⚠ ${m.message}`); }
+  };
+}
+function send(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); }
+let bubbleTimer = null;
+function say(text) {
+  $("bubble").textContent = text;
+  clearTimeout(bubbleTimer);
+  bubbleTimer = setTimeout(() => { $("bubble").textContent = ""; }, 5000);
+}
+let lastNotice = "";
+function render() {
+  const nav = state.nav && state.nav !== "idle" ? ` · ${state.nav_message || state.nav}` : "";
+  $("status").textContent = `${state.driver} · ${state.motion.replace("_", " ")}${nav}`;
+  $("novideo").hidden = state.has_camera;
+  $("video").hidden = !state.has_camera;
+  $("lookhint").hidden = !(state.view && state.view.adjustable);
+  $("mapbox").hidden = !state.can_navigate;
+  if (state.notice && state.notice !== lastNotice) { lastNotice = state.notice; say(state.notice); }
+  if (state.can_navigate) drawMap();
+}
+
+// ---------------------------------------------------------------- video (MJPEG, restarts if it drops)
+function startVideo() { $("video").src = `/video.mjpg?t=${Date.now()}`; }
+$("video").onerror = () => setTimeout(startVideo, 1500);
+$("video").onload = () => {  // fit the box to the video's real shape (360° views, 16:9, ...)
+  const v = $("video");
+  if (v.naturalWidth && v.naturalHeight) $("videobox").style.aspectRatio = `${v.naturalWidth} / ${v.naturalHeight}`;
+};
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) { $("video").src = ""; stopDriving(); } else startVideo();
+});
+
+// ---------------------------------------------------------------- driving: hold a button
+let held = null;
+function startDriving(motion, el) { held = motion; el.classList.add("held"); send({type: "drive", motion}); if (navigator.vibrate) navigator.vibrate(15); }
+function stopDriving() {
+  if (!held) return;
+  held = null;
+  document.querySelectorAll("#pad button.held").forEach((b) => b.classList.remove("held"));
+  send({type: "stop"});
+}
+setInterval(() => { if (held) send({type: "drive", motion: held}); }, 150);  // the deadman needs repeats
+document.querySelectorAll("#pad button").forEach((b) => {
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); startDriving(b.dataset.m, b); });
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, stopDriving);
+  b.addEventListener("contextmenu", (e) => e.preventDefault());
+});
+$("stop").addEventListener("pointerdown", (e) => { e.preventDefault(); held = null; send({type: "stop"}); if (navigator.vibrate) navigator.vibrate([30, 30, 30]); });
+window.addEventListener("blur", stopDriving);
+
+// ---------------------------------------------------------------- tricks
+const NICE = {sit_down: "sit", get_down: "lie down", push_up: "push-up", kungfu: "kung fu", coquetry: "roll over", blessing: "beg", urinate: "pee", ai: "talk"};
+function buildTricks(tricks) {
+  const box = $("tricks");
+  box.innerHTML = "";
+  const show = document.createElement("button");
+  show.textContent = "★ show off";
+  show.onclick = () => send({type: "show", walk: false});
+  box.appendChild(show);
+  for (const t of tricks) {
+    const b = document.createElement("button");
+    b.textContent = NICE[t] || t.replace("_", " ");
+    b.onclick = () => send({type: "trick", name: t});
+    box.appendChild(b);
+  }
+}
+
+// ---------------------------------------------------------------- 360° look-around: drag + pinch on the video
+const pointers = new Map();
+let look = null, lookTimer = null;
+function sendView() {
+  if (lookTimer) return;
+  lookTimer = setTimeout(() => { lookTimer = null; send({type: "view", ...look}); }, 100);
+}
+$("videobox").addEventListener("pointerdown", (e) => {
+  if (!(state && state.view && state.view.adjustable)) return;
+  $("videobox").setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  look = {yaw: state.view.yaw, pitch: state.view.pitch, fov: state.view.fov};
+});
+$("videobox").addEventListener("pointermove", (e) => {
+  if (!look || !pointers.has(e.pointerId)) return;
+  const prev = pointers.get(e.pointerId);
+  const w = $("videobox").clientWidth;
+  if (pointers.size === 1) {  // drag: move the view like a 360° photo viewer
+    look.yaw = ((look.yaw - (e.clientX - prev.x) / w * look.fov) % 360 + 540) % 360 - 180;
+    look.pitch = Math.max(-90, Math.min(90, look.pitch + (e.clientY - prev.y) / w * look.fov));
+  } else if (pointers.size === 2) {  // pinch: zoom
+    const [a, b] = [...pointers.entries()];
+    const other = a[0] === e.pointerId ? b[1] : a[1];
+    const before = Math.hypot(prev.x - other.x, prev.y - other.y);
+    const after = Math.hypot(e.clientX - other.x, e.clientY - other.y);
+    if (before > 10) look.fov = Math.max(40, Math.min(150, look.fov * before / after));
+  }
+  pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
+  sendView();
+});
+for (const ev of ["pointerup", "pointercancel"]) $("videobox").addEventListener(ev, (e) => {
+  pointers.delete(e.pointerId);
+  if (!pointers.size) look = null;
+});
+
+// ---------------------------------------------------------------- voice: hold to talk
+// The phone records, the laptop recognises (offline, the same phrases and safety rules as
+// `robodog voice`). Phone browsers only allow the microphone on https pages.
+let talk = null;
+async function startTalking() {
+  if (!window.isSecureContext || !navigator.mediaDevices) {
+    say("Voice needs the https link: start the laptop with  robodog web --phone --https");
+    return;
+  }
+  $("talk").classList.add("held");
+  const sock = new WebSocket(`${proto}//${location.host}/ws/audio`);
+  sock.binaryType = "arraybuffer";
+  const t = talk = {sock, stream: null, ctx: null, queue: [], open: false};
+  sock.onopen = () => { t.open = true; for (const q of t.queue) sock.send(q); t.queue = []; };
+  sock.onmessage = (ev) => {
+    const m = JSON.parse(ev.data);
+    if (m.type === "heard" && m.text) say(`🎤 “${m.text}”${m.final ? "" : " …"}`);
+    if (m.type === "error") say(`⚠ ${m.message}`);
+  };
+  try {
+    t.stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true}});
+  } catch (err) { say(`Microphone blocked: ${err.message}`); stopTalking(); return; }
+  if (talk !== t) { t.stream.getTracks().forEach((tr) => tr.stop()); return; }  // released already
+  t.ctx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = t.ctx.createMediaStreamSource(t.stream);
+  const proc = t.ctx.createScriptProcessor(4096, 1, 1);
+  const ratio = t.ctx.sampleRate / 16000;
+  proc.onaudioprocess = (ev) => {  // downsample to 16 kHz, 16-bit
+    const input = ev.inputBuffer.getChannelData(0);
+    const out = new Int16Array(Math.floor(input.length / ratio));
+    for (let i = 0; i < out.length; i++) {
+      let sum = 0, n = 0;
+      for (let j = Math.floor(i * ratio); j < Math.floor((i + 1) * ratio); j++) { sum += input[j]; n++; }
+      out[i] = Math.max(-1, Math.min(1, sum / Math.max(1, n))) * 32767;
+    }
+    if (t.open) sock.send(out.buffer); else t.queue.push(out.buffer);
+  };
+  src.connect(proc); proc.connect(t.ctx.destination);
+  t.proc = proc;
+}
+function stopTalking() {
+  const t = talk;
+  talk = null;
+  $("talk").classList.remove("held");
+  if (!t) return;
+  if (t.proc) t.proc.onaudioprocess = null;
+  if (t.stream) t.stream.getTracks().forEach((tr) => tr.stop());
+  if (t.ctx) t.ctx.close();
+  const finish = () => { t.sock.send("end"); setTimeout(() => t.sock.close(), 3000); };
+  if (t.open) finish(); else t.sock.onopen = finish;
+}
+$("talk").addEventListener("pointerdown", (e) => { e.preventDefault(); $("talk").setPointerCapture(e.pointerId); startTalking(); });
+for (const ev of ["pointerup", "pointercancel"]) $("talk").addEventListener(ev, stopTalking);
+$("talk").addEventListener("contextmenu", (e) => e.preventDefault());
+
+// ---------------------------------------------------------------- map: tap to go
+function geom() {
+  const c = $("map"), pad = 20;
+  const s = Math.min((c.width - 2 * pad) / world.width, (c.height - 2 * pad) / world.height);
+  return {s, ox: pad, oy: c.height - pad};
+}
+function toPx(g, x, y) { return [g.ox + x * g.s, g.oy - y * g.s]; }
+function drawMap() {
+  const c = $("map"), ctx = c.getContext("2d"), g = geom();
+  ctx.clearRect(0, 0, c.width, c.height);
+  ctx.strokeStyle = "#3a404a"; ctx.lineWidth = 2;
+  const [x0, y0] = toPx(g, 0, world.height);
+  ctx.strokeRect(x0, y0, world.width * g.s, world.height * g.s);
+  for (const o of world.obstacles) {
+    ctx.fillStyle = o.learned ? "rgba(214,160,30,.85)" : "rgba(200,102,47,.8)";
+    if (o.type === "box") { const [a, b] = toPx(g, o.x0, o.y1); ctx.fillRect(a, b, (o.x1 - o.x0) * g.s, (o.y1 - o.y0) * g.s); }
+    else { const [a, b] = toPx(g, o.x, o.y); ctx.beginPath(); ctx.arc(a, b, o.r * g.s, 0, 2 * Math.PI); ctx.fill(); }
+  }
+  if (state.route && state.route.length && state.tracked) {
+    ctx.setLineDash([8, 8]); ctx.strokeStyle = "#8ab4f8"; ctx.beginPath();
+    ctx.moveTo(...toPx(g, state.tracked.x, state.tracked.y));
+    for (const [x, y] of state.route) ctx.lineTo(...toPx(g, x, y));
+    ctx.stroke(); ctx.setLineDash([]);
+  }
+  const p = state.tracked;
+  if (p) {
+    const [a, b] = toPx(g, p.x, p.y);
+    ctx.fillStyle = "#e040fb"; ctx.beginPath(); ctx.arc(a, b, 10, 0, 2 * Math.PI); ctx.fill();
+    ctx.strokeStyle = "#e040fb"; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(a, b);
+    ctx.lineTo(a + 24 * Math.cos(p.heading), b - 24 * Math.sin(p.heading)); ctx.stroke();
+  }
+}
+$("map").addEventListener("click", (e) => {
+  const c = $("map"), r = c.getBoundingClientRect(), g = geom();
+  const px = (e.clientX - r.left) * c.width / r.width, py = (e.clientY - r.top) * c.height / r.height;
+  const x = (px - g.ox) / g.s, y = (g.oy - py) / g.s;
+  if (x >= 0 && y >= 0 && x <= world.width && y <= world.height) { send({type: "goto", x, y}); say(`going to (${x.toFixed(2)}, ${y.toFixed(2)})`); }
+});
+
+// ---------------------------------------------------------------- go
+if ("serviceWorker" in navigator && window.isSecureContext) navigator.serviceWorker.register("/sw.js").catch(() => {});
+connect();
+startVideo();
+</script>
+</body>
+</html>

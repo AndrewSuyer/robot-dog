@@ -1,0 +1,141 @@
+"""The phone app: access key, app files, QR code, certificate, voice over /ws/audio."""
+
+import ipaddress
+import shutil
+import subprocess
+import time
+
+import pytest
+from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
+
+from robodog.voice.listen import DEFAULT_MODEL
+from robodog.web import phone
+from robodog.web.server import create_app
+from robodog.web.session import sim_session
+
+
+def make():
+    return sim_session(fps=10, size=(320, 240))
+
+
+def test_everything_needs_the_key_except_the_app_shell():
+    with TestClient(create_app(make, key="secret")) as c:
+        assert c.get("/phone").status_code == 403
+        assert "access key needed" in c.get("/").text
+        for path in ("/manifest.webmanifest", "/sw.js", "/icon-192.png", "/icon-512.png"):
+            assert c.get(path).status_code == 200, path  # the browser fetches these without it
+        with pytest.raises(WebSocketDisconnect), c.websocket_connect("/ws") as ws:
+            ws.receive_json()
+
+        page = c.get("/phone?key=secret")  # the QR code's link: remembered in a cookie
+        assert page.status_code == 200 and 'rel="manifest"' in page.text
+        assert c.cookies.get(phone.COOKIE) == "secret"
+        assert c.get("/frame.jpg").status_code in (200, 503)  # cookie is enough now
+        with c.websocket_connect("/ws") as ws:
+            assert ws.receive_json()["type"] == "world"
+
+
+def test_no_key_means_open_like_before():
+    with TestClient(create_app(make)) as c:
+        assert c.get("/phone").status_code == 200
+        assert c.get("/qr.svg").status_code == 404  # no phone link without --phone
+
+
+def test_dashboard_qr_code_opens_the_phone_link():
+    link = "http://192.168.1.20:8000/phone?key=abc"
+    with TestClient(create_app(make, key="abc", phone_link=link)) as c:
+        c.get("/?key=abc")
+        svg = c.get("/qr.svg")
+        assert svg.status_code == 200 and svg.text.lstrip().startswith("<")
+        assert c.get("/phone-link").json() == {"url": link}
+
+
+def test_key_is_kept_between_runs(tmp_path):
+    k = phone.load_or_create_key(tmp_path)
+    assert len(k) >= 12 and phone.load_or_create_key(tmp_path) == k
+    assert (tmp_path / "key.txt").stat().st_mode & 0o077 == 0  # only the owner can read it
+
+
+def test_self_signed_certificate_names_the_laptop_address(tmp_path):
+    from cryptography import x509
+
+    cert, key = phone.ensure_cert("192.168.1.20", tmp_path)
+    first = cert.read_bytes()
+    san = x509.load_pem_x509_certificate(first).extensions.get_extension_for_class(
+        x509.SubjectAlternativeName
+    )
+    assert ipaddress.ip_address("192.168.1.20") in san.value.get_values_for_type(x509.IPAddress)
+    assert phone.ensure_cert("192.168.1.20", tmp_path)[0].read_bytes() == first  # reused
+    phone.ensure_cert("10.0.0.7", tmp_path)  # the laptop moved networks: made again
+    assert cert.read_bytes() != first
+    assert key.stat().st_mode & 0o077 == 0
+
+
+def test_phone_url_and_lan_ip():
+    assert phone.phone_url("10.0.0.2", 8000, "k", https=True) == "https://10.0.0.2:8000/phone?key=k"
+    ipaddress.ip_address(phone.lan_ip())  # a valid address, whatever the network
+
+
+def test_web_cli_phone_flags():
+    from robodog.cli import build_parser
+
+    a = build_parser().parse_args(["web", "--phone", "--https"])
+    assert a.phone and a.https and a.host == "127.0.0.1"  # becomes 0.0.0.0 when serving
+
+
+def _pcm(text: str, tmp_path) -> bytes:
+    from robodog.tools.voice_check import speak
+
+    wav = speak(text, "en-us", 150, tmp_path)
+    import wave
+
+    with wave.open(str(wav)) as w:
+        return w.readframes(w.getnframes())
+
+
+@pytest.mark.skipif(
+    not DEFAULT_MODEL.is_dir() or not shutil.which("espeak-ng") or not shutil.which("ffmpeg"),
+    reason="needs `just voice-model`, espeak-ng and ffmpeg",
+)
+def test_phone_push_to_talk_drives_the_dog_and_routines_outlive_the_button(tmp_path):
+    with TestClient(create_app(make)) as c:
+        issued = []
+        c.app.state.session.dog.add_listener(issued.append)
+
+        def talk(text: str) -> list[dict]:
+            replies = []
+            with c.websocket_connect("/ws/audio") as ws:
+                pcm = _pcm(text, tmp_path)
+                for i in range(0, len(pcm), 3200):  # 0.1 s blocks, like the phone
+                    ws.send_bytes(pcm[i : i + 3200])
+                ws.send_text("end")
+                while True:
+                    m = ws.receive_json()
+                    replies.append(m)
+                    if m.get("final"):
+                        return replies
+
+        assert any(r.get("text") == "sit" for r in talk("sit"))
+        deadline = time.monotonic() + 3
+        while not any(getattr(x.kind, "value", "") == "sit_down" for x in issued):
+            assert time.monotonic() < deadline, issued
+            time.sleep(0.05)
+
+        talk("good boy")  # a routine: wiggle, then wave
+        time.sleep(1.0)  # the button is long released...
+        turns = [x for x in issued if x.source == "voice" and "turn" in str(x.kind)]
+        assert len(turns) >= 2  # ...and the routine kept going
+
+
+@pytest.mark.parametrize("page", ["phone.html", "index.html"])
+def test_page_scripts_are_valid_javascript(tmp_path, page):
+    node = shutil.which("node")
+    if node is None:
+        pytest.skip("node not in this shell")
+    from importlib import resources
+
+    html = resources.files("robodog.web").joinpath(f"static/{page}").read_text()
+    js = html.split("<script>")[1].split("</script>")[0]
+    (tmp_path / "page.js").write_text(js)
+    subprocess.run([node, "--check", str(tmp_path / "page.js")], check=True)

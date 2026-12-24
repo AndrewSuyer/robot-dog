@@ -92,6 +92,9 @@ class RobotSession:
         self.recorder = None  # SessionRecorder: commands + tracked poses, for later analysis
         self._rec_at = -1e9
         self.voice = None  # (callable -> AsyncIterator[Heard], wake word or None)
+        self._phone_heard: asyncio.Queue | None = None  # phone push-to-talk -> one voice runner
+        self._phone_rec = None  # the recogniser for phone audio, loaded on first use
+        self._phone_lock = asyncio.Lock()
         self.learned: list[Box] = []  # obstacles found by bumping into them
         self.dog.add_listener(self._on_command)
 
@@ -181,6 +184,53 @@ class RobotSession:
         )
         self.camera.view = view
         self.camera.reframer = Reframer(view, self.camera.reframer.layout)
+
+    async def hear_audio(self, websocket) -> None:
+        """One push-to-talk from the phone: 16 kHz mono PCM frames, then the text "end".
+
+        Results go to a single long-lived voice runner, so a routine started by one press
+        ("shake buttocks") keeps going after the button is released, and the next command
+        (above all "stop") cancels it, exactly as with the laptop microphone.
+        """
+        from robodog.voice.commands import grammar
+        from robodog.voice.listen import Recognizer
+
+        wake = self.voice[1] if self.voice else None
+        if self._phone_rec is None:
+            self._phone_rec = await asyncio.to_thread(Recognizer, phrases=grammar(wake))
+        if self._phone_heard is None:
+            self._phone_heard = asyncio.Queue()
+            queue = self._phone_heard
+
+            async def heard():
+                while True:
+                    yield await queue.get()
+
+            self.start_voice(heard(), wake)
+        rec, queue = self._phone_rec, self._phone_heard
+        async with self._phone_lock:  # one speaker at a time
+            while True:
+                msg = await websocket.receive()
+                if msg["type"] == "websocket.disconnect":
+                    h = rec.flush()
+                    if h is not None:
+                        await queue.put(h)
+                    return
+                if msg.get("bytes"):
+                    h = await asyncio.to_thread(rec.feed, msg["bytes"])
+                elif msg.get("text") == "end":
+                    h = rec.flush()
+                    if h is not None:
+                        await queue.put(h)
+                    await websocket.send_json(
+                        {"type": "heard", "text": h.text if h else "", "final": True}
+                    )
+                    return
+                else:
+                    continue
+                if h is not None:
+                    await queue.put(h)
+                    await websocket.send_json({"type": "heard", "text": h.text, "final": h.final})
 
     def start_voice(self, heard, wake: str | None = None) -> None:
         """Voice commands while the dashboard runs (robodog.voice). Heard text shows as a notice.
