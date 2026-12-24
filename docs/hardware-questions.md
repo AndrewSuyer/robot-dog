@@ -162,8 +162,9 @@ What changed since round 4:
   walk-stop-walk-stop. Your recording showed exactly that. Now holding (or tapping) an arrow
   keeps the dog walking until you press Space or another arrow.
 - **Your new goal, voice commands: built.** `just voice-dog` listens to the laptop microphone
-  and understands about 40 phrases (138 now, see round 6), including "sit", "pee" and "shut up". It runs offline.
-  "Stop", "shut up" and "no" stop the dog before you've finished saying them.
+  and understands about 40 phrases (137 now, see round 6), including "sit", "pee" and
+  "shut up". It runs offline. "Stop", "shut up" and "no" stop the dog before you've finished
+  saying them.
 - **A demo: `robodog show`**, a 70-second narrated routine: lights, hello, a short walk,
   sit, dance, push-ups, bow.
 - **Leg poses:** your H24 test showed they do nothing on this dog. Digging further, the leg
