@@ -22,6 +22,9 @@ The last part of the 2-hour block (20:13 to 21:07): make H36/H37 likely to work 
   - **iOS:** a cancelled voice walk sent a late Stop that could override the *next* command.
     Python awaits the cancelled routine first, and Android guards each step, so only iOS had
     it. iOS voice is now also cancelled when the app leaves the screen.
+  - **Phone + wake word:** with `web --voice --wake atlas`, the phone's push-to-talk also
+    demanded "atlas", so a plain "sit" did nothing. The button is the wake word now (the
+    test fails on the old code).
   - **Android:** pressing talk cancelled a running routine before anything was said. It now
     waits for an understood command, like the other two.
 - **`voice-check --more`** adds four harder robot voices (faster, higher, Scottish). It found
@@ -50,7 +53,7 @@ The last part of the 2-hour block (20:13 to 21:07): make H36/H37 likely to work 
 ## Final checks (20:55)
 - Voice sweep over all 6 robot voices: 801/822 understood, 0 unsafe; chatter: 0 moves.
 - Swift and Kotlin agree with Python on all 301 shared voice cases and all 12 protocol
-  vectors. 351 Python tests pass; lint clean.
+  vectors. 352 Python tests pass; lint clean.
 - The phone page ran end to end in Chromium through the LAN address, over https (fake
   microphone: "sit" made the sim dog sit) and over plain http.
 
