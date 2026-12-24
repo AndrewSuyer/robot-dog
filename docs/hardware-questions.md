@@ -96,7 +96,8 @@ Steps:
 If on the iPhone the page loads but the dot top-left stays red, or the buttons do nothing,
 iOS is refusing the laptop's certificate for live connections. Trust it once:
 1. In Safari open `https://<laptop address>:8000/robodog.crt` (the same address as the QR
-   link, ending in `/robodog.crt`) → **Allow** (downloads a profile).
+   link, ending in `/robodog.crt`; the laptop's dashboard at http://127.0.0.1:8000 shows it
+   under "On your phone") → **Allow** (downloads a profile).
 2. Settings → **Profile Downloaded** → Install (enter the passcode).
 3. Settings → General → About → **Certificate Trust Settings** → switch on **robodog**.
 4. Reload the page.
