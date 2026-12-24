@@ -95,7 +95,10 @@ PHRASES: dict[str, VoiceAction] = {
         "wait",
         "leave it",
         "drop it",
+        "stand still",
     ),
+    # (not "stand up": "up" alone then swallows "back up"; not "do a trick": "do a" then
+    # turns "who's a good boy" into "do a good boy". `robodog voice-check` found both.)
     # sitting and lying
     # (not "take a seat": the recogniser then hears "sit" as "seat")
     **_many(_t(Trick.SIT_DOWN), "sit", "sit down"),
@@ -110,6 +113,10 @@ PHRASES: dict[str, VoiceAction] = {
         "sleep",
         "bed time",
         "go to bed",
+        "good night",
+        "take a nap",
+        "rest",
+        "relax",
         "bad boy",
         "bad girl",
     ),
@@ -136,7 +143,10 @@ PHRASES: dict[str, VoiceAction] = {
         "give me your paw",
         "give me paw",
         "high five",
+        "give me five",
         "good morning",
+        "goodbye",
+        "bye bye",
     ),
     # fun
     **_many(_t(Trick.DANCE), "dance", "boogie"),
@@ -149,12 +159,14 @@ PHRASES: dict[str, VoiceAction] = {
         "patrol",
         "guard",
         "keep watch",
+        "protect",
         "go for a walk",
     ),
-    **_many(_t(Trick.COQUETRY), "roll over", "belly rub", "act cute", "be cute"),
+    **_many(_t(Trick.COQUETRY), "roll over", "belly rub", "act cute", "be cute", "give me a kiss"),
     **_many(
         _t(Trick.BLESSING),
         "beg",
+        "sit pretty",
         "say please",
         "pretty please",
         "pray",
@@ -183,6 +195,7 @@ PHRASES: dict[str, VoiceAction] = {
         "good girl",
         "who's a good boy",
         "well done",
+        "celebrate",
     ),
     **_many(_r("fetch"), "fetch", "go fetch"),
     # walking (short, so a misheard word can't send the dog far)
@@ -198,12 +211,13 @@ PHRASES: dict[str, VoiceAction] = {
         "walk",
         "let's go",
         "heel",
+        "follow me",
     ),
     **_many(_m(Motion.BACKWARD, 1.5), "back up", "back", "go back", "backwards", "go away"),
     **_many(_m(Motion.TURN_LEFT, 1.0), "turn left", "left"),
     **_many(_m(Motion.TURN_RIGHT, 1.0), "turn right", "right"),
     **_many(_m(Motion.TURN_LEFT, 2.0), "turn around"),
-    **_many(_m(Motion.TURN_LEFT, 3.0), "spin", "chase your tail"),
+    **_many(_m(Motion.TURN_LEFT, 3.0), "spin", "spin around", "chase your tail"),
     **_many(SHOW, "show off", "do your tricks", "show me what you can do"),
 }
 

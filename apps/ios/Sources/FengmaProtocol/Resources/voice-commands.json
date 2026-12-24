@@ -13,6 +13,7 @@
   "wait",
   "leave it",
   "drop it",
+  "stand still",
   "sit",
   "sit down",
   "lie down",
@@ -24,6 +25,10 @@
   "sleep",
   "bed time",
   "go to bed",
+  "good night",
+  "take a nap",
+  "rest",
+  "relax",
   "bad boy",
   "bad girl",
   "pee",
@@ -42,7 +47,10 @@
   "give me your paw",
   "give me paw",
   "high five",
+  "give me five",
   "good morning",
+  "goodbye",
+  "bye bye",
   "dance",
   "boogie",
   "hand stand",
@@ -62,12 +70,15 @@
   "patrol",
   "guard",
   "keep watch",
+  "protect",
   "go for a walk",
   "roll over",
   "belly rub",
   "act cute",
   "be cute",
+  "give me a kiss",
   "beg",
+  "sit pretty",
   "say please",
   "pretty please",
   "pray",
@@ -99,6 +110,7 @@
   "good girl",
   "who's a good boy",
   "well done",
+  "celebrate",
   "fetch",
   "go fetch",
   "come here",
@@ -111,6 +123,7 @@
   "walk",
   "let's go",
   "heel",
+  "follow me",
   "back up",
   "back",
   "go back",
@@ -122,6 +135,7 @@
   "right",
   "turn around",
   "spin",
+  "spin around",
   "chase your tail",
   "show off",
   "do your tricks",
@@ -169,6 +183,10 @@
    "kind": "stop"
   },
   "drop it": {
+   "label": "stop",
+   "kind": "stop"
+  },
+  "stand still": {
    "label": "stop",
    "kind": "stop"
   },
@@ -223,6 +241,26 @@
    "trick": "get_down"
   },
   "go to bed": {
+   "label": "get_down",
+   "kind": "trick",
+   "trick": "get_down"
+  },
+  "good night": {
+   "label": "get_down",
+   "kind": "trick",
+   "trick": "get_down"
+  },
+  "take a nap": {
+   "label": "get_down",
+   "kind": "trick",
+   "trick": "get_down"
+  },
+  "rest": {
+   "label": "get_down",
+   "kind": "trick",
+   "trick": "get_down"
+  },
+  "relax": {
    "label": "get_down",
    "kind": "trick",
    "trick": "get_down"
@@ -317,7 +355,22 @@
    "kind": "trick",
    "trick": "greet"
   },
+  "give me five": {
+   "label": "greet",
+   "kind": "trick",
+   "trick": "greet"
+  },
   "good morning": {
+   "label": "greet",
+   "kind": "trick",
+   "trick": "greet"
+  },
+  "goodbye": {
+   "label": "greet",
+   "kind": "trick",
+   "trick": "greet"
+  },
+  "bye bye": {
    "label": "greet",
    "kind": "trick",
    "trick": "greet"
@@ -417,6 +470,11 @@
    "kind": "trick",
    "trick": "patrol"
   },
+  "protect": {
+   "label": "patrol",
+   "kind": "trick",
+   "trick": "patrol"
+  },
   "go for a walk": {
    "label": "patrol",
    "kind": "trick",
@@ -442,7 +500,17 @@
    "kind": "trick",
    "trick": "coquetry"
   },
+  "give me a kiss": {
+   "label": "coquetry",
+   "kind": "trick",
+   "trick": "coquetry"
+  },
   "beg": {
+   "label": "blessing",
+   "kind": "trick",
+   "trick": "blessing"
+  },
+  "sit pretty": {
    "label": "blessing",
    "kind": "trick",
    "trick": "blessing"
@@ -602,6 +670,11 @@
    "kind": "routine",
    "routine": "happy"
   },
+  "celebrate": {
+   "label": "happy",
+   "kind": "routine",
+   "routine": "happy"
+  },
   "fetch": {
    "label": "fetch",
    "kind": "routine",
@@ -672,6 +745,12 @@
    "motion": "forward",
    "seconds": 2.0
   },
+  "follow me": {
+   "label": "forward 2s",
+   "kind": "motion",
+   "motion": "forward",
+   "seconds": 2.0
+  },
   "back up": {
    "label": "backward 1.5s",
    "kind": "motion",
@@ -733,6 +812,12 @@
    "seconds": 2.0
   },
   "spin": {
+   "label": "turn_left 3s",
+   "kind": "motion",
+   "motion": "turn_left",
+   "seconds": 3.0
+  },
+  "spin around": {
    "label": "turn_left 3s",
    "kind": "motion",
    "motion": "turn_left",
