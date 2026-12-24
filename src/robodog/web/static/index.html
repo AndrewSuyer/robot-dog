@@ -93,6 +93,8 @@
         use it like an app.</p>
       <img id="phoneqr" alt="QR code for the phone app" style="width:180px;background:#fff;border-radius:8px">
       <p class="hint" id="phonelink"></p>
+      <p class="hint" id="phonetrust" hidden>If the iPhone page won't connect over https, open
+        <b id="phonecrt"></b> on the phone and trust it (H37).</p>
     </div>
   </div>
 </main>
@@ -274,6 +276,10 @@ fetch("/phone-link").then((r) => r.json()).then(({url}) => {  // only with `web 
   if (!url) return;
   $("phoneqr").src = "/qr.svg";
   $("phonelink").textContent = url;
+  if (url.startsWith("https:")) {
+    $("phonecrt").textContent = `${new URL(url).origin}/robodog.crt`;
+    $("phonetrust").hidden = false;
+  }
   $("phonebox").hidden = false;
 }).catch(() => {});
 </script>
