@@ -432,14 +432,14 @@ def _cmd_web(args: argparse.Namespace) -> int:
     if args.driver == "fengma" and args.pair:  # like the app's connect button, before serving
         asyncio.run(_pair_banner(_fengma(args)))
     local = f"{scheme}://127.0.0.1:{args.port}/" + (f"?key={key}" if key else "")
-    print(f"open {local} in a browser (Ctrl-C to quit; the dog stops)")
+    print(f"open {local} in a browser (Ctrl-C to quit; the dog stops)", flush=True)
     if link:
         print(f"\nOn your phone (same Wi-Fi), scan this or open {link}")
         phone.print_qr(link)
         if args.https:
             print("The phone will warn that the connection isn't private (self-signed); that's")
             print("expected on your own Wi-Fi: choose 'Show details' / 'Advanced', then continue.")
-        print(phone.FIREWALL_HINT.format(port=args.port))
+        print(phone.FIREWALL_HINT.format(port=args.port), flush=True)
     cert = phone.FOLDER / "ca.pem" if ssl else None  # what a phone installs to trust us
     app = create_app(lambda: _web_session(args), key=key, phone_link=link, cert=cert)
     serve(app, host=args.host, port=args.port, ssl=ssl)
