@@ -15,15 +15,15 @@ it will be "Stop".
 
 ---
 
-# Round 6 (2026-12-24): the phone app (do these together with round 5)
+# Round 6 (2026-12-23, evening): the phone app (do these together with round 5)
 
 What's new: you can drive the dog and watch its camera from your **phone**.
 - **Web app (works today):** the laptop serves it to your phone over the Wi-Fi.
 - **Native iPhone and Android apps (written, need a build):** they talk to the dog directly
   over Bluetooth, so no laptop is needed for driving.
 
-Also about 140 voice phrases, including "guard" and "shake buttocks" (list:
-`docs/voice-commands.md`).
+Also 137 voice phrases, including "guard" and "shake buttocks" (list:
+`docs/voice-commands.md`), from the laptop's microphone, the phone, or the native apps.
 
 **Order for rounds 5 and 6 together:**
 1. **Answer H38 and H39 now.** Each is a yes/no question: do you have a Mac, and an Android
@@ -59,14 +59,15 @@ Steps:
    Open it from the home screen: it should fill the screen like an app.
 6. Ctrl-C on the laptop. Now the real dog (switch it on just before):
    `uv run robodog web --driver fengma --pair --phone`
-   (if H27 worked, add `--camera /dev/video2 --reframe auto` to see the X3's video). Drive a
+   (if H27 worked, add `--camera /dev/video2 --reframe auto` to see the X3's video, using
+   the video number from H27 if it wasn't 2). Drive a
    little, try a trick, and press STOP.
 
 **Safety:** dog's legs free the first time. STOP on the phone works at any time; so does
 Ctrl-C on the laptop. If the phone loses the connection, the dog stops by itself.
 
 **Send back:**
-- Did the page load on the phone, or did you need step 2?
+- Did the page load on the phone? (If not: what did the phone say?)
 - Do the arrows feel responsive? How far behind is the video (roughly, in seconds)? What
   number of **ms** does the top right of the page show (the Wi-Fi round trip)?
 - A screenshot from the phone.
