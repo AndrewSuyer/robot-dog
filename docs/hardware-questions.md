@@ -71,6 +71,7 @@ Ctrl-C on the laptop. If the phone loses the connection, the dog stops by itself
 - Do the arrows feel responsive? How far behind is the video (roughly, in seconds)? What
   number of **ms** does the top right of the page show (the Wi-Fi round trip)?
 - A screenshot from the phone.
+- While you hold an arrow, does the dog walk smoothly, or stop-start (pulse)?
 - Anything awkward to press.
 
 **Answers:**

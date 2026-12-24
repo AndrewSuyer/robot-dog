@@ -12,6 +12,9 @@ The last part of the 2-hour block (20:13 to 21:07): make H36/H37 likely to work 
   button explains it needs `--https`. No JS errors after making pointer capture tolerant.
 - **`just phone-open` / `just phone-close`** for the firewall port (idempotent; host
   iptables without the dev shell's library path).
+- **No pulsing over Wi-Fi:** phone drives hold 0.7 s (dashboard 0.4 s). Phone Wi-Fi often
+  pauses 200-400 ms, which would have brought back the stop-start pulsing the owner
+  disliked. Letting go still stops at once; 0.7 s only matters if the connection is lost.
 - **Who drove:** phone commands are recorded with source "phone", dashboard ones with "web".
 - **Android trusts the laptop's CA** once installed (network security config); a Python
   test checks the Android XML and the manifest's required declarations.

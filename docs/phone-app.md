@@ -26,7 +26,8 @@ Three ways to drive the dog from a phone. The decision and the reasons are in
     falling behind.
   - `?w=` asks for a phone-sized picture: less data over Wi-Fi.
 - **Controls go over a WebSocket (`/ws`).** Holding ▲ sends "forward" every 0.15 s. The
-  laptop's **deadman** stops the dog 0.4 s after the last one, so a dropped connection or a
+  laptop's **deadman** stops the dog 0.7 s after the last one (phone Wi-Fi
+  can pause for a few hundred ms; the dashboard uses 0.4 s), so a dropped connection or a
   phone put to sleep can't leave the dog walking. Closing the page also stops it.
 - **The access key.** Anyone on your Wi-Fi could open the page, so the QR link carries a
   random key (`data/phone/key.txt`, never committed). The phone keeps it in a cookie;
