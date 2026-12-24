@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The laptop serves the phone page over plain http on the home Wi-Fi, or over https with its
+     own small certificate authority (robodog.web.phone). Android apps ignore certificates the
+     user installed unless they opt in. This app opts in, so trusting the laptop's
+     /robodog.crt in Android's settings also works here. -->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true">
+        <trust-anchors>
+            <certificates src="system" />
+            <certificates src="user" />
+        </trust-anchors>
+    </base-config>
+</network-security-config>
