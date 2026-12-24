@@ -11,7 +11,7 @@ A native Android app (ADR 0006), the Android twin of `apps/ios`:
 | Part | Status |
 |---|---|
 | `app/src/main/java/robodog/fengma/Fengma.kt` (the dog's radio packets) | **[Confirmed]** byte-identical to the Python encoder: `just android-test` |
-| `app/src/main/java/robodog/app/` (screen + Bluetooth) | **[Unverified]**: not yet built; needs the Android SDK and a phone |
+| `app/src/main/java/robodog/app/` (screen + Bluetooth) | Type-checks against the Android 15 framework (`just android-test`); **[Unverified]** on a phone. An installable APK needs the Android SDK (Android Studio) |
 
 No libraries: only the Android SDK, with views built in code.
 

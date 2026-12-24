@@ -119,6 +119,13 @@
             pkgs.jdk21_headless
             pkgs.just
           ];
+          # Android framework classes, built from AOSP (Apache-2.0) and published by
+          # Robolectric on Maven Central. Used only to type-check the Android app here;
+          # building an installable APK needs the real Android SDK (Android Studio).
+          env.ANDROID_ALL_JAR = pkgs.fetchurl {
+            url = "https://repo1.maven.org/maven2/org/robolectric/android-all/15-robolectric-12650502/android-all-15-robolectric-12650502.jar";
+            hash = "sha256-bAZwRU9vzunxsXqjk+gdcb8m5+aufFd37TkksGIZHVs=";
+          };
         };
 
         formatter = pkgs.nixfmt;
