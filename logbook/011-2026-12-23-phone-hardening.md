@@ -1,0 +1,34 @@
+# 011 · 2026-12-23 · Phone app hardening before the owner's tests
+
+The last part of the 2-hour block (20:13 to 21:07): make H36/H37 likely to work first time.
+
+## Done
+- **Video sized for phones:** `/video.mjpg?w=` shrinks each frame once per width (160 px
+  steps, never enlarges). The phone page and the native apps ask for their screen size.
+- **Delay readout:** the phone page pings the laptop every 2 s and shows the round trip
+  ("· 35 ms"), which separates a slow Wi-Fi from a slow dog. H36 asks for the number.
+- **Plain http checked as a phone sees it.** Chromium treats 127.0.0.1 as secure, so I
+  loaded the page through the LAN address. Driving, video and the readout work; the talk
+  button explains it needs `--https`. No JS errors after making pointer capture tolerant.
+- **`just phone-open` / `just phone-close`** for the firewall port (idempotent; host
+  iptables without the dev shell's library path).
+- **Who drove:** phone commands are recorded with source "phone", dashboard ones with "web".
+- **Android trusts the laptop's CA** once installed (network security config); a Python
+  test checks the Android XML and the manifest's required declarations.
+- **Bug fixes from reviewing my own code:**
+  - **iOS:** a cancelled voice walk sent a late Stop that could override the *next* command.
+    Python awaits the cancelled routine first, and Android guards each step, so only iOS had
+    it. iOS voice is now also cancelled when the app leaves the screen.
+  - **Android:** pressing talk cancelled a running routine before anything was said. It now
+    waits for an understood command, like the other two.
+- **`voice-check --more`** adds four harder robot voices (faster, higher, Scottish). It found
+  "stand still" heard as "stand tail": a stop lost, so the phrase is gone.
+  - Standard voices: 266/274 understood.
+  - Harder voices: 535/548 understood.
+  - Both 0 unsafe. 137 phrases.
+- `docs/phone-app.md`: how the phone app works, for learning. Also an updated screenshot,
+  the server docstring, and Round 6 wording (one combined order for rounds 5 and 6).
+
+## Next
+- The owner's tests (rounds 5 and 6). After H36: if the delay is high, try a lower `w` or a
+  lower JPEG quality for phones.
