@@ -35,3 +35,13 @@ The easy way, on any computer (Windows, Mac or Linux):
 - STOP is always on screen.
 - The dog also stops when you let go of an arrow, when the app leaves the screen, and if a
   held arrow stops being refreshed for half a second.
+
+## Voice (hold to talk, no laptop)
+
+The Direct tab has a **Hold to talk** button. The phone's own speech recogniser hears you,
+and the app decides what you meant with the same phrases and safety rules as the laptop:
+any stop word stops the dog mid-sentence; walking needs a clear, complete phrase.
+
+The phrase list, routines and answer checks are in `voice-commands.json`, generated from the
+Python code by `just voice-export` (a test fails if it's out of date). The app asks for the
+microphone (and on iPhone speech recognition) the first time you hold the button.

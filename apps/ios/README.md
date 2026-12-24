@@ -55,3 +55,13 @@ to install it again.
 `DogRadio.swift` advertises 13 Bluetooth "service UUIDs" that spell out the dog's radio packet
 (`Fengma.iosServiceUUIDs`). The dog's receiver isn't real Bluetooth; the trick is explained
 in `docs/protocols/fengma-ble.md`. iOS only keeps advertising this while the app is on screen.
+
+## Voice (hold to talk, no laptop)
+
+The Direct tab has a **Hold to talk** button. The phone's own speech recogniser hears you,
+and the app decides what you meant with the same phrases and safety rules as the laptop:
+any stop word stops the dog mid-sentence; walking needs a clear, complete phrase.
+
+The phrase list, routines and answer checks are in `voice-commands.json`, generated from the
+Python code by `just voice-export` (a test fails if it's out of date). The app asks for the
+microphone (and on iPhone speech recognition) the first time you hold the button.

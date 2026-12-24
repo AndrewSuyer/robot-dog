@@ -7,6 +7,14 @@
     <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" android:maxSdkVersion="30" />
     <!-- The laptop's video and phone page over the Wi-Fi. -->
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Hold to talk: the microphone, and permission to find the phone's speech recogniser
+         (Android 11+ hides other apps' services unless declared here). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="true" />
 
     <application

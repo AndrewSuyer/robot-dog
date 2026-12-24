@@ -33,6 +33,8 @@ import robodog.fengma.ButtonState
 
 class MainActivity : Activity() {
     private lateinit var radio: DogRadio
+    private var voice: VoiceControl? = null
+    private lateinit var heard: TextView
     private lateinit var status: TextView
     private lateinit var video: WebView
     private lateinit var page: WebView
@@ -64,6 +66,8 @@ class MainActivity : Activity() {
     }
 
     override fun onPause() { // leaving the screen: stop the dog first
+        voice?.shutdown() // cancels a running routine before the radio goes quiet
+        voice = null
         held = null
         main.removeCallbacks(renew)
         radio.shutdown()
@@ -83,10 +87,22 @@ class MainActivity : Activity() {
 
     override fun onRequestPermissionsResult(code: Int, perms: Array<out String>, results: IntArray) {
         super.onRequestPermissionsResult(code, perms, results)
+        if (code == 2) return // the microphone: the person holds the talk button again
         if (hasPermissions()) radio.start() else status.text = "robodog needs the Nearby devices permission"
     }
 
     // ------------------------------------------------------------------ UI
+    /** Hold to talk: ask for the microphone the first time, then listen. */
+    private fun talk() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 2)
+            heard.text = "Allow the microphone, then hold the button again"
+            return
+        }
+        val v = voice ?: VoiceControl(this, radio) { heard.text = it }.also { voice = it }
+        v.start()
+    }
+
     private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
 
     @SuppressLint("SetJavaScriptEnabled")
@@ -127,6 +143,19 @@ class MainActivity : Activity() {
                 width = 0; height = dp(72); columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f); setMargins(dp(4), dp(4), dp(4), dp(4))
             }) }
         col.addView(pad, LinearLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT).apply { topMargin = dp(8) })
+
+        heard = TextView(this).apply { setTextColor(Color.GRAY) }
+        col.addView(Button(this).apply {
+            text = "🎤 Hold to talk"; isAllCaps = false
+            setOnTouchListener { v, e ->
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_DOWN -> { v.isPressed = true; talk() }
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { v.isPressed = false; voice?.finish() }
+                }
+                true
+            }
+        }, LinearLayout.LayoutParams(MATCH_PARENT, dp(64)).apply { topMargin = dp(8) })
+        col.addView(heard)
 
         val tricks = GridLayout(this).apply { columnCount = 3 }
         for ((name, state) in ButtonState.TRICKS) {

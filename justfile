@@ -152,7 +152,7 @@ ios-test:
 
 # Android app: test its dog-protocol module against apps/protocol-vectors.json, type-check the app
 android-test:
-    nix develop .#apps --command bash -c 'mkdir -p apps/android/build && kotlinc apps/android/app/src/main/java/robodog/fengma/Fengma.kt apps/android/app/src/test/java/robodog/fengma/VectorTest.kt -include-runtime -d apps/android/build/vector-test.jar 2>/dev/null && java -jar apps/android/build/vector-test.jar apps/protocol-vectors.json && kotlinc -cp "$ANDROID_ALL_JAR" apps/android/app/src/main/java/robodog -d apps/android/build/typecheck 2>/dev/null && echo "app type-checks against Android 15"'
+    nix develop .#apps --command bash -c 'mkdir -p apps/android/build && kotlinc apps/android/app/src/main/java/robodog/fengma/Fengma.kt apps/android/app/src/test/java/robodog/fengma/VectorTest.kt -include-runtime -d apps/android/build/vector-test.jar 2>/dev/null && java -jar apps/android/build/vector-test.jar apps/protocol-vectors.json && kotlinc apps/android/app/src/main/java/robodog/fengma/Fengma.kt apps/android/app/src/main/java/robodog/fengma/DogVoice.kt apps/android/app/src/test/java/robodog/fengma/VoiceTest.kt -include-runtime -d apps/android/build/voice-test.jar 2>/dev/null && java -jar apps/android/build/voice-test.jar && kotlinc -cp "$ANDROID_ALL_JAR" apps/android/app/src/main/java/robodog -d apps/android/build/typecheck 2>/dev/null && echo "app type-checks against Android 15"'
 
 # Regenerate the native apps' copies of the voice commands (voice-commands.json)
 voice-export:
