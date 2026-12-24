@@ -30,7 +30,8 @@ class VoiceControl(
 
     fun start() {
         if (!available) { onHeard("No speech recogniser on this phone"); return }
-        cancelRunning()
+        // A running routine keeps going until a command is understood (as on the laptop);
+        // a spoken "stop" still acts at once, on the partial result.
         stoppedEarly = false
         val r = recognizer ?: SpeechRecognizer.createSpeechRecognizer(context).also { recognizer = it }
         r.setRecognitionListener(listener)
