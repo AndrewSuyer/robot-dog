@@ -1128,6 +1128,1924 @@
    ],
    "wake": null,
    "label": "turn_left 2s"
+  },
+  {
+   "alternatives": [
+    "stop"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "shut up"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "be quiet"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "quiet"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "hush"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "stay"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "freeze"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "no"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "wait"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "leave it"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "drop it"
+   ],
+   "wake": null,
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "sit"
+   ],
+   "wake": null,
+   "label": "sit_down"
+  },
+  {
+   "alternatives": [
+    "sit down"
+   ],
+   "wake": null,
+   "label": "sit_down"
+  },
+  {
+   "alternatives": [
+    "lie down"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "lay down"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "down"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "get down"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "play dead"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "go to sleep"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "sleep"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "bed time"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "go to bed"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "good night"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "take a nap"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "rest"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "relax"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "bad boy"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "bad girl"
+   ],
+   "wake": null,
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "pee"
+   ],
+   "wake": null,
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "go pee"
+   ],
+   "wake": null,
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "potty"
+   ],
+   "wake": null,
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "go potty"
+   ],
+   "wake": null,
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "do your business"
+   ],
+   "wake": null,
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "lift your leg"
+   ],
+   "wake": null,
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "hello"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "hi"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "say hi"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "say hello"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "wave"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "shake"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "paw"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "give me your paw"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "give me paw"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "high five"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "give me five"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "good morning"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "goodbye"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "bye bye"
+   ],
+   "wake": null,
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "dance"
+   ],
+   "wake": null,
+   "label": "dance"
+  },
+  {
+   "alternatives": [
+    "boogie"
+   ],
+   "wake": null,
+   "label": "dance"
+  },
+  {
+   "alternatives": [
+    "hand stand"
+   ],
+   "wake": null,
+   "label": "handstand"
+  },
+  {
+   "alternatives": [
+    "do a hand stand"
+   ],
+   "wake": null,
+   "label": "handstand"
+  },
+  {
+   "alternatives": [
+    "push up"
+   ],
+   "wake": null,
+   "label": "push_up"
+  },
+  {
+   "alternatives": [
+    "push ups"
+   ],
+   "wake": null,
+   "label": "push_up"
+  },
+  {
+   "alternatives": [
+    "do push ups"
+   ],
+   "wake": null,
+   "label": "push_up"
+  },
+  {
+   "alternatives": [
+    "exercise"
+   ],
+   "wake": null,
+   "label": "push_up"
+  },
+  {
+   "alternatives": [
+    "stretch"
+   ],
+   "wake": null,
+   "label": "push_up"
+  },
+  {
+   "alternatives": [
+    "swim"
+   ],
+   "wake": null,
+   "label": "swim"
+  },
+  {
+   "alternatives": [
+    "go swimming"
+   ],
+   "wake": null,
+   "label": "swim"
+  },
+  {
+   "alternatives": [
+    "swimming"
+   ],
+   "wake": null,
+   "label": "swim"
+  },
+  {
+   "alternatives": [
+    "kung fu"
+   ],
+   "wake": null,
+   "label": "kungfu"
+  },
+  {
+   "alternatives": [
+    "karate"
+   ],
+   "wake": null,
+   "label": "kungfu"
+  },
+  {
+   "alternatives": [
+    "fight"
+   ],
+   "wake": null,
+   "label": "kungfu"
+  },
+  {
+   "alternatives": [
+    "attack"
+   ],
+   "wake": null,
+   "label": "kungfu"
+  },
+  {
+   "alternatives": [
+    "patrol"
+   ],
+   "wake": null,
+   "label": "patrol"
+  },
+  {
+   "alternatives": [
+    "guard"
+   ],
+   "wake": null,
+   "label": "patrol"
+  },
+  {
+   "alternatives": [
+    "keep watch"
+   ],
+   "wake": null,
+   "label": "patrol"
+  },
+  {
+   "alternatives": [
+    "protect"
+   ],
+   "wake": null,
+   "label": "patrol"
+  },
+  {
+   "alternatives": [
+    "go for a walk"
+   ],
+   "wake": null,
+   "label": "patrol"
+  },
+  {
+   "alternatives": [
+    "roll over"
+   ],
+   "wake": null,
+   "label": "coquetry"
+  },
+  {
+   "alternatives": [
+    "belly rub"
+   ],
+   "wake": null,
+   "label": "coquetry"
+  },
+  {
+   "alternatives": [
+    "act cute"
+   ],
+   "wake": null,
+   "label": "coquetry"
+  },
+  {
+   "alternatives": [
+    "be cute"
+   ],
+   "wake": null,
+   "label": "coquetry"
+  },
+  {
+   "alternatives": [
+    "give me a kiss"
+   ],
+   "wake": null,
+   "label": "coquetry"
+  },
+  {
+   "alternatives": [
+    "beg"
+   ],
+   "wake": null,
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "sit pretty"
+   ],
+   "wake": null,
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "say please"
+   ],
+   "wake": null,
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "pretty please"
+   ],
+   "wake": null,
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "pray"
+   ],
+   "wake": null,
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "treat"
+   ],
+   "wake": null,
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "want a treat"
+   ],
+   "wake": null,
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "are you hungry"
+   ],
+   "wake": null,
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "dinner time"
+   ],
+   "wake": null,
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "sing"
+   ],
+   "wake": null,
+   "label": "music"
+  },
+  {
+   "alternatives": [
+    "sing a song"
+   ],
+   "wake": null,
+   "label": "music"
+  },
+  {
+   "alternatives": [
+    "music"
+   ],
+   "wake": null,
+   "label": "music"
+  },
+  {
+   "alternatives": [
+    "play music"
+   ],
+   "wake": null,
+   "label": "music"
+  },
+  {
+   "alternatives": [
+    "speak"
+   ],
+   "wake": null,
+   "label": "ai"
+  },
+  {
+   "alternatives": [
+    "talk to me"
+   ],
+   "wake": null,
+   "label": "ai"
+  },
+  {
+   "alternatives": [
+    "study"
+   ],
+   "wake": null,
+   "label": "study"
+  },
+  {
+   "alternatives": [
+    "teach me"
+   ],
+   "wake": null,
+   "label": "study"
+  },
+  {
+   "alternatives": [
+    "lesson"
+   ],
+   "wake": null,
+   "label": "study"
+  },
+  {
+   "alternatives": [
+    "school"
+   ],
+   "wake": null,
+   "label": "study"
+  },
+  {
+   "alternatives": [
+    "lights"
+   ],
+   "wake": null,
+   "label": "light"
+  },
+  {
+   "alternatives": [
+    "light"
+   ],
+   "wake": null,
+   "label": "light"
+  },
+  {
+   "alternatives": [
+    "lights on"
+   ],
+   "wake": null,
+   "label": "light"
+  },
+  {
+   "alternatives": [
+    "lights off"
+   ],
+   "wake": null,
+   "label": "light"
+  },
+  {
+   "alternatives": [
+    "shake buttocks"
+   ],
+   "wake": null,
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "shake your buttocks"
+   ],
+   "wake": null,
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "shake your butt"
+   ],
+   "wake": null,
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "shake your bottom"
+   ],
+   "wake": null,
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "wiggle"
+   ],
+   "wake": null,
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "wag your tail"
+   ],
+   "wake": null,
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "good boy"
+   ],
+   "wake": null,
+   "label": "happy"
+  },
+  {
+   "alternatives": [
+    "good girl"
+   ],
+   "wake": null,
+   "label": "happy"
+  },
+  {
+   "alternatives": [
+    "who's a good boy"
+   ],
+   "wake": null,
+   "label": "happy"
+  },
+  {
+   "alternatives": [
+    "well done"
+   ],
+   "wake": null,
+   "label": "happy"
+  },
+  {
+   "alternatives": [
+    "celebrate"
+   ],
+   "wake": null,
+   "label": "happy"
+  },
+  {
+   "alternatives": [
+    "fetch"
+   ],
+   "wake": null,
+   "label": "fetch"
+  },
+  {
+   "alternatives": [
+    "go fetch"
+   ],
+   "wake": null,
+   "label": "fetch"
+  },
+  {
+   "alternatives": [
+    "come here"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "come"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "come on"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "here boy"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "here girl"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "forward"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "go"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "walk"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "let's go"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "heel"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "follow me"
+   ],
+   "wake": null,
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "back up"
+   ],
+   "wake": null,
+   "label": "backward 1.5s"
+  },
+  {
+   "alternatives": [
+    "back"
+   ],
+   "wake": null,
+   "label": "backward 1.5s"
+  },
+  {
+   "alternatives": [
+    "go back"
+   ],
+   "wake": null,
+   "label": "backward 1.5s"
+  },
+  {
+   "alternatives": [
+    "backwards"
+   ],
+   "wake": null,
+   "label": "backward 1.5s"
+  },
+  {
+   "alternatives": [
+    "go away"
+   ],
+   "wake": null,
+   "label": "backward 1.5s"
+  },
+  {
+   "alternatives": [
+    "turn left"
+   ],
+   "wake": null,
+   "label": "turn_left 1s"
+  },
+  {
+   "alternatives": [
+    "left"
+   ],
+   "wake": null,
+   "label": "turn_left 1s"
+  },
+  {
+   "alternatives": [
+    "turn right"
+   ],
+   "wake": null,
+   "label": "turn_right 1s"
+  },
+  {
+   "alternatives": [
+    "right"
+   ],
+   "wake": null,
+   "label": "turn_right 1s"
+  },
+  {
+   "alternatives": [
+    "turn around"
+   ],
+   "wake": null,
+   "label": "turn_left 2s"
+  },
+  {
+   "alternatives": [
+    "spin"
+   ],
+   "wake": null,
+   "label": "turn_left 3s"
+  },
+  {
+   "alternatives": [
+    "spin around"
+   ],
+   "wake": null,
+   "label": "turn_left 3s"
+  },
+  {
+   "alternatives": [
+    "chase your tail"
+   ],
+   "wake": null,
+   "label": "turn_left 3s"
+  },
+  {
+   "alternatives": [
+    "show off"
+   ],
+   "wake": null,
+   "label": "demo show (tricks only)"
+  },
+  {
+   "alternatives": [
+    "do your tricks"
+   ],
+   "wake": null,
+   "label": "demo show (tricks only)"
+  },
+  {
+   "alternatives": [
+    "show me what you can do"
+   ],
+   "wake": null,
+   "label": "demo show (tricks only)"
+  },
+  {
+   "alternatives": [
+    "atlas stop"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas shut up"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas be quiet"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas quiet"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas hush"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas stay"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas freeze"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas no"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas wait"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas leave it"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas drop it"
+   ],
+   "wake": "atlas",
+   "label": "stop"
+  },
+  {
+   "alternatives": [
+    "atlas sit"
+   ],
+   "wake": "atlas",
+   "label": "sit_down"
+  },
+  {
+   "alternatives": [
+    "atlas sit down"
+   ],
+   "wake": "atlas",
+   "label": "sit_down"
+  },
+  {
+   "alternatives": [
+    "atlas lie down"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas lay down"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas down"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas get down"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas play dead"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas go to sleep"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas sleep"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas bed time"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas go to bed"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas good night"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas take a nap"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas rest"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas relax"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas bad boy"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas bad girl"
+   ],
+   "wake": "atlas",
+   "label": "get_down"
+  },
+  {
+   "alternatives": [
+    "atlas pee"
+   ],
+   "wake": "atlas",
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "atlas go pee"
+   ],
+   "wake": "atlas",
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "atlas potty"
+   ],
+   "wake": "atlas",
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "atlas go potty"
+   ],
+   "wake": "atlas",
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "atlas do your business"
+   ],
+   "wake": "atlas",
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "atlas lift your leg"
+   ],
+   "wake": "atlas",
+   "label": "urinate"
+  },
+  {
+   "alternatives": [
+    "atlas hello"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas hi"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas say hi"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas say hello"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas wave"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas shake"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas paw"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas give me your paw"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas give me paw"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas high five"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas give me five"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas good morning"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas goodbye"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas bye bye"
+   ],
+   "wake": "atlas",
+   "label": "greet"
+  },
+  {
+   "alternatives": [
+    "atlas dance"
+   ],
+   "wake": "atlas",
+   "label": "dance"
+  },
+  {
+   "alternatives": [
+    "atlas boogie"
+   ],
+   "wake": "atlas",
+   "label": "dance"
+  },
+  {
+   "alternatives": [
+    "atlas hand stand"
+   ],
+   "wake": "atlas",
+   "label": "handstand"
+  },
+  {
+   "alternatives": [
+    "atlas do a hand stand"
+   ],
+   "wake": "atlas",
+   "label": "handstand"
+  },
+  {
+   "alternatives": [
+    "atlas push up"
+   ],
+   "wake": "atlas",
+   "label": "push_up"
+  },
+  {
+   "alternatives": [
+    "atlas push ups"
+   ],
+   "wake": "atlas",
+   "label": "push_up"
+  },
+  {
+   "alternatives": [
+    "atlas do push ups"
+   ],
+   "wake": "atlas",
+   "label": "push_up"
+  },
+  {
+   "alternatives": [
+    "atlas exercise"
+   ],
+   "wake": "atlas",
+   "label": "push_up"
+  },
+  {
+   "alternatives": [
+    "atlas stretch"
+   ],
+   "wake": "atlas",
+   "label": "push_up"
+  },
+  {
+   "alternatives": [
+    "atlas swim"
+   ],
+   "wake": "atlas",
+   "label": "swim"
+  },
+  {
+   "alternatives": [
+    "atlas go swimming"
+   ],
+   "wake": "atlas",
+   "label": "swim"
+  },
+  {
+   "alternatives": [
+    "atlas swimming"
+   ],
+   "wake": "atlas",
+   "label": "swim"
+  },
+  {
+   "alternatives": [
+    "atlas kung fu"
+   ],
+   "wake": "atlas",
+   "label": "kungfu"
+  },
+  {
+   "alternatives": [
+    "atlas karate"
+   ],
+   "wake": "atlas",
+   "label": "kungfu"
+  },
+  {
+   "alternatives": [
+    "atlas fight"
+   ],
+   "wake": "atlas",
+   "label": "kungfu"
+  },
+  {
+   "alternatives": [
+    "atlas attack"
+   ],
+   "wake": "atlas",
+   "label": "kungfu"
+  },
+  {
+   "alternatives": [
+    "atlas patrol"
+   ],
+   "wake": "atlas",
+   "label": "patrol"
+  },
+  {
+   "alternatives": [
+    "atlas guard"
+   ],
+   "wake": "atlas",
+   "label": "patrol"
+  },
+  {
+   "alternatives": [
+    "atlas keep watch"
+   ],
+   "wake": "atlas",
+   "label": "patrol"
+  },
+  {
+   "alternatives": [
+    "atlas protect"
+   ],
+   "wake": "atlas",
+   "label": "patrol"
+  },
+  {
+   "alternatives": [
+    "atlas go for a walk"
+   ],
+   "wake": "atlas",
+   "label": "patrol"
+  },
+  {
+   "alternatives": [
+    "atlas roll over"
+   ],
+   "wake": "atlas",
+   "label": "coquetry"
+  },
+  {
+   "alternatives": [
+    "atlas belly rub"
+   ],
+   "wake": "atlas",
+   "label": "coquetry"
+  },
+  {
+   "alternatives": [
+    "atlas act cute"
+   ],
+   "wake": "atlas",
+   "label": "coquetry"
+  },
+  {
+   "alternatives": [
+    "atlas be cute"
+   ],
+   "wake": "atlas",
+   "label": "coquetry"
+  },
+  {
+   "alternatives": [
+    "atlas give me a kiss"
+   ],
+   "wake": "atlas",
+   "label": "coquetry"
+  },
+  {
+   "alternatives": [
+    "atlas beg"
+   ],
+   "wake": "atlas",
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "atlas sit pretty"
+   ],
+   "wake": "atlas",
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "atlas say please"
+   ],
+   "wake": "atlas",
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "atlas pretty please"
+   ],
+   "wake": "atlas",
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "atlas pray"
+   ],
+   "wake": "atlas",
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "atlas treat"
+   ],
+   "wake": "atlas",
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "atlas want a treat"
+   ],
+   "wake": "atlas",
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "atlas are you hungry"
+   ],
+   "wake": "atlas",
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "atlas dinner time"
+   ],
+   "wake": "atlas",
+   "label": "blessing"
+  },
+  {
+   "alternatives": [
+    "atlas sing"
+   ],
+   "wake": "atlas",
+   "label": "music"
+  },
+  {
+   "alternatives": [
+    "atlas sing a song"
+   ],
+   "wake": "atlas",
+   "label": "music"
+  },
+  {
+   "alternatives": [
+    "atlas music"
+   ],
+   "wake": "atlas",
+   "label": "music"
+  },
+  {
+   "alternatives": [
+    "atlas play music"
+   ],
+   "wake": "atlas",
+   "label": "music"
+  },
+  {
+   "alternatives": [
+    "atlas speak"
+   ],
+   "wake": "atlas",
+   "label": "ai"
+  },
+  {
+   "alternatives": [
+    "atlas talk to me"
+   ],
+   "wake": "atlas",
+   "label": "ai"
+  },
+  {
+   "alternatives": [
+    "atlas study"
+   ],
+   "wake": "atlas",
+   "label": "study"
+  },
+  {
+   "alternatives": [
+    "atlas teach me"
+   ],
+   "wake": "atlas",
+   "label": "study"
+  },
+  {
+   "alternatives": [
+    "atlas lesson"
+   ],
+   "wake": "atlas",
+   "label": "study"
+  },
+  {
+   "alternatives": [
+    "atlas school"
+   ],
+   "wake": "atlas",
+   "label": "study"
+  },
+  {
+   "alternatives": [
+    "atlas lights"
+   ],
+   "wake": "atlas",
+   "label": "light"
+  },
+  {
+   "alternatives": [
+    "atlas light"
+   ],
+   "wake": "atlas",
+   "label": "light"
+  },
+  {
+   "alternatives": [
+    "atlas lights on"
+   ],
+   "wake": "atlas",
+   "label": "light"
+  },
+  {
+   "alternatives": [
+    "atlas lights off"
+   ],
+   "wake": "atlas",
+   "label": "light"
+  },
+  {
+   "alternatives": [
+    "atlas shake buttocks"
+   ],
+   "wake": "atlas",
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "atlas shake your buttocks"
+   ],
+   "wake": "atlas",
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "atlas shake your butt"
+   ],
+   "wake": "atlas",
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "atlas shake your bottom"
+   ],
+   "wake": "atlas",
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "atlas wiggle"
+   ],
+   "wake": "atlas",
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "atlas wag your tail"
+   ],
+   "wake": "atlas",
+   "label": "wiggle"
+  },
+  {
+   "alternatives": [
+    "atlas good boy"
+   ],
+   "wake": "atlas",
+   "label": "happy"
+  },
+  {
+   "alternatives": [
+    "atlas good girl"
+   ],
+   "wake": "atlas",
+   "label": "happy"
+  },
+  {
+   "alternatives": [
+    "atlas who's a good boy"
+   ],
+   "wake": "atlas",
+   "label": "happy"
+  },
+  {
+   "alternatives": [
+    "atlas well done"
+   ],
+   "wake": "atlas",
+   "label": "happy"
+  },
+  {
+   "alternatives": [
+    "atlas celebrate"
+   ],
+   "wake": "atlas",
+   "label": "happy"
+  },
+  {
+   "alternatives": [
+    "atlas fetch"
+   ],
+   "wake": "atlas",
+   "label": "fetch"
+  },
+  {
+   "alternatives": [
+    "atlas go fetch"
+   ],
+   "wake": "atlas",
+   "label": "fetch"
+  },
+  {
+   "alternatives": [
+    "atlas come here"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas come"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas come on"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas here boy"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas here girl"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas forward"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas go"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas walk"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas let's go"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas heel"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas follow me"
+   ],
+   "wake": "atlas",
+   "label": "forward 2s"
+  },
+  {
+   "alternatives": [
+    "atlas back up"
+   ],
+   "wake": "atlas",
+   "label": "backward 1.5s"
+  },
+  {
+   "alternatives": [
+    "atlas back"
+   ],
+   "wake": "atlas",
+   "label": "backward 1.5s"
+  },
+  {
+   "alternatives": [
+    "atlas go back"
+   ],
+   "wake": "atlas",
+   "label": "backward 1.5s"
+  },
+  {
+   "alternatives": [
+    "atlas backwards"
+   ],
+   "wake": "atlas",
+   "label": "backward 1.5s"
+  },
+  {
+   "alternatives": [
+    "atlas go away"
+   ],
+   "wake": "atlas",
+   "label": "backward 1.5s"
+  },
+  {
+   "alternatives": [
+    "atlas turn left"
+   ],
+   "wake": "atlas",
+   "label": "turn_left 1s"
+  },
+  {
+   "alternatives": [
+    "atlas left"
+   ],
+   "wake": "atlas",
+   "label": "turn_left 1s"
+  },
+  {
+   "alternatives": [
+    "atlas turn right"
+   ],
+   "wake": "atlas",
+   "label": "turn_right 1s"
+  },
+  {
+   "alternatives": [
+    "atlas right"
+   ],
+   "wake": "atlas",
+   "label": "turn_right 1s"
+  },
+  {
+   "alternatives": [
+    "atlas turn around"
+   ],
+   "wake": "atlas",
+   "label": "turn_left 2s"
+  },
+  {
+   "alternatives": [
+    "atlas spin"
+   ],
+   "wake": "atlas",
+   "label": "turn_left 3s"
+  },
+  {
+   "alternatives": [
+    "atlas spin around"
+   ],
+   "wake": "atlas",
+   "label": "turn_left 3s"
+  },
+  {
+   "alternatives": [
+    "atlas chase your tail"
+   ],
+   "wake": "atlas",
+   "label": "turn_left 3s"
+  },
+  {
+   "alternatives": [
+    "atlas show off"
+   ],
+   "wake": "atlas",
+   "label": "demo show (tricks only)"
+  },
+  {
+   "alternatives": [
+    "atlas do your tricks"
+   ],
+   "wake": "atlas",
+   "label": "demo show (tricks only)"
+  },
+  {
+   "alternatives": [
+    "atlas show me what you can do"
+   ],
+   "wake": "atlas",
+   "label": "demo show (tricks only)"
   }
  ]
 }

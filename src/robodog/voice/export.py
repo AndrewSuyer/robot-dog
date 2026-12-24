@@ -59,7 +59,9 @@ def _step(step: tuple) -> dict:
 
 def build() -> dict:
     tests = []
-    for alternatives, wake in SAMPLES:
+    # the samples, then every phrase on its own, with and without a wake word
+    every = [([p], None) for p in PHRASES] + [([f"atlas {p}"], "atlas") for p in PHRASES]
+    for alternatives, wake in SAMPLES + every:
         got = parse_alternatives(alternatives, wake)
         tests.append({"alternatives": alternatives, "wake": wake, "label": got and got.label})
     return {
