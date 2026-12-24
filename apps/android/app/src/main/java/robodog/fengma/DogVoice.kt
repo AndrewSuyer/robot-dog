@@ -90,6 +90,13 @@ class DogVoice(json: String) {
     fun wantsStop(partial: String) = parse(partial)?.isStop ?: false
 
     companion object {
+        /** A phone recogniser's text in the phrase table's form: "Who’s a good boy?" ->
+         *  "who's a good boy", "Push-up!" -> "push up". */
+        fun clean(s: String): String =
+            s.lowercase().replace('\u2019', '\'').replace('-', ' ')
+                .filter { it.isLetterOrDigit() || it == ' ' || it == '\'' }
+                .split(" ").filter { it.isNotEmpty() }.joinToString(" ")
+
         /** The dog button for a robodog trick name ("sit_down", "music", ...). */
         fun buttonForTrick(name: String): ButtonState? = when (name) {
             "sit_down" -> ButtonState(Action.SIT_DOWN)

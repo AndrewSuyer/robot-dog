@@ -82,6 +82,15 @@ public struct DogVoice: Decodable, Sendable {
         return best.flatMap { phrases[$0.phrase] }
     }
 
+    /// A phone recogniser's text in the phrase table's form: "Who’s a good boy?" ->
+    /// "who's a good boy", "Push-up!" -> "push up" (typographic apostrophes, hyphens, punctuation).
+    public static func clean(_ s: String) -> String {
+        let plain = s.lowercased().replacingOccurrences(of: "\u{2019}", with: "'")
+            .replacingOccurrences(of: "-", with: " ")
+        let kept = plain.filter { $0.isLetter || $0.isNumber || $0 == " " || $0 == "'" }
+        return kept.split(separator: " ").joined(separator: " ")
+    }
+
     /// For partial results while the person is still speaking: react to stop words at once.
     public func wantsStop(_ partial: String) -> Bool { parse(partial)?.isStop ?? false }
 }

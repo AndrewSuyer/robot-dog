@@ -144,9 +144,7 @@ final class VoiceControl: ObservableObject {
     }
 
     /// "Sit!" -> "sit": the phrase table is lower case without punctuation.
-    private static func clean(_ s: String) -> String {
-        s.lowercased().filter { $0.isLetter || $0.isNumber || $0 == " " || $0 == "'" }
-    }
+    private static func clean(_ s: String) -> String { DogVoice.clean(s) }
 
     private static func authorize() async -> Bool {
         let speech = await withCheckedContinuation { c in

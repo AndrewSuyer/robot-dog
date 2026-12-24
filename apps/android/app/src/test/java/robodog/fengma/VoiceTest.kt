@@ -31,6 +31,9 @@ fun main(args: Array<String>) {
         if (s.kind == "trick") check(DogVoice.buttonForTrick(s.trick!!) != null, "$name step")
     }
     check(voice.wantsStop("shut up") && !voice.wantsStop("shut"), "stop on partial results")
+    check(DogVoice.clean("Who\u2019s a good boy?") == "who's a good boy", "clean apostrophe")
+    check(DogVoice.clean("Do push-ups!") == "do push ups", "clean hyphen")
+    check(voice.parse(DogVoice.clean("Who\u2019s a good boy?"))?.label == "happy", "clean -> phrase")
     failures += deepLinkFailures()
     if (failures > 0) { println("$failures failures"); kotlin.system.exitProcess(1) }
     println("OK: ${cases.size} voice cases match the Python parser; ${voice.phrases.size} phrases map to the dog")

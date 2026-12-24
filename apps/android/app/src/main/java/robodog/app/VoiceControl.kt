@@ -88,7 +88,7 @@ class VoiceControl(
 
     private fun guesses(b: Bundle): List<String> =
         b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION).orEmpty()
-            .map { s -> s.lowercase().filter { it.isLetterOrDigit() || it == ' ' || it == '\'' } }
+            .map { DogVoice.clean(it) }
 
     /** Run steps one after another on the main thread; moves are renewed every 150 ms. */
     private fun play(steps: List<RoutineStep>) {

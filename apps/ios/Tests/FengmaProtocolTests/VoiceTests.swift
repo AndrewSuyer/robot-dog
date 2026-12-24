@@ -39,6 +39,9 @@ final class VoiceTests: XCTestCase {
             for s in steps where s.kind == "move" { XCTAssertNotNil(Action.forMotion(s.motion!)) }
             for s in steps where s.kind == "trick" { XCTAssertNotNil(ButtonState.forTrick(s.trick!)) }
         }
+        XCTAssertEqual(DogVoice.clean("Who\u{2019}s a good boy?"), "who's a good boy")
+        XCTAssertEqual(DogVoice.clean("Do push-ups!"), "do push ups")
+        XCTAssertEqual(voice.parse(DogVoice.clean("Who\u{2019}s a good boy?"))?.label, "happy")
         XCTAssertTrue(voice.wantsStop("shut up"))
         XCTAssertFalse(voice.wantsStop("shut"))
     }
