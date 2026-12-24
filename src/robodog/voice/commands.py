@@ -276,3 +276,22 @@ def wants_stop(partial_text: str) -> bool:
     """For partial (still-being-spoken) results: react to safety words immediately."""
     action = parse(partial_text)
     return action is not None and action.is_stop
+
+
+def cheat_sheet() -> str:
+    """Markdown list of every phrase, grouped by what the dog does (docs/voice-commands.md)."""
+    groups: dict[str, list[str]] = {}
+    for phrase, action in PHRASES.items():
+        groups.setdefault(action.label, []).append(f'"{phrase}"')
+    lines = [
+        "# Voice commands",
+        "",
+        "Generated from `src/robodog/voice/commands.py` (`just voice-sheet`); a test keeps it",
+        "in sync. Say any phrase on the right. Stop phrases work at any time, even without the",
+        "wake word and even mid-sentence. Walks are short (at most 3 s).",
+        "",
+        "| The dog does | You say |",
+        "|---|---|",
+    ]
+    lines += [f"| {label} | {', '.join(ps)} |" for label, ps in groups.items()]
+    return "\n".join(lines) + "\n"

@@ -256,3 +256,12 @@ async def test_shake_buttocks_wiggles_and_stop_ends_it():
     kinds = [getattr(c.kind, "value", c.kind) for c in issued if c.source == "voice"]
     assert kinds[:2] == ["turn_left", "turn_right"]  # (SimClock time is coarse here)
     assert kinds[-1] == "stop"
+
+
+def test_voice_cheat_sheet_is_up_to_date():
+    from pathlib import Path
+
+    from robodog.voice.commands import cheat_sheet
+
+    sheet = Path(__file__).resolve().parents[1] / "docs" / "voice-commands.md"
+    assert sheet.read_text() == cheat_sheet(), "run `just voice-sheet`"

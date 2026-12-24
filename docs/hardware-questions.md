@@ -152,7 +152,9 @@ Steps:
 1. Run `just voice-dog`. The first run downloads a 40 MB speech model. Switch the dog on
    just before you run it, as with the other tests.
 2. Speak normally from about 1 m from the laptop: "sit", "hello", "come here", "turn left",
-   "shut up", "pee", "dance", "stop".
+   "shut up", "pee", "dance", "stop", and your new ones, "guard" and "shake buttocks". The
+   full list (about 140 phrases, such as "roll over", "good boy", "fetch", "play dead") is
+   in `docs/voice-commands.md`; try any you like.
 3. The terminal prints what it heard. Try each command a few times, then try from further
    away (2-3 m), and while the dog is playing music.
 4. Ctrl-C to quit.

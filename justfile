@@ -137,3 +137,7 @@ web-room dev="/dev/video2" height="0.19":
 # What happened in the last recorded real-dog session (summary + path picture)
 report session="latest":
     uv run robodog session-report {{session}}
+
+# Regenerate docs/voice-commands.md from the phrase table
+voice-sheet:
+    uv run python -c "from robodog.voice.commands import cheat_sheet; print(cheat_sheet(), end='')" > docs/voice-commands.md
