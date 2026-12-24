@@ -272,3 +272,15 @@ def test_native_apps_voice_tables_are_up_to_date():
 
     for path in export.TARGETS:
         assert path.read_text() == export.text(), "run `just voice-export`"
+
+
+def test_nothing_unrecognised_may_move_the_dog():
+    from robodog.voice.commands import parse_alternatives
+
+    # chatter: "let's watch a movie" came out as "left [unk]"
+    got = parse_alternatives(["left [unk]"])
+    assert got is None or got.motion is None
+    assert parse_alternatives(["[unk] come here"]) is None
+    assert parse_alternatives(["come here"]).motion is not None  # a clean command still walks
+    assert parse_alternatives(["[unk] sit"]).label == "sit_down"  # tricks may have extra words
+    assert parse_alternatives(["[unk] stop"]).is_stop  # and stopping always works
