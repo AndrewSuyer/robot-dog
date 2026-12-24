@@ -149,7 +149,7 @@ class MainActivity : Activity() {
         col.addView(Button(this).apply {
             text = "STOP"; textSize = 26f; setTypeface(typeface, Typeface.BOLD)
             setBackgroundColor(Color.rgb(217, 48, 37)); setTextColor(Color.WHITE)
-            setOnClickListener { held = null; radio.stop() }
+            setOnClickListener { held = null; voice?.cancelRoutine(); radio.stop() }
         }, LinearLayout.LayoutParams(MATCH_PARENT, dp(72)).apply { topMargin = dp(8) })
 
         val pad = GridLayout(this).apply { columnCount = 3 }
@@ -175,7 +175,7 @@ class MainActivity : Activity() {
 
         val tricks = GridLayout(this).apply { columnCount = 3 }
         for ((name, state) in ButtonState.TRICKS) {
-            tricks.addView(Button(this).apply { text = name; isAllCaps = false; setOnClickListener { radio.press(state) } },
+            tricks.addView(Button(this).apply { text = name; isAllCaps = false; setOnClickListener { voice?.cancelRoutine(); radio.press(state) } },
                 GridLayout.LayoutParams().apply { width = 0; columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f) })
         }
         col.addView(tricks)
@@ -201,7 +201,7 @@ class MainActivity : Activity() {
         text = label; textSize = 26f; gravity = Gravity.CENTER
         setOnTouchListener { v, e ->
             when (e.actionMasked) {
-                MotionEvent.ACTION_DOWN -> { held = action; radio.hold(action); v.isPressed = true }
+                MotionEvent.ACTION_DOWN -> { voice?.cancelRoutine(); held = action; radio.hold(action); v.isPressed = true }
                 MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> { held = null; radio.stop(); v.isPressed = false }
             }
             true

@@ -18,6 +18,15 @@ The last part of the 2-hour block (20:13 to 21:07): make H36/H37 likely to work 
 - **Who drove:** phone commands are recorded with source "phone", dashboard ones with "web".
 - **Android trusts the laptop's CA** once installed (network security config); a Python
   test checks the Android XML and the manifest's required declarations.
+- **Safety fix (the important one): STOP didn't end a voice routine.**
+  - The STOP button (or a drive, trick or map tap) cancelled navigation and the show, but not
+    a routine started by voice. After "wiggle" from the phone, STOP was followed by ~2 s more
+    voice turns.
+  - Now the voice runners report their routine tasks, and `cancel_nav` ends them. A test
+    fails on the old code.
+  - The iPhone and Android apps had the same gap: their STOP, trick and arrow buttons now end
+    a voice routine first.
+  - Routines came in this session; nothing outside the simulator ever ran them.
 - **Bug fixes from reviewing my own code:**
   - **iOS:** a cancelled voice walk sent a late Stop that could override the *next* command.
     Python awaits the cancelled routine first, and Android guards each step, so only iOS had
@@ -53,7 +62,7 @@ The last part of the 2-hour block (20:13 to 21:07): make H36/H37 likely to work 
 ## Final checks (20:55)
 - Voice sweep over all 6 robot voices: 801/822 understood, 0 unsafe; chatter: 0 moves.
 - Swift and Kotlin agree with Python on all 301 shared voice cases and all 12 protocol
-  vectors. 352 Python tests pass; lint clean.
+  vectors. 353 Python tests pass; lint clean.
 - The phone page ran end to end in Chromium through the LAN address, over https (fake
   microphone: "sit" made the sim dog sit) and over plain http.
 

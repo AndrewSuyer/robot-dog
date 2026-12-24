@@ -22,6 +22,7 @@ struct DirectView: View {
                 Text(radio.status).font(.footnote).foregroundStyle(.secondary)
                 Button {
                     held = nil
+                    voice.cancelRoutine()  // or the routine's next step would move the dog again
                     radio.stop()
                 } label: {
                     Text("STOP").font(.title.bold()).frame(maxWidth: .infinity).padding(.vertical, 10)
@@ -45,7 +46,10 @@ struct DirectView: View {
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 8) {
                     ForEach(ButtonState.tricks, id: \.name) { trick in
-                        Button(trick.name) { radio.press(trick.state) }
+                        Button(trick.name) {
+                            voice.cancelRoutine()
+                            radio.press(trick.state)
+                        }
                             .frame(maxWidth: .infinity)
                             .buttonStyle(.bordered)
                     }
@@ -60,6 +64,9 @@ struct DirectView: View {
         }
         .onReceive(tick) { _ in
             if let action = held { radio.hold(action) }  // renew: the deadman needs it
+        }
+        .onChange(of: held) { _, now in
+            if now != nil { voice.cancelRoutine() }  // an arrow pressed: it wins over a routine
         }
         .onChange(of: phase) { _, newPhase in
             if newPhase != .active {

@@ -52,6 +52,9 @@ class VoiceControl(
 
     private fun cancelRunning() { plan++; main.removeCallbacksAndMessages(null) }
 
+    /** A button was pressed (STOP, a trick, an arrow): it wins over a voice routine. */
+    fun cancelRoutine() = cancelRunning()
+
     private val listener = object : RecognitionListener {
         override fun onPartialResults(partial: Bundle) {
             val top = guesses(partial).firstOrNull() ?: return

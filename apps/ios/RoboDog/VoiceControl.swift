@@ -62,6 +62,12 @@ final class VoiceControl: ObservableObject {
         }
     }
 
+    /// A button was pressed (STOP, a trick, an arrow): it wins over a voice routine.
+    func cancelRoutine() {
+        running?.cancel()
+        running = nil
+    }
+
     /// The app is leaving the screen: stop listening and drop any routine or timed walk.
     func cancel() {
         running?.cancel()
