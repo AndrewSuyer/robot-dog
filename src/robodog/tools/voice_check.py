@@ -41,7 +41,10 @@ def speak(text: str, voice: str, speed: int, folder: Path) -> Path:
     raw, wav = folder / "raw.wav", folder / "say.wav"
     subprocess.run(["espeak-ng", "-v", voice, "-s", str(speed), "-w", str(raw), text], check=True)
     subprocess.run(
-        ["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-ar", "16000", "-ac", "1",
+        # 0.4 s of silence before and after, as a real microphone has: without it the
+        # recogniser often misses a short first word entirely ("come", "back").
+        ["ffmpeg", "-v", "error", "-y", "-i", str(raw),
+         "-af", "adelay=400:all=1,apad=pad_dur=0.4", "-ar", "16000", "-ac", "1",
          "-sample_fmt", "s16", str(wav)],
         check=True,
     )  # fmt: skip

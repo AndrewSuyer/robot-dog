@@ -36,6 +36,8 @@ from robodog.vision.aruco_tracker import MarkerTracker, Pose
 log = logging.getLogger(__name__)
 
 DRIVE_HOLD = 0.4  # s; the browser renews every 0.15 s while a key is held
+# 0.4 s of 16 kHz 16-bit silence, around each phone push-to-talk utterance (hear_audio).
+PAD_SILENCE = bytes(2 * 16000 * 4 // 10)
 
 
 @dataclass
@@ -209,19 +211,29 @@ class RobotSession:
             self.start_voice(heard(), wake)
         rec, queue = self._phone_rec, self._phone_heard
         async with self._phone_lock:  # one speaker at a time
+            # Push-to-talk starts recording when the button goes down, and people often speak
+            # at once: without some silence first the recogniser misses a short first word
+            # ("come", "back"). Found with `robodog voice-check`; padding fixes it there.
+            await asyncio.to_thread(rec.feed, PAD_SILENCE)
+
+            async def finish():
+                """Silence after the speech, then the end: the final result comes from either."""
+                h = await asyncio.to_thread(rec.feed, PAD_SILENCE)
+                if h is None or not h.final:
+                    h = rec.flush()
+                if h is not None:
+                    await queue.put(h)
+                return h
+
             while True:
                 msg = await websocket.receive()
                 if msg["type"] == "websocket.disconnect":
-                    h = rec.flush()
-                    if h is not None:
-                        await queue.put(h)
+                    await finish()
                     return
                 if msg.get("bytes"):
                     h = await asyncio.to_thread(rec.feed, msg["bytes"])
                 elif msg.get("text") == "end":
-                    h = rec.flush()
-                    if h is not None:
-                        await queue.put(h)
+                    h = await finish()
                     await websocket.send_json(
                         {"type": "heard", "text": h.text if h else "", "final": True}
                     )
