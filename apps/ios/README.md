@@ -60,7 +60,8 @@ in `docs/protocols/fengma-ble.md`. iOS only keeps advertising this while the app
 
 The Direct tab has a **Hold to talk** button. The phone's own speech recogniser hears you,
 and the app decides what you meant with the same phrases and safety rules as the laptop:
-any stop word stops the dog mid-sentence; walking needs a clear, complete phrase.
+any stop word stops the dog mid-sentence; walking needs the command on its own
+("come here" walks, "can you come here please" doesn't).
 
 The phrase list, routines and answer checks are in `voice-commands.json`, generated from the
 Python code by `just voice-export` (a test fails if it's out of date). The app asks for the
