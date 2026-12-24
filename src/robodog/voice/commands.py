@@ -306,6 +306,10 @@ def cheat_sheet() -> str:
         "in sync. Say any phrase on the right. Stop phrases work at any time, even without the",
         "wake word and even mid-sentence. Walks are short (at most 3 s).",
         "",
+        'Say walking and turning commands **on their own** ("come here", not "can you come',
+        'here please"): to keep chatter from moving the dog, those need a clean phrase.',
+        'Tricks are more forgiving ("please sit down" works).',
+        "",
         "| The dog does | You say |",
         "|---|---|",
     ]
