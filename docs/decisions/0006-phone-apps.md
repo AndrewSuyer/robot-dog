@@ -50,3 +50,8 @@ iPhone, then Android". The owner has an iPhone. Facts that shape the design:
 - If the laptop is off, the native apps still drive the dog but have no video: the cameras
   can't stream to the phone without the laptop. Linking the X3 to the phone directly would
   need Insta360's own app or SDK, which we don't use (vendor apps stay off our machines).
+- The laptop has one Wi-Fi card. For the X3 riding on the dog **over Wi-Fi** (H28/H34) and
+  the phone at the same time: plug the laptop into the router with **Ethernet** (it has a
+  port, H11). Its Wi-Fi then joins the X3, and the phone (on the home Wi-Fi) reaches the
+  laptop through the router. The QR link uses the address of the default route, normally
+  Ethernet, which is the right one. **[Inferred]**, not yet tried.
