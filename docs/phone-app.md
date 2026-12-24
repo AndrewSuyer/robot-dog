@@ -39,7 +39,7 @@ Three ways to drive the dog from a phone. The decision and the reasons are in
   - "stop" acts as soon as it's heard, before you finish the sentence.
 - **Why https.** Phones only allow the microphone on secure pages. The laptop makes its own
   small *certificate authority* (CA) and a certificate for its Wi-Fi address. Your phone
-  warns about it once; trusting `/robodog.crt` removes the warning (H37).
+  warns about it ("not private") until you trust `/robodog.crt` once (H37).
 - **Installable.** A manifest, an icon and a tiny service worker. "Add to Home Screen"
   makes it open full-screen like an app.
 
