@@ -229,7 +229,11 @@ async function startTalking() {
   $("talk").classList.add("held");
   const sock = new WebSocket(`${proto}//${location.host}/ws/audio`);
   sock.binaryType = "arraybuffer";
-  const t = talk = {sock, stream: null, ctx: null, queue: [], open: false};
+  // Create (and resume) the audio context right here, inside the tap: phone browsers,
+  // above all iOS Safari, keep audio contexts made later (after an await) suspended.
+  const ctx = new (window.AudioContext || window.webkitAudioContext)();
+  ctx.resume();
+  const t = talk = {sock, stream: null, ctx, queue: [], open: false};
   sock.onopen = () => { t.open = true; for (const q of t.queue) sock.send(q); t.queue = []; };
   sock.onmessage = (ev) => {
     const m = JSON.parse(ev.data);
@@ -240,7 +244,6 @@ async function startTalking() {
     t.stream = await navigator.mediaDevices.getUserMedia({audio: {channelCount: 1, echoCancellation: true, noiseSuppression: true}});
   } catch (err) { say(`Microphone blocked: ${err.message}`); stopTalking(); return; }
   if (talk !== t) { t.stream.getTracks().forEach((tr) => tr.stop()); return; }  // released already
-  t.ctx = new (window.AudioContext || window.webkitAudioContext)();
   const src = t.ctx.createMediaStreamSource(t.stream);
   const proc = t.ctx.createScriptProcessor(4096, 1, 1);
   const ratio = t.ctx.sampleRate / 16000;
