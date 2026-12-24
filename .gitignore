@@ -27,3 +27,8 @@ models/vosk/
 
 # phone access key + self-signed certificate (secrets)
 data/phone/
+
+# phone app builds
+apps/ios/.build/
+apps/android/build/
+apps/android/.gradle/

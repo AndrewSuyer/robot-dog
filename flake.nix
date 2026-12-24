@@ -108,6 +108,19 @@
           '';
         };
 
+        # Phone apps (ADR 0006): `nix develop .#apps`. Kept apart from the default shell because
+        # the toolchains are large. Swift (Linux) compiles and tests the iPhone app's protocol
+        # module; the app itself needs Xcode on a Mac. Kotlin + a JDK test the Android app's.
+        devShells.apps = (pkgs.mkShell.override { stdenv = pkgs.swift.stdenv; }) {
+          packages = [
+            pkgs.swift
+            pkgs.swiftpm
+            pkgs.kotlin
+            pkgs.jdk21_headless
+            pkgs.just
+          ];
+        };
+
         formatter = pkgs.nixfmt;
       }
     );

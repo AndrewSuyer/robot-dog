@@ -145,3 +145,7 @@ voice-sheet:
 # Regenerate apps/protocol-vectors.json (the phone apps' protocol tests check against it)
 protocol-vectors:
     uv run python -m robodog.dog.protocols.vectors
+
+# iPhone app: build + test its dog-protocol module on Linux against apps/protocol-vectors.json
+ios-test:
+    nix develop .#apps --command bash -c 'cd apps/ios && swift test'
