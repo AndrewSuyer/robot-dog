@@ -204,7 +204,9 @@ class RobotSession:
         from robodog.voice.commands import grammar
         from robodog.voice.listen import Recognizer
 
-        wake = self.voice[1] if self.voice else None
+        # Holding the talk button already says "I'm talking to the dog": no wake word here, even
+        # when the laptop microphone uses one (`web --voice --wake atlas`).
+        wake = None
         if self._phone_rec is None:
             self._phone_rec = await asyncio.to_thread(Recognizer, phrases=grammar(wake))
         if self._phone_heard is None:

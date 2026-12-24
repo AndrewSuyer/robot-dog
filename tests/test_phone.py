@@ -237,3 +237,23 @@ def test_phone_drives_ride_out_wifi_pauses_but_release_stops_at_once():
             assert moves[-1].hold == hold
             after = issued[issued.index(moves[-1]) + 1]
             assert after.kind is Motion.STOP  # the release stops straight away
+
+
+@pytest.mark.skipif(
+    not DEFAULT_MODEL.is_dir() or not shutil.which("espeak-ng") or not shutil.which("ffmpeg"),
+    reason="needs `just voice-model`, espeak-ng and ffmpeg",
+)
+def test_phone_talk_needs_no_wake_word_even_if_the_laptop_mic_has_one(tmp_path):
+    with TestClient(create_app(make)) as c:
+        c.app.state.session.voice = (None, "atlas")  # as with `web --voice --wake atlas`
+        issued = []
+        c.app.state.session.dog.add_listener(issued.append)
+        with c.websocket_connect("/ws/audio") as ws:
+            ws.send_bytes(_pcm("sit", tmp_path))
+            ws.send_text("end")
+            while not ws.receive_json().get("final"):
+                pass
+        deadline = time.monotonic() + 3
+        while not any(getattr(x.kind, "value", "") == "sit_down" for x in issued):
+            assert time.monotonic() < deadline, issued
+            time.sleep(0.05)
