@@ -157,3 +157,13 @@ android-test:
 # Regenerate the native apps' copies of the voice commands (voice-commands.json)
 voice-export:
     uv run python -m robodog.voice.export
+
+# Let phones reach `robodog web --phone` through the laptop's firewall (until reboot; asks for your password)
+phone-open port="8000":
+    sudo env -u LD_LIBRARY_PATH iptables -C nixos-fw -p tcp --dport {{port}} -j nixos-fw-accept 2>/dev/null || sudo env -u LD_LIBRARY_PATH iptables -I nixos-fw -p tcp --dport {{port}} -j nixos-fw-accept
+    @echo "Port {{port}} open for phones until the next reboot (or: just phone-close)."
+
+# Close the firewall port again
+phone-close port="8000":
+    sudo env -u LD_LIBRARY_PATH iptables -D nixos-fw -p tcp --dport {{port}} -j nixos-fw-accept
+    @echo "Port {{port}} closed."

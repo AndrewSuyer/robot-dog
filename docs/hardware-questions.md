@@ -36,8 +36,8 @@ on a real phone, over Wi-Fi, through the laptop's firewall.
 Steps:
 1. Make sure the phone is on the **same Wi-Fi** as the laptop.
 2. The laptop's firewall blocks phones by default. Open the port until the next reboot (it
-   asks for your password):
-   `sudo iptables -I nixos-fw -p tcp --dport 8000 -j nixos-fw-accept`
+   asks for your password): `just phone-open`. Afterwards you can close it with
+   `just phone-close` (a reboot also closes it).
 3. Start the simulator version first (no dog needed): `uv run robodog web --phone`.
    It prints a link and a QR code. Scan the QR code with the phone's camera and open the
    link.

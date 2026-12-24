@@ -30,7 +30,8 @@ FOLDER = Path("data/phone")
 COOKIE = "robodog_key"
 FIREWALL_HINT = (
     "If the phone can't connect, the laptop's firewall is blocking it. Open the port until the "
-    "next reboot with:\n    sudo iptables -I nixos-fw -p tcp --dport {port} -j nixos-fw-accept"
+    "next reboot with:\n    just phone-open {port}\n"
+    "(that runs: sudo iptables -I nixos-fw -p tcp --dport {port} -j nixos-fw-accept)"
 )
 
 
