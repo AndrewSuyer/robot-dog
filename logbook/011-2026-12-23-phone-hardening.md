@@ -47,6 +47,13 @@ The last part of the 2-hour block (20:13 to 21:07): make H36/H37 likely to work 
 - `docs/phone-app.md`: how the phone app works, for learning. Also an updated screenshot,
   the server docstring, and Round 6 wording (one combined order for rounds 5 and 6).
 
+## Final checks (20:55)
+- Voice sweep over all 6 robot voices: 801/822 understood, 0 unsafe; chatter: 0 moves.
+- Swift and Kotlin agree with Python on all 301 shared voice cases and all 12 protocol
+  vectors. 351 Python tests pass; lint clean.
+- The phone page ran end to end in Chromium through the LAN address, over https (fake
+  microphone: "sit" made the sim dog sit) and over plain http.
+
 ## Next
 - The owner's tests (rounds 5 and 6). After H36: if the delay is high, try a lower `w` or a
   lower JPEG quality for phones.
