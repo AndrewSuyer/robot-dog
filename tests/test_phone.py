@@ -139,3 +139,10 @@ def test_page_scripts_are_valid_javascript(tmp_path, page):
     js = html.split("<script>")[1].split("</script>")[0]
     (tmp_path / "page.js").write_text(js)
     subprocess.run([node, "--check", str(tmp_path / "page.js")], check=True)
+
+
+def test_voice_phrase_list_for_the_phone():
+    with TestClient(create_app(make)) as c:
+        groups = c.get("/voice-phrases").json()
+    assert "shake buttocks" in groups["wiggle"] and "guard" in groups["patrol"]
+    assert "stop" in groups["stop"]

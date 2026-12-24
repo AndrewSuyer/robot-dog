@@ -105,6 +105,16 @@ def create_app(
             return Response(status_code=404)
         return Response(qr_svg(phone_link), media_type="image/svg+xml")
 
+    @app.get("/voice-phrases")
+    async def voice_phrases() -> JSONResponse:
+        """What the dog understands, grouped by what it does (for the phone's help list)."""
+        from robodog.voice.commands import PHRASES
+
+        groups: dict[str, list[str]] = {}
+        for phrase, action in PHRASES.items():
+            groups.setdefault(action.label, []).append(phrase)
+        return JSONResponse(groups)
+
     @app.get("/phone-link")
     async def phone_link_json() -> JSONResponse:
         return JSONResponse({"url": phone_link})

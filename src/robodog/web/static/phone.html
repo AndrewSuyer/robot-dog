@@ -54,6 +54,10 @@
   #talk { font-size: 18px; padding: .8em; touch-action: none; }
   #talk.held { background: var(--ok); border-color: var(--ok); }
   #voicehelp { color: var(--dim); font-size: 12px; max-width: 9em; }
+  #phrases { margin-top: .4em; color: var(--dim); font-size: 13px; }
+  #phrases summary { padding: .3em 0; }
+  #phraselist dt { color: var(--text); margin-top: .4em; }
+  #phraselist dd { margin: 0 0 0 .8em; }
   h3 { margin: .6em 0 .3em; font-size: 13px; color: var(--dim); text-transform: uppercase;
        letter-spacing: .06em; }
   #tricks { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4em; }
@@ -90,6 +94,7 @@
       <button id="talk">🎤 Hold to talk</button>
       <span id="voicehelp">e.g. “sit”, “good boy”, “shake buttocks”</span>
     </div>
+    <details id="phrases"><summary>What can I say?</summary><dl id="phraselist"></dl></details>
     <h3>Tricks</h3>
     <div id="tricks"></div>
     <div id="mapbox" hidden>
@@ -312,6 +317,18 @@ $("map").addEventListener("click", (e) => {
   const px = (e.clientX - r.left) * c.width / r.width, py = (e.clientY - r.top) * c.height / r.height;
   const x = (px - g.ox) / g.s, y = (g.oy - py) / g.s;
   if (x >= 0 && y >= 0 && x <= world.width && y <= world.height) { send({type: "goto", x, y}); say(`going to (${x.toFixed(2)}, ${y.toFixed(2)})`); }
+});
+
+// ---------------------------------------------------------------- voice help
+$("phrases").addEventListener("toggle", async () => {
+  if (!$("phrases").open || $("phraselist").childElementCount) return;
+  const groups = await (await fetch("/voice-phrases")).json();
+  for (const [does, phrases] of Object.entries(groups)) {
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = does.replace("_", " ");
+    dd.textContent = phrases.map((p) => `“${p}”`).join(", ");
+    $("phraselist").append(dt, dd);
+  }
 });
 
 // ---------------------------------------------------------------- go
