@@ -128,6 +128,9 @@ function connect() {
 // Round trip to the laptop, shown top right: tells a slow Wi-Fi from a slow dog.
 let rtt = null;
 setInterval(() => send({type: "ping", t: performance.now()}), 2000);
+// Keep getting a finger's events after it slides off the button. Some browsers refuse
+// (e.g. an already-lifted pointer): that must never stop the button itself from working.
+function capture(el, e) { try { el.setPointerCapture(e.pointerId); } catch (err) { /* fine */ } }
 function send(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); }
 let bubbleTimer = null;
 function say(text) {
@@ -198,7 +201,7 @@ function stopDriving() {
 }
 setInterval(() => { if (held) send({type: "drive", motion: held}); }, 150);  // the deadman needs repeats
 document.querySelectorAll("#pad button").forEach((b) => {
-  b.addEventListener("pointerdown", (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); startDriving(b.dataset.m, b); });
+  b.addEventListener("pointerdown", (e) => { e.preventDefault(); capture(b, e); startDriving(b.dataset.m, b); });
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) b.addEventListener(ev, stopDriving);
   b.addEventListener("contextmenu", (e) => e.preventDefault());
 });
@@ -231,7 +234,7 @@ function sendView() {
 }
 $("videobox").addEventListener("pointerdown", (e) => {
   if (!(state && state.view && state.view.adjustable)) return;
-  $("videobox").setPointerCapture(e.pointerId);
+  capture($("videobox"), e);
   pointers.set(e.pointerId, {x: e.clientX, y: e.clientY});
   look = {yaw: state.view.yaw, pitch: state.view.pitch, fov: state.view.fov};
 });
@@ -263,7 +266,7 @@ for (const ev of ["pointerup", "pointercancel"]) $("videobox").addEventListener(
 let talk = null;
 async function startTalking() {
   if (!window.isSecureContext || !navigator.mediaDevices) {
-    say("Voice needs the https link: start the laptop with  robodog web --phone --https");
+    say("Voice needs the https link: on the laptop run: robodog web --phone --https");
     return;
   }
   $("talk").classList.add("held");
@@ -311,7 +314,7 @@ function stopTalking() {
   const finish = () => { t.sock.send("end"); setTimeout(() => t.sock.close(), 3000); };
   if (t.open) finish(); else t.sock.onopen = finish;
 }
-$("talk").addEventListener("pointerdown", (e) => { e.preventDefault(); $("talk").setPointerCapture(e.pointerId); startTalking(); });
+$("talk").addEventListener("pointerdown", (e) => { e.preventDefault(); capture($("talk"), e); startTalking(); });
 for (const ev of ["pointerup", "pointercancel"]) $("talk").addEventListener(ev, stopTalking);
 $("talk").addEventListener("contextmenu", (e) => e.preventDefault());
 
