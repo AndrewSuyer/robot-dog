@@ -213,7 +213,8 @@ class MainActivity : Activity() {
         val link = prefs.getString("laptopLink", "") ?: ""
         val uri = Uri.parse(link)
         if (uri.scheme?.startsWith("http") != true || uri.host == null) return
-        val videoUrl = uri.buildUpon().path("/video.mjpg").build().toString()
+        // a phone-sized stream (the laptop shrinks it): less to send, so less delay
+        val videoUrl = uri.buildUpon().path("/video.mjpg").appendQueryParameter("w", "1280").build().toString()
         video.loadDataWithBaseURL(link,
             "<body style='margin:0;background:#000'><img src='$videoUrl' style='width:100%;height:100vh;object-fit:contain'></body>",
             "text/html", "utf-8", null)

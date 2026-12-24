@@ -255,6 +255,9 @@ def create_app(
         try:
             while True:
                 msg = await websocket.receive_json()
+                if msg.get("type") == "ping":  # the phone measures its Wi-Fi delay
+                    await websocket.send_json({"type": "pong", "t": msg.get("t")})
+                    continue
                 try:
                     await handle(session, msg)
                 except (ValueError, KeyError, TypeError) as e:

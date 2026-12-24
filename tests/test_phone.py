@@ -187,3 +187,12 @@ def test_video_can_be_shrunk_for_phones():
         jpeg = chunk[chunk.index(b"\xff\xd8") : chunk.index(b"\xff\xd9") + 2]
         assert cv2.imdecode(np.frombuffer(jpeg, np.uint8), cv2.IMREAD_COLOR).shape[1] == 160
         c.app.state.closing.set()
+
+
+def test_ping_for_the_phones_delay_readout():
+    with TestClient(create_app(make)) as c, c.websocket_connect("/ws") as ws:
+        ws.send_json({"type": "ping", "t": 123.5})
+        while (m := ws.receive_json())["type"] != "pong":
+            pass
+        assert m["t"] == 123.5
+        assert c.app.state.session.dog.motion.value == "stop"  # a ping moves nothing

@@ -122,8 +122,12 @@ function connect() {
     if (m.type === "world") { world = m; buildTricks(m.tricks); }
     else if (m.type === "state") { state = m; if (world) world.obstacles = m.obstacles; render(); }
     else if (m.type === "error") { say(`⚠ ${m.message}`); }
+    else if (m.type === "pong") { rtt = Math.round(performance.now() - m.t); }
   };
 }
+// Round trip to the laptop, shown top right: tells a slow Wi-Fi from a slow dog.
+let rtt = null;
+setInterval(() => send({type: "ping", t: performance.now()}), 2000);
 function send(msg) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(msg)); }
 let bubbleTimer = null;
 function say(text) {
@@ -134,7 +138,8 @@ function say(text) {
 let lastNotice = "";
 function render() {
   const nav = state.nav && state.nav !== "idle" ? ` · ${state.nav_message || state.nav}` : "";
-  $("status").textContent = `${state.driver} · ${state.motion.replace("_", " ")}${nav}`;
+  const lag = rtt === null ? "" : ` · ${rtt} ms`;
+  $("status").textContent = `${state.driver} · ${state.motion.replace("_", " ")}${nav}${lag}`;
   $("novideo").hidden = state.has_camera;
   $("video").hidden = !state.has_camera;
   $("lookhint").hidden = !(state.view && state.view.adjustable);

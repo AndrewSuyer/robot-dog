@@ -17,6 +17,8 @@ enum LaptopLink {
         guard let page = page(from: link), var parts = URLComponents(url: page, resolvingAgainstBaseURL: false)
         else { return nil }
         parts.path = "/video.mjpg"
+        // a phone-sized stream (the laptop shrinks it): less to send, so less delay
+        parts.queryItems = (parts.queryItems ?? []) + [URLQueryItem(name: "w", value: "1280")]
         return parts.url
     }
 }

@@ -58,7 +58,8 @@ Ctrl-C on the laptop. If the phone loses the connection, the dog stops by itself
 
 **Send back:**
 - Did the page load on the phone, or did you need step 2?
-- Do the arrows feel responsive? How far behind is the video (roughly, in seconds)?
+- Do the arrows feel responsive? How far behind is the video (roughly, in seconds)? What
+  number of **ms** does the top right of the page show (the Wi-Fi round trip)?
 - A screenshot from the phone.
 - Anything awkward to press.
 
