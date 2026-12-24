@@ -41,7 +41,8 @@ Steps:
 3. Start the simulator version first (no dog needed): `uv run robodog web --phone`.
    It prints a link and a QR code. Scan the QR code with the phone's camera and open the
    link.
-4. You should see the simulated room as video, a red STOP, arrows, tricks and a map. Hold ▲:
+4. It should look like [this screenshot](images/phone-app.png): the simulated room as video,
+   a red STOP, arrows, tricks and a map. Hold ▲:
    does the dog in the video walk? Let go: does it stop? Tap a spot on the map.
 5. Add it to the home screen:
    - iPhone: Share → **Add to Home Screen**.

@@ -141,6 +141,23 @@ function render() {
   if (state.can_navigate) drawMap();
 }
 
+// ---------------------------------------------------------------- keep the screen on, buzz on press
+// The screen dimming mid-drive is annoying (and hides STOP). Wake Lock needs a secure page
+// (--https); browsers without it just ignore this. Vibration works on Android, not iPhone.
+let wakeLock = null;
+async function keepAwake() {
+  if (!("wakeLock" in navigator) || document.hidden || wakeLock) return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+    wakeLock.addEventListener("release", () => { wakeLock = null; });
+  } catch (e) { /* not allowed here: fine */ }
+}
+document.addEventListener("visibilitychange", keepAwake);
+document.addEventListener("pointerdown", keepAwake, {once: true});
+document.addEventListener("pointerdown", (e) => {
+  if (e.target.closest("button") && navigator.vibrate) navigator.vibrate(12);
+});
+
 // ---------------------------------------------------------------- video (MJPEG, restarts if it drops)
 function startVideo() { $("video").src = `/video.mjpg?t=${Date.now()}`; }
 $("video").onerror = () => setTimeout(startVideo, 1500);
