@@ -7,6 +7,7 @@ struct DirectView: View {
     @ObservedObject var radio: DogRadio
     @Binding var laptopLink: String
     @State private var held: Action?
+    @StateObject private var voice = VoiceControl()
     @Environment(\.scenePhase) private var phase
     private let tick = Timer.publish(every: 0.15, on: .main, in: .common).autoconnect()
 
@@ -39,6 +40,8 @@ struct DirectView: View {
                         HoldButton(symbol: "arrow.clockwise", action: .turnRight, held: $held, radio: radio)
                     }
                 }
+
+                TalkButton(voice: voice, radio: radio)
 
                 LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 3), spacing: 8) {
                     ForEach(ButtonState.tricks, id: \.name) { trick in

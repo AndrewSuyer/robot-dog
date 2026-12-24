@@ -9,7 +9,7 @@ let package = Package(
     platforms: [.iOS(.v16), .macOS(.v13)],
     products: [.library(name: "FengmaProtocol", targets: ["FengmaProtocol"])],
     targets: [
-        .target(name: "FengmaProtocol"),
+        .target(name: "FengmaProtocol", resources: [.copy("Resources/voice-commands.json")]),
         .testTarget(name: "FengmaProtocolTests", dependencies: ["FengmaProtocol"]),
     ]
 )

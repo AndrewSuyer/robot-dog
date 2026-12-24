@@ -265,3 +265,10 @@ def test_voice_cheat_sheet_is_up_to_date():
 
     sheet = Path(__file__).resolve().parents[1] / "docs" / "voice-commands.md"
     assert sheet.read_text() == cheat_sheet(), "run `just voice-sheet`"
+
+
+def test_native_apps_voice_tables_are_up_to_date():
+    from robodog.voice import export
+
+    for path in export.TARGETS:
+        assert path.read_text() == export.text(), "run `just voice-export`"

@@ -19,6 +19,8 @@ targets:
       properties:
         CFBundleDisplayName: robodog
         NSBluetoothAlwaysUsageDescription: robodog drives the dog over Bluetooth.
+        NSMicrophoneUsageDescription: robodog listens while you hold the talk button.
+        NSSpeechRecognitionUsageDescription: robodog turns what you say into dog commands.
         NSLocalNetworkUsageDescription: robodog shows the video and controls from your laptop.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
@@ -30,5 +32,6 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: local.robodog.app
         CODE_SIGN_STYLE: Automatic
+        SWIFT_VERSION: "5.0"
         MARKETING_VERSION: "0.1"
         CURRENT_PROJECT_VERSION: "1"
