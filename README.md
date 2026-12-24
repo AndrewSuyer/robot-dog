@@ -48,8 +48,8 @@ line is where the dog really went; the magenta arrow is what the camera measured
 | Laptop → dog over Bluetooth, safety (Stop on exit, deadman) | ✅ works on the real dog |
 | Keyboard teleop (sim and real) | ✅ `just teleop` (held arrows now drive continuously) |
 | Demo show (`robodog show --driver fengma --pair`) | ✅ sim; ⏳ first real run (H30) |
-| Voice commands: ~140 phrases ("sit", "guard", "shake buttocks", "good boy"...; offline Vosk), also in the dashboard and the phone app | ✅ sim + robot-voice sweep (93 %, 0 unsafe); ⏳ real dog (H32) |
-| Phone app: web (`web --phone`), native iPhone + Android that drive the dog directly | ✅ web in sim; native protocol byte-exact; ⏳ real phone (H36-H39) |
+| Voice commands: 138 phrases ("sit", "guard", "shake buttocks", "good boy"...; offline Vosk), also in the dashboard and the phone app | ✅ sim + robot-voice sweep (97 %, 0 unsafe); ⏳ real dog (H32) |
+| Phone app: web (`web --phone`), native iPhone + Android that drive the dog directly (with voice) | ✅ web in sim; native protocol + voice match Python; ⏳ real phone (H36-H39) |
 | Cameras | Insta360 X3 (USB webcam / Wi-Fi preview, H27-H28) is the best bet; action cam and dash cam wait for a microSD card |
 | Camera model, calibration, ArUco tracking, 360° reframing | ✅ in sim; ⏳ needs live video (H27) |
 | Closed-loop `go_to(x, y)`, motion calibration | ✅ in sim; `fit-timing` turns tape-measure notes into speeds (H22) |
