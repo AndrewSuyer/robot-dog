@@ -34,7 +34,7 @@ Three ways to drive the dog from a phone. The decision and the reasons are in
 - **Voice (`--https`).** The page records the microphone while you hold the button and
   streams raw sound (16,000 numbers per second) over `/ws/audio`.
   - The laptop's offline recogniser (Vosk, `robodog.voice`) turns it into words, then into
-    a command: the same 138 phrases as the laptop microphone.
+    a command: the same 137 phrases as the laptop microphone.
   - "stop" acts as soon as it's heard, before you finish the sentence.
 - **Why https.** Phones only allow the microphone on secure pages. The laptop makes its own
   small *certificate authority* (CA) and a certificate for its Wi-Fi address. Your phone

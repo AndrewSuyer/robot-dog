@@ -25,6 +25,8 @@ from robodog.voice.commands import PHRASES, grammar, parse_alternatives
 from robodog.voice.listen import DEFAULT_MODEL, Recognizer
 
 VOICES = (("en-us", 150), ("en-gb", 130))
+# `--more`: faster talkers, a higher voice, a Scottish accent (found "stand still" -> "stand tail")
+MORE_VOICES = (("en-us", 190), ("en-gb", 180), ("en-us+f3", 150), ("en-sc", 140))
 
 
 @dataclass(frozen=True)
@@ -63,7 +65,12 @@ def hear(rec_factory, wav: Path) -> tuple[str, ...]:
     return ()
 
 
-def check(phrases: list[str] | None = None, model: Path = DEFAULT_MODEL) -> tuple[int, list[Miss]]:
+def check(
+    phrases: list[str] | None = None,
+    model: Path = DEFAULT_MODEL,
+    voices: tuple[tuple[str, int], ...] = VOICES,
+) -> tuple[int, list[Miss]]:
+    """(how many phrase x voice tries, the misses)."""
     phrases = list(PHRASES) if phrases is None else phrases
     g = grammar()
 
@@ -75,7 +82,7 @@ def check(phrases: list[str] | None = None, model: Path = DEFAULT_MODEL) -> tupl
     with tempfile.TemporaryDirectory() as tmp:
         for phrase in phrases:
             want = PHRASES[phrase]
-            for voice, speed in VOICES:
+            for voice, speed in voices:
                 total += 1
                 alts = hear(factory, speak(phrase, voice, speed, Path(tmp)))
                 got = parse_alternatives(list(alts))
@@ -90,7 +97,7 @@ def check(phrases: list[str] | None = None, model: Path = DEFAULT_MODEL) -> tupl
     return total, misses
 
 
-def run(phrases: list[str] | None = None) -> int:
+def run(phrases: list[str] | None = None, more: bool = False) -> int:
     for tool in ("espeak-ng", "ffmpeg"):
         if shutil.which(tool) is None:
             print(f"needs {tool} (it's in the nix dev shell)")
@@ -98,7 +105,7 @@ def run(phrases: list[str] | None = None) -> int:
     if not DEFAULT_MODEL.is_dir():
         print("needs the speech model: run `just voice-model` once")
         return 1
-    total, misses = check(phrases)
+    total, misses = check(phrases, voices=VOICES + MORE_VOICES if more else VOICES)
     for m in misses:
         flag = "UNSAFE " if m.unsafe else ""
         print(f"{flag}{m.phrase!r} ({m.voice}): heard {list(m.heard)} -> {m.got}, wanted {m.want}")

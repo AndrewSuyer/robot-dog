@@ -13,7 +13,6 @@
   "wait",
   "leave it",
   "drop it",
-  "stand still",
   "sit",
   "sit down",
   "lie down",
@@ -183,10 +182,6 @@
    "kind": "stop"
   },
   "drop it": {
-   "label": "stop",
-   "kind": "stop"
-  },
-  "stand still": {
    "label": "stop",
    "kind": "stop"
   },

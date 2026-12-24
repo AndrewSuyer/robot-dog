@@ -95,10 +95,10 @@ PHRASES: dict[str, VoiceAction] = {
         "wait",
         "leave it",
         "drop it",
-        "stand still",
     ),
     # (not "stand up": "up" alone then swallows "back up"; not "do a trick": "do a" then
-    # turns "who's a good boy" into "do a good boy". `robodog voice-check` found both.)
+    # turns "who's a good boy" into "do a good boy"; not "stand still": a fast voice became
+    # "stand tail", which stops nothing. `robodog voice-check` found all three.)
     # sitting and lying
     # (not "take a seat": the recogniser then hears "sit" as "seat")
     **_many(_t(Trick.SIT_DOWN), "sit", "sit down"),

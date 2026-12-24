@@ -288,7 +288,7 @@ Steps:
    just before you run it, as with the other tests.
 2. Speak normally from about 1 m from the laptop: "sit", "hello", "come here", "turn left",
    "shut up", "pee", "dance", "stop", and your new ones, "guard" and "shake buttocks". The
-   full list (138 phrases, such as "roll over", "good boy", "fetch", "play dead") is
+   full list (137 phrases, such as "roll over", "good boy", "fetch", "play dead") is
    in `docs/voice-commands.md`; try any you like.
 3. The terminal prints what it heard. Try each command a few times, then try from further
    away (2-3 m), and while the dog is playing music.

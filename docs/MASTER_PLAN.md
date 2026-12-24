@@ -170,7 +170,7 @@ everything downstream; build against the simulator in parallel so I'm never idle
 - ⬜ On-dog camera (action cam over Wi-Fi if it has it, or a cheap ESP32-S3 camera board)
 - ⬜ ESP32 control-board replacement for true joint-level control and telemetry, only if
   BLE control is too limited
-- ✅ Voice commands: 138 phrases + routines, 97 % / 0 unsafe in the robot-voice sweep
+- ✅ Voice commands: 137 phrases + routines, 97 % / 0 unsafe in the robot-voice sweep
   (`voice-check`); ⏳ real voices (H32, H37)
 - ⬜ LLM "brain" calling the high-level API as tools
 

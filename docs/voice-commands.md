@@ -6,7 +6,7 @@ wake word and even mid-sentence. Walks are short (at most 3 s).
 
 | The dog does | You say |
 |---|---|
-| stop | "stop", "shut up", "be quiet", "quiet", "hush", "stay", "freeze", "no", "wait", "leave it", "drop it", "stand still" |
+| stop | "stop", "shut up", "be quiet", "quiet", "hush", "stay", "freeze", "no", "wait", "leave it", "drop it" |
 | sit_down | "sit", "sit down" |
 | get_down | "lie down", "lay down", "down", "get down", "play dead", "go to sleep", "sleep", "bed time", "go to bed", "good night", "take a nap", "rest", "relax", "bad boy", "bad girl" |
 | urinate | "pee", "go pee", "potty", "go potty", "do your business", "lift your leg" |
