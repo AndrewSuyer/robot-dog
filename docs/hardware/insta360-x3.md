@@ -21,6 +21,8 @@ been tested on the owner's unit yet.** The owner brought this camera to the proj
 | Date | Test | Result | Meaning |
 |---|---|---|---|
 | 2026-12-23 | Owner | Has an Insta360 X3 and thinks it can be mounted on the dog | Planning only; see §6. First tests: H27 (USB webcam), H28 (Wi-Fi preview) |
+| 2026-12-24 | H27 (`data/usb-probes/20261225T024625Z-x3`) | Plugged in: first `2e1a:0002` (vendor class) for 1.2 s, then **`2e1a:00c1` webcam mode**: UVC **MJPG 1920x1080 / 1280x720 / 640x360 @ 30 fps** plus a **USB Audio (UAC) microphone**. Two video nodes: `video0` = picture, `video1` = metadata (opening it failed). 640x360 grabbed at 29 fps. The frame is a vertical split: the back lens on top, the front lens below. Webcam mode then didn't reappear on later plug-ins (battery? the camera's screen was off) | **[Confirmed]** Route 1 works. `--camera x3` picks the picture node; `--device x3` uses the mic. Reliability: H42 |
+| 2026-12-24 | Desk test | The Insta360 app can push its live stream to a custom RTMP address (online manual). `just x3-rtmp` (mediamtx) relays it as RTSP; tested with a synthetic H.264 + AAC stream: OpenCV frames and voice both worked | Wireless with sound, if the app accepts a LAN address: H43. Topology: the laptop and phone both on the X3's Wi-Fi **[Inferred]** |
 
 ## 1. Summary for an agent starting cold
 

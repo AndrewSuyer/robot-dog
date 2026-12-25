@@ -15,6 +15,178 @@ it will be "Stop".
 
 ---
 
+# Round 7 (2026-12-24, evening): smooth walking, the X3 on the dog
+
+What's new since your answers:
+
+- **The pulsing walk: likely root cause found.** The laptop's Bluetooth log shows that at the
+  start of **every** session you ran tonight it refused our fast repeat rate, and the
+  software quietly fell back to Bluetooth's slow default: about one packet a second. A
+  walking command arriving once a second gives exactly a pulsing walk. Tricks still worked,
+  because one packet is enough for them. Now the laptop repeats every **20 ms** (5 times
+  faster than the vendor's app). It has more fast fallbacks and prints the rate it got. If
+  it ever ends up slow again, it prints a clear WARNING instead of carrying on silently.
+  H40 checks it.
+- **X3 webcam:** `/dev/video1` was the camera's metadata channel, not its picture. Every
+  webcam makes one, and that caused your error. Now just say `--camera x3` and the software
+  finds the right one, or tells you plainly that the camera isn't in webcam mode.
+- **X3 microphone:** in webcam mode the X3 is also a USB microphone. Voice can use it:
+  `--device x3`.
+- **Voice ignoring the dog's own music:** for 8 seconds after a trick, only "stop" is obeyed
+  (your H32 report).
+- **X3 wireless, with sound:** the Insta360 phone app can send its live stream to the
+  laptop. I tested the laptop side with a stand-in stream: video and voice both worked. H43
+  tries it for real.
+- **A mount design for your snow kit:** `docs/hardware/x3-mount.md`. With
+  `--camera-on-dog`, the software refuses tricks that tip the dog (handstand, push-up, swim,
+  kung fu, dance).
+- **"Save as app" on the phone:** fixed, I think (H44).
+
+**Order:** H40 (the most important) → H42 → H44 → H41 → H43. Then the leftovers from
+rounds 5–6: H28, H22, H31, H33–H35, and H21 (the microSD card).
+
+## H40. Does the dog walk smoothly now? (10 minutes)
+
+*Why:* to confirm the fix, and to learn how fast the dog needs its packets.
+
+**Safety:** legs free at first (hold the dog or lay it on its side), then on the floor with
+room. Ctrl-C stops everything.
+
+Steps:
+1. Switch the dog on.
+2. Run `uv run robodog dog-test --pair --plan smooth`.
+3. Near the top it prints `Bluetooth: repeating every 20 ms`. Note the line it shows: it
+   could also say `100 ms (default power)`, or a WARNING.
+4. It walks forward for 4 s three times: with a packet every 100 ms (the vendor app's
+   rate), then 50 ms, then 20 ms. Then it turns for 4 s at 20 ms. After each one, type
+   "smooth" or "pulsing" (or describe it).
+5. Then try `just teleop` and hold an arrow key, and the phone app (H36) holding an arrow.
+
+**Send back:**
+- The "repeating every ..." line, and any WARNING.
+- Smooth or pulsing for each of the four steps.
+- Teleop and phone: smooth now?
+
+**Answers:**
+
+
+## H42. The X3 as a webcam again, plus its microphone (10 minutes)
+
+*Why:* webcam mode worked once, then not again. I want to know what makes it appear, and to
+try the camera's microphone.
+
+Steps:
+1. Charge the X3 first (your guess about the battery may be right). Then switch it on so
+   its screen is lit **before** plugging in the USB cable.
+2. Plug it in. If the camera's screen asks what to do, choose **Webcam** (or "USB webcam").
+   Note exactly what it shows.
+3. Run `just x3-view`. It now finds the camera by itself. If the camera isn't in webcam mode,
+   it says so in plain words: note the message.
+4. If the picture shows: Ctrl-C, then `uv run robodog voice --device x3`, and say "sit" and
+   "come here" from about 1 m away, then from 2 m. The first line shows which microphone it
+   uses.
+5. If webcam mode never appears: run `uv run robodog usb-watch --label x3`, unplug and
+   replug, and note what you did on the camera's screen.
+
+**Send back:**
+- What the camera's screen showed when plugged in, and what you chose.
+- Did `just x3-view` show the picture? Any message?
+- Voice through the X3's mic: did it hear you, and from how far?
+- The battery level when it worked or failed.
+
+**Answers:**
+
+
+## H44. Save the phone page as an app, second try (2 minutes)
+
+*Why:* an iPhone home-screen app keeps its own cookies, separate from Safari, so it opened
+without the access key and was refused. The app now remembers the key itself.
+
+Steps:
+1. Delete the old robodog icon from your home screen (press and hold it → Remove App).
+2. On the laptop, run `uv run robodog web --phone` and scan the new QR code.
+3. In Safari: Share button → **Add to Home Screen**.
+4. Open it from the home screen.
+
+**Send back:** did it open and drive the simulator? If not, what did it show?
+
+**Answers:**
+
+
+## H41. Mount the X3 on the dog with the snow kit (20 minutes)
+
+*Why:* on the dog, the X3 sees everything around it. The software can then find the dog's
+position from wall markers and show its view on the phone.
+
+Read `docs/hardware/x3-mount.md` first (two minutes, it has a picture).
+
+Steps:
+1. **Photo first:** lay out everything in the snow kit on a table, take one photo, and put
+   it in `docs/hardware/photos/`. Then I can name the exact parts in future instructions.
+2. Build the "saddle": put the strap round the dog's **waist** (the middle section between
+   the front and back leg joints), with the mount base on top and centred. Put something
+   anti-slip underneath (foam, rubber or tape). The strap must not touch the leg joints or
+   cover the speaker (underneath, toward the back).
+3. **Dry run without the camera:** screw something of about 180 g onto the mount instead (a
+   phone in a sock, an apple in a bag). Then run
+   `uv run robodog dog-test --pair --plan first --camera-on-dog`. This is H29 too. Note
+   whether the dog walks, leans or struggles.
+4. Only if that went well: the real X3, upright, lenses facing front and back, with the
+   lanyard tied to the strap. Walk it with `just teleop`. Stay within arm's reach.
+5. Measure the height from the floor to the middle of the lens, in cm.
+
+**Safety:** no handstands, push-ups, swim, kung fu or dance with the camera on (with
+`--camera-on-dog` the software refuses them). Check the strap every few minutes.
+
+**Send back:**
+- The snow-kit photo, and a photo of the dog wearing the camera.
+- The dry run: did it walk normally with the weight?
+- With the camera: did it walk? Did the strap slip? The lens height (cm).
+
+**Answers:**
+
+
+## H43. X3 wireless, with sound, through the Insta360 app (20 minutes, an experiment)
+
+*Why:* on the dog the camera can't have a cable. The Insta360 app can send its live stream
+to a custom address. The laptop can receive it and show it on the dashboard, and voice
+commands can listen through the camera's microphone.
+
+**Note:** for this, the laptop joins the **camera's** Wi-Fi, so it has no internet until you
+switch back. That's fine: the dog uses Bluetooth, not Wi-Fi. Your phone joins the camera's
+Wi-Fi too, as the app normally does.
+
+Steps:
+1. Connect the phone to the X3 in the Insta360 app as usual. The phone joins the camera's
+   Wi-Fi, named like `X3 XXXXXX.OSC`.
+2. On the laptop: Wi-Fi menu → join the same `X3 XXXXXX.OSC` network (password `88888888`,
+   unless you changed it).
+3. In a laptop terminal: `ip -4 addr`. Find the address starting with **192.168.42.** and
+   note it, for example 192.168.42.23.
+4. Run `just phone-open 1935`. This lets the stream through the laptop's firewall; it asks
+   for your password.
+5. Run `just x3-rtmp` and leave it running.
+6. In the app: **Live** → choose **RTMP / Streaming Software** (not YouTube or Facebook).
+   For the address, type `rtmp://192.168.42.23:1935/dog`, using your address from step 3.
+   Start the live stream, and keep the app open on screen.
+7. The `x3-rtmp` window should print `is publishing to path 'dog'`. In a second terminal:
+   `uv run robodog web --camera rtsp://127.0.0.1:8554/dog --reframe auto --voice --mic rtsp://127.0.0.1:8554/dog`.
+   Then open http://127.0.0.1:8000/ on the laptop.
+8. Say "sit" near the camera (the simulator should react). Then stop the stream, Ctrl-C both
+   terminals, and switch the laptop back to your normal Wi-Fi.
+
+**Send back:**
+- Did the app let you enter the RTMP address? Did it need internet or a login? Any error
+  code?
+- Did the `x3-rtmp` window say "publishing"? Did the video appear on the dashboard? Roughly
+  how much delay?
+- Did voice hear you through the camera?
+
+**Answers:**
+
+
+---
+
 # Round 6 (2026-12-23, evening): the phone app (do these together with round 5)
 
 What's new: you can drive the dog and watch its camera from your **phone**.
