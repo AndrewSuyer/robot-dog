@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import math
 from collections.abc import AsyncIterator, Awaitable, Callable
 
 from robodog.dog.driver import DogDriver
@@ -52,6 +53,13 @@ async def run_routine(dog: DogDriver, name: str, source: str = "voice") -> None:
         dog.stop(source=source)
 
 
+# The owner's H32 (2026-12-24): the always-on microphone "sometimes picked up on its own
+# dialog/music and interpreted that as a new command". After a trick (most play sounds) or a
+# routine, only stop words are obeyed for this long. A microphone on the dog (the X3's) sits
+# right next to its speaker, so this matters even more there.
+ECHO_GUARD_SECONDS = 8.0
+
+
 async def run_voice(
     dog: DogDriver,
     heard: AsyncIterator[Heard],
@@ -59,6 +67,7 @@ async def run_voice(
     wake: str | None = None,
     before_action: Callable[[], Awaitable[None]] | None = None,
     on_task: Callable[[asyncio.Task], None] | None = None,
+    echo_guard: float = 0.0,
 ) -> None:
     """Act on everything heard until the stream ends (or Ctrl-C). `dog` must be connected.
 
@@ -66,7 +75,10 @@ async def run_voice(
     navigation or show, so voice and dashboard never drive the dog at the same time.
     `on_task` is told about every show or routine started here, so the dashboard's STOP button
     (and anything else) can cancel it too.
+    `echo_guard`: seconds after a trick, show or routine during which only "stop" is obeyed
+    (for always-on microphones; see ECHO_GUARD_SECONDS). Push-to-talk passes 0.
     """
+    deaf_until = -math.inf
     stopped_early = False  # this utterance already stopped the dog from a partial result
     show: asyncio.Task | None = None
 
@@ -98,6 +110,10 @@ async def run_voice(
                     say(f"  ... '{h.text}' -> STOP (early)")
                 continue
             action = parse_alternatives(list(h.alternatives) or [h.text], wake)
+            if action is not None and not action.is_stop and dog.clock.now() < deaf_until:
+                say(f"heard '{h.text}': ignored while the dog performs (say 'stop' first)")
+                stopped_early = False
+                continue
             if action is None:
                 hint = f" (start with '{wake}')" if wake and parse(h.text) else ""
                 say(f"heard '{h.text}': not a command{hint}")
@@ -115,6 +131,8 @@ async def run_voice(
                     on_task(show)
                 if not (action.show or action.routine is not None):
                     execute(dog, action)
+                noisy = action.show or action.routine is not None or action.trick is not None
+                deaf_until = dog.clock.now() + echo_guard if noisy else -math.inf
                 say(f"heard '{h.text}' -> {action.label}")
             stopped_early = False
     finally:

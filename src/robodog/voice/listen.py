@@ -102,25 +102,67 @@ def hear_wav(
     return out
 
 
+# Names the owner can type for --device. The X3 in webcam mode is also a USB microphone
+# (its lsusb shows an Audio class interface; H27 probe 2026-12-24) whose name contains this.
+DEVICE_ALIASES = {"x3": "Insta360"}
+
+
+def to_16k_mono(pcm: bytes, rate: int, channels: int) -> bytes:
+    """int16 audio at any rate/channel count -> 16 kHz mono int16, as Vosk wants it.
+
+    USB microphones like the X3's usually only record at 48 kHz (often in stereo).
+    Linear interpolation is plenty for speech recognition.
+    """
+    import numpy as np
+
+    x = np.frombuffer(pcm, dtype=np.int16).astype(np.float32)
+    if channels > 1:
+        x = x.reshape(-1, channels).mean(axis=1)
+    if rate != SAMPLE_RATE and len(x):
+        n = round(len(x) * SAMPLE_RATE / rate)
+        x = np.interp(np.arange(n) * (rate / SAMPLE_RATE), np.arange(len(x)), x)
+    return np.clip(np.round(x), -32768, 32767).astype(np.int16).tobytes()
+
+
 async def microphone(
     model_path: Path = DEFAULT_MODEL,
     device: int | str | None = None,
     phrases: Iterable[str] | None = None,
 ) -> AsyncIterator[Heard]:
-    """Yield what the microphone hears, forever. Audio arrives in 0.1 s blocks."""
+    """Yield what the microphone hears, forever. Audio arrives in 0.1 s blocks.
+
+    `device`: None (the system default), a number or part of a name from
+    `python -m sounddevice`, or ``x3`` for the Insta360 X3's microphone (USB webcam mode).
+    """
     import sounddevice as sd
+
+    if isinstance(device, str):
+        device = int(device) if device.isdigit() else DEVICE_ALIASES.get(device.lower(), device)
+    info = sd.query_devices(device, "input")
+    # The default device (PipeWire/Pulse) converts for us; a raw USB mic may refuse 16 kHz.
+    try:
+        sd.check_input_settings(device=device, samplerate=SAMPLE_RATE, channels=1, dtype="int16")
+        rate, channels = SAMPLE_RATE, 1
+    except sd.PortAudioError:
+        rate = int(info["default_samplerate"])
+        channels = min(2, int(info["max_input_channels"]))
+    if device is not None:
+        print(f"microphone: {info['name']} ({rate} Hz, {channels} ch)", flush=True)
 
     rec = Recognizer(model_path, phrases)
     blocks: queue.Queue[bytes] = queue.Queue()
 
     def on_audio(indata, frames, time_info, status) -> None:  # runs on PortAudio's thread
-        blocks.put(bytes(indata))
+        data = bytes(indata)
+        if rate != SAMPLE_RATE or channels != 1:
+            data = to_16k_mono(data, rate, channels)
+        blocks.put(data)
 
     with sd.RawInputStream(
-        samplerate=SAMPLE_RATE,
-        blocksize=SAMPLE_RATE // 10,
+        samplerate=rate,
+        blocksize=rate // 10,
         dtype="int16",
-        channels=1,
+        channels=channels,
         device=device,
         callback=on_audio,
     ):

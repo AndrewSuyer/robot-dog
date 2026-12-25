@@ -110,7 +110,9 @@ class RobotSession:
         await self.dog.connect()  # sends Stop first
         if self.voice is not None:  # (make the heard-stream, wake word), set by `web --voice`
             make_heard, wake = self.voice
-            self.start_voice(make_heard(), wake)
+            from robodog.voice.run import ECHO_GUARD_SECONDS
+
+            self.start_voice(make_heard(), wake, echo_guard=ECHO_GUARD_SECONDS)
         if self.camera is not None:
             self._tasks.append(asyncio.create_task(self._capture_loop()))
 
@@ -262,7 +264,7 @@ class RobotSession:
                     await queue.put(h)
                     await websocket.send_json({"type": "heard", "text": h.text, "final": h.final})
 
-    def start_voice(self, heard, wake: str | None = None) -> None:
+    def start_voice(self, heard, wake: str | None = None, echo_guard: float = 0.0) -> None:
         """Voice commands while the dashboard runs (robodog.voice). Heard text shows as a notice.
 
         Each voice command first cancels the dashboard's own navigation or show."""
@@ -280,6 +282,7 @@ class RobotSession:
                     wake=wake,
                     before_action=self.cancel_nav,
                     on_task=self._voice_tasks.add,
+                    echo_guard=echo_guard,
                 )
             except asyncio.CancelledError:
                 raise

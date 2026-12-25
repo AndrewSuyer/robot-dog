@@ -138,6 +138,37 @@ async def test_run_voice_drives_the_sim_dog():
     assert any("not a command" in s for s in said)
 
 
+async def test_echo_guard_ignores_the_dogs_own_sounds_but_not_stop():
+    """H32: after a trick, its music must not be taken as the next command; 'stop' still is."""
+    from robodog.clock import SimClock
+    from robodog.sim.dog_model import DogModel
+    from robodog.sim.sim_dog import SimDog
+    from robodog.voice.listen import Heard
+    from robodog.voice.run import run_voice
+
+    clock = SimClock()
+    dog = SimDog(model=DogModel(), clock=clock)
+    issued, said = [], []
+    dog.add_listener(issued.append)
+
+    async def speech():
+        yield Heard("dance", final=True)
+        await clock.sleep(2.0)
+        yield Heard("come here", final=True)  # the dog's music, misheard: ignored
+        yield Heard("stop", final=True)  # always obeyed
+        yield Heard("come here", final=True)  # stop ended the guard
+        await clock.sleep(0.5)
+        yield Heard("sit", final=True)
+        await clock.sleep(9.0)
+        yield Heard("come here", final=True)  # guard over
+
+    async with dog:
+        await run_voice(dog, speech(), say=said.append, echo_guard=8.0)
+    voice = [getattr(c.kind, "value", c.kind) for c in issued if c.source == "voice"]
+    assert voice == ["dance", "stop", "forward", "sit_down", "forward"]
+    assert sum("ignored while the dog performs" in s for s in said) == 1
+
+
 def test_wake_word_gates_everything_but_stop():
     assert parse("sit", wake="atlas") is None
     assert parse("atlas sit", wake="atlas").trick is Trick.SIT_DOWN
@@ -284,3 +315,19 @@ def test_nothing_unrecognised_may_move_the_dog():
     assert parse_alternatives(["come here"]).motion is not None  # a clean command still walks
     assert parse_alternatives(["[unk] sit"]).label == "sit_down"  # tricks may have extra words
     assert parse_alternatives(["[unk] stop"]).is_stop  # and stopping always works
+
+
+def test_usb_mic_audio_is_converted_to_16k_mono():
+    """The X3's microphone records 48 kHz stereo; Vosk needs 16 kHz mono."""
+    import numpy as np
+
+    from robodog.voice.listen import to_16k_mono
+
+    t = np.arange(4800) / 48000  # 0.1 s
+    tone = (8000 * np.sin(2 * np.pi * 440 * t)).astype(np.int16)
+    stereo = np.stack([tone, tone], axis=1).tobytes()
+    out = np.frombuffer(to_16k_mono(stereo, 48000, 2), dtype=np.int16)
+    assert len(out) == 1600
+    expected = 8000 * np.sin(2 * np.pi * 440 * np.arange(1600) / 16000)
+    assert np.max(np.abs(out - expected)) < 100
+    assert to_16k_mono(tone[:160].tobytes(), 16000, 1) == tone[:160].tobytes()

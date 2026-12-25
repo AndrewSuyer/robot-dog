@@ -457,7 +457,8 @@ def _attach_voice(session, args: argparse.Namespace):
             print("voice: the speech model is missing; run `just voice-model` once. No voice.")
             return session
         phrases = grammar(args.wake)
-        session.voice = (lambda: listen.microphone(phrases=phrases), args.wake)
+        mic = getattr(args, "mic", None)
+        session.voice = (lambda: listen.microphone(device=mic, phrases=phrases), args.wake)
         print("voice: listening (say 'stop' any time)")
     return session
 
@@ -592,7 +593,7 @@ def _cmd_voice(args: argparse.Namespace) -> int:
 
     from robodog.voice import listen
     from robodog.voice.commands import PHRASES, grammar
-    from robodog.voice.run import run_voice
+    from robodog.voice.run import ECHO_GUARD_SECONDS, run_voice
 
     dog = _make_dog(args)
     rec = _attach_recorder(dog, args)
@@ -616,7 +617,7 @@ def _cmd_voice(args: argparse.Namespace) -> int:
                 print(f"Start each command with '{args.wake}', e.g. '{args.wake} sit'.")
             print("('stop' / 'shut up' / 'no' stop the dog at once.)  Ctrl-C quits.")
             mic = listen.microphone(device=args.device, phrases=phrases)
-            await run_voice(dog, mic, wake=args.wake)
+            await run_voice(dog, mic, wake=args.wake, echo_guard=ECHO_GUARD_SECONDS)
 
     try:
         asyncio.run(go())
@@ -818,7 +819,11 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser("voice", help="drive the dog (or the simulator) with spoken commands")
     s.add_argument("--driver", choices=["sim", "fengma"], default="sim")
     s.add_argument("--pair", action="store_true", help="send the pairing code first (fengma)")
-    s.add_argument("--device", help="microphone (number or name; see `python -m sounddevice`)")
+    s.add_argument(
+        "--device",
+        help="microphone: x3 (the Insta360's, over USB), a number or a name from "
+        "`python -m sounddevice`",
+    )
     s.add_argument("--wav", nargs="*", default=[], help="use 16 kHz mono WAV files instead")
     s.add_argument("--wake", help="require a wake word before commands, e.g. --wake atlas")
     s.add_argument("--no-record", action="store_true", help="don't record the session")
@@ -837,7 +842,9 @@ def build_parser() -> argparse.ArgumentParser:
     s = sub.add_parser(
         "room-calib", help="where is the camera? solve its pose from printed floor markers"
     )
-    s.add_argument("--camera", required=True, help="webcam index (0), /dev/videoN, or URL")
+    s.add_argument(
+        "--camera", required=True, help="webcam: x3, auto, index (0), /dev/videoN, or URL"
+    )
     s.add_argument("--layout", required=True, help="floor marker positions JSON")
     s.add_argument("--out", default="data/calib/room.json")
     s.add_argument("--intrinsics", help="ordinary camera: checkerboard calibration JSON")
@@ -852,7 +859,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     g = s.add_mutually_exclusive_group(required=True)
     g.add_argument("--image", help="a saved 360° frame")
-    g.add_argument("--camera", help="grab one frame: webcam index or /dev/videoN")
+    g.add_argument("--camera", help="grab one frame: x3, auto, webcam index or /dev/videoN")
     s.add_argument("--walls", required=True, help="wall markers JSON (walls.example.json)")
     s.add_argument("--height", type=float, default=0.25, help="X3 lens height above floor, m")
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
@@ -909,7 +916,9 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--driver", choices=["sim", "fengma"], default="sim")
     s.add_argument("--host", default="127.0.0.1")
     s.add_argument("--port", type=int, default=8000)
-    s.add_argument("--camera", help="webcam index (0), /dev/videoN or video URL")
+    s.add_argument(
+        "--camera", help="x3 (the Insta360 over USB), auto, webcam index, /dev/videoN or URL"
+    )
     s.add_argument("--calib", help="real driver: camera model JSON (enables tracking + go-to)")
     s.add_argument("--marker-height", type=float, default=0.20, help="m above the floor")
     s.add_argument("--room", type=float, nargs=2, default=(3.0, 3.0), metavar=("W", "H"))
@@ -920,6 +929,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--pair", action="store_true", help="real dog: send the pairing code first")
     s.add_argument("--no-record", action="store_true", help="real dog: don't record the session")
     s.add_argument("--voice", action="store_true", help="also obey voice commands (microphone)")
+    s.add_argument("--mic", help="with --voice: x3 (the Insta360's microphone) or a device name")
     s.add_argument(
         "--phone",
         action="store_true",
