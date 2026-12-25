@@ -15,7 +15,9 @@ command first sends the pairing code for 3 seconds, like the phone app's "connec
 | Keyboard driving | `just sim-teleop` | `just teleop` | Arrows walk/turn (keep going until Space), letters do tricks (shown on screen) |
 | Browser dashboard | `just web-sim` | `just web-dog` | Hold-to-drive arrows, trick buttons, **Demo show** buttons, map (click = go there, Shift+drag = draw furniture); open http://127.0.0.1:8000 |
 | Camera-guided navigation | `just sim-demo` | `web --calib` click-to-go, after H27 + H33 | The sim dog visits 4 waypoints around the furniture (A* routes, dashed), steered only by what the overhead camera sees; saved as a video |
-| Guided hardware tests | | `uv run robodog dog-test --plan first\|tricks\|timing\|program --pair` | One command at a time; you type what the dog did |
+| Guided hardware tests | | `uv run robodog dog-test --plan first\|tricks\|timing\|program\|smooth --pair` | One command at a time; you type what the dog did |
+| X3 view (USB) | `just x3-view` | add `--driver fengma --pair --camera-on-dog` | The X3 as a webcam (`--camera x3` finds it), with turn/tilt/zoom sliders. `uv run robodog voice --device x3` listens through the X3's microphone |
+| X3 wireless, with sound | `just x3-rtmp`, then `web --camera rtsp://127.0.0.1:8554/dog` | same, with `--driver fengma --pair` | The Insta360 app's live stream relayed to the dashboard; `--voice --mic rtsp://127.0.0.1:8554/dog` hears you through the camera (H43) |
 
 ## How each one works (for the curious)
 
@@ -34,5 +36,8 @@ command first sends the pairing code for 3 seconds, like the phone app's "connec
   camera is, and the dashboard can send the dog to any spot you click.
   If the dog gets stuck on something nobody drew, it adds a yellow box to the map and goes
   around it.
+- **Smooth walking** depends on how often the laptop repeats the packet: every 20 ms now. On
+  connect the terminal prints the rate it got; a WARNING means Bluetooth fell back to its
+  slow default (about once a second), and walking will pulse (`dog/transports/bluez_adv.py`).
 - **After a real run**, `just report` summarizes the last recorded session: commands by kind
   and source, your notes, and a picture of the path the camera tracked.
