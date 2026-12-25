@@ -32,3 +32,6 @@ data/phone/
 apps/ios/.build/
 apps/android/build/
 apps/android/.gradle/
+
+# webcam frames grabbed by usb-watch can show people in the room: keep them local
+data/usb-probes/**/*.jpg
