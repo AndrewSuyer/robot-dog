@@ -10,8 +10,9 @@ from dbus_fast.errors import DBusError
 from robodog.dog.transports import bluez_adv
 from robodog.dog.transports.bluez_adv import AdapterInfo, BlueZBroadcaster
 
-INFO = AdapterInfo(path="/org/bluez/hci0", powered=True, active_instances=0, max_tx_power=7,
-                   connected=[])
+INFO = AdapterInfo(
+    path="/org/bluez/hci0", powered=True, active_instances=0, max_tx_power=7, connected=[]
+)
 
 
 def test_profiles_fastest_first_slow_last():
@@ -68,11 +69,11 @@ async def test_slow_default_only_after_power_cycle_and_with_a_warning(monkeypatc
             return None
 
         def get_proxy_object(self, *a):
-            class O:
+            class Proxy:
                 def get_interface(self, *a):
                     return None
 
-            return O()
+            return Proxy()
 
     monkeypatch.setattr(bluez_adv, "MessageBus", lambda bus_type: Bus())
     await radio.start(6, b"x")

@@ -127,6 +127,7 @@ SLOW_WARNING = (
     "Bluetooth off and on and run the command again."
 )
 
+
 @dataclass
 class AdapterInfo:
     path: str
