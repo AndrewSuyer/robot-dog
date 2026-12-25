@@ -283,3 +283,19 @@ def test_stop_button_also_ends_a_voice_routine(tmp_path):
                 time.sleep(1.5)
                 later = [x for x in issued[pressed:] if x.source == "voice" and x.hold]
                 assert later == [], later  # no more voice moves after STOP
+
+
+def test_home_screen_app_starts_with_the_key():
+    """H37: an iPhone home-screen app doesn't share Safari's cookies, so it needs the key in its
+    start address; strangers asking for the manifest must not learn the key."""
+    with TestClient(create_app(make, key="s3cret")) as c:
+        assert "s3cret" not in c.get("/manifest.webmanifest").text
+        assert "s3cret" not in c.get("/manifest.webmanifest?key=wrong").text
+        page = c.get("/phone?key=s3cret").text
+        assert 'href="/manifest.webmanifest?key=s3cret"' in page
+        start = c.get("/manifest.webmanifest?key=s3cret").json()["start_url"]
+        assert start == "/phone?key=s3cret"
+        c.cookies.clear()
+        assert c.get(start).status_code == 200  # works with no cookie at all
+    with TestClient(create_app(make)) as c:  # no key: unchanged
+        assert c.get("/manifest.webmanifest").json()["start_url"] == "/phone"

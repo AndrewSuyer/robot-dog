@@ -26,11 +26,13 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import json
 import logging
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from importlib import resources
 from pathlib import Path
+from urllib.parse import quote
 
 from fastapi import FastAPI, Request, WebSocket, WebSocketDisconnect
 from fastapi.responses import HTMLResponse, JSONResponse, Response, StreamingResponse
@@ -118,11 +120,24 @@ def create_app(
 
     @app.get("/phone", response_class=HTMLResponse)
     async def phone_page() -> str:
-        return _static("phone.html").decode()
+        page = _static("phone.html").decode()
+        if key is not None:  # see manifest(): the home-screen app must start with the key
+            page = page.replace(
+                'href="/manifest.webmanifest"', f'href="/manifest.webmanifest?key={quote(key)}"'
+            )
+        return page
 
     @app.get("/manifest.webmanifest")
-    async def manifest() -> Response:
-        return Response(_static("manifest.webmanifest"), media_type="application/manifest+json")
+    async def manifest(request: Request) -> Response:
+        # Owner's H37 (2026-12-24): "saving the page as an app does not appear to work". An
+        # iPhone home-screen app has its own cookie storage, so it opened plain /phone without
+        # the key and got "access denied". The phone page (served only to someone holding the
+        # key) links here with ?key=, and the app then starts on /phone?key=... Without the
+        # right key the manifest stays generic, so it never reveals the key.
+        data = json.loads(_static("manifest.webmanifest"))
+        if key is not None and request.query_params.get("key") == key:
+            data["start_url"] = f"/phone?key={quote(key)}"
+        return Response(json.dumps(data, indent=2), media_type="application/manifest+json")
 
     @app.get("/sw.js")
     async def service_worker() -> Response:
