@@ -1,0 +1,24 @@
+# Local streaming relay for the Insta360 X3's wireless live stream (`just x3-rtmp`, H41).
+#
+# The Insta360 phone app can push its live stream to any RTMP address ("Streaming Software"
+# option). Point it at rtmp://<laptop>:1935/dog and this relay re-serves it on this laptop as
+# rtsp://127.0.0.1:8554/dog, which OpenCV (the dashboard's --camera) and ffmpeg can read.
+# The RTMP stream is H.264 and should also carry the camera's microphone [Unknown: test].
+# Only the protocols we need are switched on.
+logLevel: info
+api: no
+metrics: no
+pprof: no
+playback: no
+rtsp: yes
+rtspAddress: :8554
+rtpAddress: :8002  # (default :8000 would sit next to the web app's port)
+rtcpAddress: :8003
+rtmp: yes
+rtmpAddress: :1935
+hls: no
+webrtc: no
+srt: no
+moq: no
+paths:
+  all_others:

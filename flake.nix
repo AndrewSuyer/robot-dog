@@ -57,6 +57,7 @@
           ];
           video = [
             ffmpeg # ffmpeg / ffprobe / ffplay: inspect & play camera streams
+            mediamtx # RTMP -> RTSP relay for the X3's wireless live stream (just x3-rtmp)
             v4l-utils # v4l2-ctl: probe USB (UVC) webcams
             usbutils # lsusb: identify USB vendor/product IDs
             libheif # heif-dec: convert iPhone HEIC photos

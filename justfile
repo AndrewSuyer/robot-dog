@@ -123,7 +123,7 @@ show-sim:
     uv run robodog show --driver sim
 
 # Insta360 X3 live in the browser, as a normal view with look-around sliders (H27)
-x3-view dev="/dev/video2":
+x3-view dev="x3":
     uv run robodog web --camera {{dev}} --reframe auto --pitch 0
 
 # Where is the room camera? Solve its pose from the floor markers (H33 step 5)
@@ -159,6 +159,12 @@ voice-export:
     uv run python -m robodog.voice.export
 
 # Let phones reach `robodog web --phone` through the laptop's firewall (until reboot; asks for your password)
+# X3 wireless, with sound: relay the Insta360 app's RTMP live stream (H41). Ctrl-C to stop.
+x3-rtmp:
+    @echo "Insta360 app: Live > RTMP / Streaming Software, address rtmp://<this laptop's address on the X3 Wi-Fi>:1935/dog"
+    @echo "Then in another terminal: uv run robodog web --camera rtsp://127.0.0.1:8554/dog --reframe auto --voice --mic rtsp://127.0.0.1:8554/dog"
+    mediamtx tools/mediamtx.yml
+
 phone-open port="8000":
     sudo env -u LD_LIBRARY_PATH iptables -C nixos-fw -p tcp --dport {{port}} -j nixos-fw-accept 2>/dev/null || sudo env -u LD_LIBRARY_PATH iptables -I nixos-fw -p tcp --dport {{port}} -j nixos-fw-accept
     @echo "Port {{port}} open for phones until the next reboot (or: just phone-close)."

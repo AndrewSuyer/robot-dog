@@ -124,6 +124,31 @@ def to_16k_mono(pcm: bytes, rate: int, channels: int) -> bytes:
     return np.clip(np.round(x), -32768, 32767).astype(np.int16).tobytes()
 
 
+async def stream_audio(
+    url: str, model_path: Path = DEFAULT_MODEL, phrases: Iterable[str] | None = None
+) -> AsyncIterator[Heard]:
+    """Like `microphone`, but the sound track of a network stream (rtsp:// or rtmp://).
+
+    For the X3 on the dog: the Insta360 app's wireless live stream, relayed by
+    `just x3-rtmp` as rtsp://127.0.0.1:8554/dog. ffmpeg decodes the sound to 16 kHz mono.
+    """
+    rec = Recognizer(model_path, phrases)
+    args = ["ffmpeg", "-hide_banner", "-loglevel", "error"]
+    if url.startswith("rtsp://"):
+        args += ["-rtsp_transport", "tcp"]
+    args += ["-i", url, "-vn", "-ac", "1", "-ar", str(SAMPLE_RATE), "-f", "s16le", "-"]
+    proc = await asyncio.create_subprocess_exec(*args, stdout=asyncio.subprocess.PIPE)
+    try:
+        while chunk := await proc.stdout.read(SAMPLE_RATE // 5):  # ~0.1 s of audio
+            heard = rec.feed(chunk)
+            if heard is not None:
+                yield heard
+    finally:
+        if proc.returncode is None:
+            proc.kill()
+            await proc.wait()
+
+
 async def microphone(
     model_path: Path = DEFAULT_MODEL,
     device: int | str | None = None,
@@ -132,8 +157,13 @@ async def microphone(
     """Yield what the microphone hears, forever. Audio arrives in 0.1 s blocks.
 
     `device`: None (the system default), a number or part of a name from
-    `python -m sounddevice`, or ``x3`` for the Insta360 X3's microphone (USB webcam mode).
+    `python -m sounddevice`, ``x3`` for the Insta360 X3's microphone (USB webcam mode), or a
+    stream URL (rtsp://, rtmp://) to listen to its sound track (`stream_audio`).
     """
+    if isinstance(device, str) and device.startswith(("rtsp://", "rtmp://")):
+        async for heard in stream_audio(device, model_path, phrases):
+            yield heard
+        return
     import sounddevice as sd
 
     if isinstance(device, str):
