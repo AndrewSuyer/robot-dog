@@ -331,3 +331,20 @@ def test_usb_mic_audio_is_converted_to_16k_mono():
     expected = 8000 * np.sin(2 * np.pi * 440 * np.arange(1600) / 16000)
     assert np.max(np.abs(out - expected)) < 100
     assert to_16k_mono(tone[:160].tobytes(), 16000, 1) == tone[:160].tobytes()
+
+
+def test_find_input_picks_the_first_matching_microphone():
+    import pytest
+
+    from robodog.voice.listen import find_input
+
+    devices = [
+        {"name": "HDA Intel PCH: ALC295 Analog (hw:0,0)", "max_input_channels": 2},
+        {"name": "Insta360 X3: USB Audio (hw:2,0)", "max_input_channels": 0},  # output only
+        {"name": "Insta360 X3: USB Audio (hw:2,1)", "max_input_channels": 2},
+        {"name": "Insta360 X3 Analog Stereo", "max_input_channels": 2},
+    ]
+    assert find_input("x3", devices) == 2
+    assert find_input("alc295", devices) == 0
+    with pytest.raises(RuntimeError, match="webcam mode"):
+        find_input("x3", devices[:2])

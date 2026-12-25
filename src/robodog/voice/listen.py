@@ -107,6 +107,20 @@ def hear_wav(
 DEVICE_ALIASES = {"x3": "Insta360"}
 
 
+def find_input(name: str, devices) -> int:
+    """The first input device whose name contains `name` (or its alias), case ignored.
+
+    sounddevice itself refuses a name that matches several devices, which a USB microphone
+    can (e.g. its raw ALSA device and a PipeWire one).
+    """
+    want = DEVICE_ALIASES.get(name.lower(), name).lower()
+    for i, d in enumerate(devices):
+        if d["max_input_channels"] > 0 and want in d["name"].lower():
+            return i
+    hint = " Is the X3 plugged in, in webcam mode?" if name.lower() == "x3" else ""
+    raise RuntimeError(f"no microphone called {name!r}.{hint} (list: python -m sounddevice)")
+
+
 def to_16k_mono(pcm: bytes, rate: int, channels: int) -> bytes:
     """int16 audio at any rate/channel count -> 16 kHz mono int16, as Vosk wants it.
 
@@ -167,7 +181,7 @@ async def microphone(
     import sounddevice as sd
 
     if isinstance(device, str):
-        device = int(device) if device.isdigit() else DEVICE_ALIASES.get(device.lower(), device)
+        device = int(device) if device.isdigit() else find_input(device, sd.query_devices())
     info = sd.query_devices(device, "input")
     # The default device (PipeWire/Pulse) converts for us; a raw USB mic may refuse 16 kHz.
     try:
