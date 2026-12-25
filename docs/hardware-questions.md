@@ -80,8 +80,11 @@ Steps:
    its screen is lit **before** plugging in the USB cable.
 2. Plug it in. If the camera's screen asks what to do, choose **Webcam** (or "USB webcam").
    Note exactly what it shows.
-3. Run `just x3-view`. It now finds the camera by itself. If the camera isn't in webcam mode,
-   it says so in plain words: note the message.
+3. Stand the X3 upright on a table, lenses facing front and back, and run `just x3-view`. It
+   now finds the camera by itself. If the camera isn't in webcam mode, it says so in plain
+   words: note the message. If you get a picture: does it look like a normal, straight view?
+   Move the **turn** slider until the camera's front (the side without the screen) is in the
+   middle, and note the number.
 4. If the picture shows: Ctrl-C, then `uv run robodog voice --device x3`, and say "sit" and
    "come here" from about 1 m away, then from 2 m. The first line shows which microphone it
    uses.
@@ -90,7 +93,8 @@ Steps:
 
 **Send back:**
 - What the camera's screen showed when plugged in, and what you chose.
-- Did `just x3-view` show the picture? Any message?
+- Did `just x3-view` show the picture? Any message? Did the view look normal (not
+  stretched or mirrored)? The turn number that put the front in the middle.
 - Voice through the X3's mic: did it hear you, and from how far?
 - The battery level when it worked or failed.
 

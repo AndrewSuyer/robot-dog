@@ -420,9 +420,18 @@ def _web_session(args: argparse.Namespace):
             reframe = view_from_meta(json.loads(Path(args.calib).read_text()))
         if reframe is None and (view := _view_from_args(args)) is not None:
             reframe = (view, args.reframe)
+        x3 = args.camera == "x3"
+        if x3 and isinstance(reframe, tuple) and reframe[1] == "auto":
+            from robodog.camera.source import X3_WEBCAM_LAYOUT
+
+            reframe = (reframe[0], X3_WEBCAM_LAYOUT)  # auto-detection can't tell (source.py)
         # 360°: the camera's native size (the view sets the output size). Ordinary camera: the
         # size it was calibrated at, since K is only valid there.
         size = None if reframe or args.walls else cam_model.size if cam_model else (1280, 720)
+        if x3 and size is None:
+            from robodog.camera.source import X3_WEBCAM_SIZE
+
+            size = X3_WEBCAM_SIZE  # its sharpest mode (H27 grabbed only 640x360)
         camera = OpenCVSource(target, size=size)
         if args.walls:  # X3 on the dog: the dog finds itself; the video shows its 360° view
             from robodog.vision.self_localize import SelfLocator, load_walls

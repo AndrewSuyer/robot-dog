@@ -39,7 +39,11 @@ Session 21:58–22:4x (owner asked for 30–45 min). Owner answered H27, H30, H3
 - **Phone "save as app" (H37):** iPhone home-screen apps don't share Safari's cookies → the
   app opened without the key and was denied. The phone page now links
   `/manifest.webmanifest?key=…`, whose `start_url` carries the key (only for key holders).
-- X3 probe serial number redacted before committing.
+- X3 probe serial number redacted before committing. The probe's webcam frames show the
+  owner: untracked (in one earlier commit, 6a2c2c1) and usb-probe JPEGs are now git-ignored.
+- **X3 webcam picture is 16:9 stacked** (back lens on top), not the 1:2 shape reviews
+  described, so `--reframe auto` would have refused it. `--camera x3` now uses the stacked
+  layout at 1920x1080. Geometry [Inferred]; the yaw of "straight ahead" is checked in H42.
 
 ## Decisions
 - No system Bluetooth changes (no Experimental flag needed); everything stays user-level.

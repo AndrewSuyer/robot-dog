@@ -39,6 +39,14 @@ class CameraSource(Protocol):
 SYSFS_V4L = Path("/sys/class/video4linux")
 X3_VENDOR = "2e1a"  # Arashi Vision (Insta360). Webcam mode is product 00c1 (H27, 2026-12-24)
 
+# The X3's webcam picture (H27 frames, 2026-12-24): 16:9, the two lenses' views stacked: the
+# back lens (facing the user) on top, the front lens below. Not the 1:2 shape reviews
+# described, so `guess_layout` calls it an ordinary picture. With `--camera x3`, `--reframe
+# auto` uses this layout instead. [Inferred from one blurry 640x360 frame. Each strip covering
+# 180 deg of longitude, and which yaw is "straight ahead", are Unknown until H42.]
+X3_WEBCAM_SIZE = (1920, 1080)  # its largest mode (MJPG, 30 fps)
+X3_WEBCAM_LAYOUT = "stacked_equirect"
+
 NOT_IN_WEBCAM_MODE = (
     "The Insta360 X3 is not showing up as a webcam. Unplug the USB cable, wake the camera "
     "(press the power button once so the screen is on), plug it back in, and choose "
