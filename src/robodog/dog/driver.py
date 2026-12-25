@@ -27,6 +27,10 @@ from robodog.dog.commands import Command, LegPose, Motion, Trick
 
 Listener = Callable[[Command], None]
 
+# Tricks that roll or tip the dog: refused while a camera rides on it (`--camera-on-dog`,
+# docs/hardware/x3-mount.md). The X3's lenses scratch easily.
+TIPPING_TRICKS = frozenset({Trick.HANDSTAND, Trick.PUSH_UP, Trick.SWIM, Trick.KUNGFU, Trick.DANCE})
+
 
 class DogDriver(ABC):
     #: short backend name used in logs and the CLI
@@ -40,6 +44,7 @@ class DogDriver(ABC):
         self._motion_deadline = math.inf
         self._listeners: list[Listener] = []
         self._watchdog: asyncio.Task | None = None
+        self.blocked_tricks: frozenset[Trick] = frozenset()  # e.g. TIPPING_TRICKS
 
     # ---------------------------------------------------------------- lifecycle
     async def connect(self) -> None:
@@ -92,6 +97,13 @@ class DogDriver(ABC):
         self._issue(Command(Motion.STOP, t=self.clock.now(), source=source))
 
     def trick(self, trick: Trick, source: str = "api") -> None:
+        if trick in self.blocked_tricks:  # refused: stop instead, and say why
+            import logging
+
+            logging.getLogger(__name__).warning("trick %s refused (camera on the dog)", trick)
+            print(f"'{trick.value}' refused: the camera is on the dog (--camera-on-dog)")
+            self.stop(source=source)
+            return
         self.motion = Motion.STOP
         self._motion_deadline = math.inf
         self._issue(Command(trick, t=self.clock.now(), source=source))

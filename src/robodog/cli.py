@@ -108,6 +108,11 @@ def _add_radio_args(s: argparse.ArgumentParser) -> None:
         help="real dog: repeat the packet every MS ms (20 = fastest, the default; the vendor "
         "app uses 100, which made the dog walk in pulses)",
     )
+    s.add_argument(
+        "--camera-on-dog",
+        action="store_true",
+        help="real dog: a camera rides on it, so refuse tricks that tip it (handstand, ...)",
+    )
 
 
 def _radio(args: argparse.Namespace):
@@ -121,9 +126,13 @@ def _radio(args: argparse.Namespace):
 
 def _fengma(args: argparse.Namespace):
     """The real dog over the laptop's Bluetooth (see dog/transports/bluez_adv.py)."""
+    from robodog.dog.driver import TIPPING_TRICKS
     from robodog.dog.fengma_dog import FengmaDog
 
-    return FengmaDog(broadcaster=_radio(args))
+    dog = FengmaDog(broadcaster=_radio(args))
+    if getattr(args, "camera_on_dog", False):
+        dog.blocked_tricks = TIPPING_TRICKS
+    return dog
 
 
 def _make_dog(args: argparse.Namespace):

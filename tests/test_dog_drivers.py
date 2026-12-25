@@ -277,3 +277,18 @@ async def test_speed_plan_sends_byte16_values_then_returns_to_idle():
     seen = [x["fields"] for x in radio.decoded()]
     i = next(k for k, f in enumerate(seen) if f[2] == 22)
     assert any(f[2] == 0 and f[4] == 2 for f in seen[i:])  # then idle byte 16, walking forward
+
+
+async def test_camera_on_dog_refuses_tipping_tricks():
+    """--camera-on-dog: handstand etc. become a Stop; harmless tricks still work."""
+    from robodog.dog.driver import TIPPING_TRICKS
+
+    dog, _ = make_sim()
+    dog.blocked_tricks = TIPPING_TRICKS
+    issued = []
+    dog.add_listener(issued.append)
+    async with dog:
+        dog.trick(Trick.HANDSTAND)
+        dog.trick(Trick.SIT_DOWN)
+    kinds = [c.kind for c in issued]
+    assert Trick.HANDSTAND not in kinds and Trick.SIT_DOWN in kinds
