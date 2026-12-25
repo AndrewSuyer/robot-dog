@@ -1,0 +1,59 @@
+{"type": "meta", "utc": "2026-12-25T02:27:34.820443+00:00", "driver": "fengma", "command": "web"}
+{"type": "command", "t": 52892.866265176, "source": "connect", "motion": "stop"}
+{"type": "command", "t": 52902.262752185, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52902.26709931, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52902.417530968, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52902.567697737, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52902.717905018, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52902.867974304, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52903.018375659, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52903.16848309, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52903.318811645, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52903.468712666, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52903.618912785, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52903.769151727, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52903.919219395, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52904.069327762, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52904.220712409, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52904.369890405, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52904.519735734, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52904.669722828, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52904.819594882, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52904.969823182, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52905.120551962, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52905.27041475, "source": "web", "motion": "forward", "hold": 0.4}
+{"type": "command", "t": 52905.40462336, "source": "web", "motion": "stop"}
+{"type": "command", "t": 52906.528694115, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52906.622097691, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52906.771936263, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52906.922121359, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52907.072271398, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52907.222590862, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52907.372603616, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52907.522925193, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52907.672916896, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52907.823210805, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52907.973235959, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52908.123388002, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52908.273579865, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52908.423945356, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52908.573712411, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52908.724008829, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52908.873864577, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52909.023977066, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52909.174133086, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52909.324506449, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52909.474495196, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52909.624661302, "source": "web", "motion": "turn_left", "hold": 0.4}
+{"type": "command", "t": 52909.71909021, "source": "web", "motion": "stop"}
+{"type": "command", "t": 52912.453201374, "source": "show", "trick": "light"}
+{"type": "command", "t": 52914.953210717, "source": "show", "trick": "greet"}
+{"type": "command", "t": 52917.700587504, "source": "show", "motion": "stop"}
+{"type": "command", "t": 52917.700838049, "source": "web", "motion": "stop"}
+{"type": "command", "t": 52920.4995013, "source": "show", "trick": "light"}
+{"type": "command", "t": 52922.999744498, "source": "show", "trick": "greet"}
+{"type": "command", "t": 52926.931067713, "source": "show", "motion": "stop"}
+{"type": "command", "t": 52926.931275753, "source": "web", "motion": "stop"}
+{"type": "command", "t": 52978.331062633, "source": "signal", "motion": "stop"}
+{"type": "command", "t": 52978.331353675, "source": "web", "motion": "stop"}
+{"type": "command", "t": 52978.462871064, "source": "close", "motion": "stop"}

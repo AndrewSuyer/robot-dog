@@ -143,6 +143,12 @@ class FakeRadio:
         if data != self.sent[-1]:
             self.sent.append(data)
 
+    async def set_interval(self, ms):
+        from robodog.dog.transports.bluez_adv import Profile
+
+        self.intervals = [*getattr(self, "intervals", []), ms]
+        return Profile(f"{ms} ms", ms)
+
     async def stop(self):
         self.stopped = True
 
@@ -221,7 +227,7 @@ async def test_every_dog_test_plan_step_runs():
     dog = FengmaDog(app_id=bytes([9, 8, 7, 6]), broadcaster=radio, clock=clock)
     async with dog:
         plans = _dog_test_plans(dog)
-        assert set(plans) == {"first", "tricks", "legs", "timing", "program", "speed"}
+        assert set(plans) == {"first", "tricks", "legs", "timing", "program", "speed", "smooth"}
         for steps in plans.values():
             assert steps[-1][0] == "STOP"  # every plan ends with the dog stopped
             for _label, action in steps:
@@ -230,6 +236,7 @@ async def test_every_dog_test_plan_step_runs():
                     await result
                 await clock.sleep(5.0)
     assert all(x["crc_ok"] for x in radio.decoded())
+    assert radio.intervals == [100, 50, 20, 20]  # the smooth plan's rate comparison
 
 
 async def test_fengma_record_and_run_program(monkeypatch):

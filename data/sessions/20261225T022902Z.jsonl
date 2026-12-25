@@ -1,0 +1,25 @@
+{"type": "meta", "utc": "2026-12-25T02:29:02.915752+00:00", "driver": "fengma", "command": "voice"}
+{"type": "command", "t": 52984.016548083, "source": "connect", "motion": "stop"}
+{"type": "command", "t": 53005.81483356, "source": "voice", "trick": "sit_down"}
+{"type": "command", "t": 53010.16835625, "source": "voice", "motion": "stop"}
+{"type": "command", "t": 53019.767927676, "source": "voice", "motion": "forward", "hold": 2.0}
+{"type": "command", "t": 53021.794477844, "source": "deadman", "motion": "stop"}
+{"type": "command", "t": 53025.526537285, "source": "voice", "motion": "turn_left", "hold": 1.0}
+{"type": "command", "t": 53026.535517894, "source": "deadman", "motion": "stop"}
+{"type": "command", "t": 53034.882505198, "source": "voice", "trick": "sit_down"}
+{"type": "command", "t": 53050.497448928, "source": "voice", "trick": "blessing"}
+{"type": "command", "t": 53055.493012029, "source": "voice", "trick": "greet"}
+{"type": "command", "t": 53060.865966165, "source": "voice", "motion": "stop"}
+{"type": "command", "t": 53088.641671849, "source": "voice", "trick": "sit_down"}
+{"type": "command", "t": 53093.767373682, "source": "voice", "trick": "music"}
+{"type": "command", "t": 53102.469371877, "source": "voice", "motion": "turn_left", "hold": 0.8}
+{"type": "command", "t": 53102.770394894, "source": "voice", "motion": "turn_right", "hold": 0.8}
+{"type": "command", "t": 53103.07197277, "source": "voice", "motion": "turn_left", "hold": 0.8}
+{"type": "command", "t": 53103.37393536, "source": "voice", "motion": "turn_right", "hold": 0.8}
+{"type": "command", "t": 53103.674771534, "source": "voice", "trick": "greet"}
+{"type": "command", "t": 53107.676334583, "source": "voice", "motion": "stop"}
+{"type": "command", "t": 53110.273596158, "source": "voice", "motion": "forward", "hold": 2.0}
+{"type": "command", "t": 53112.29220842, "source": "deadman", "motion": "stop"}
+{"type": "command", "t": 53116.547693359, "source": "voice", "trick": "swim"}
+{"type": "command", "t": 53184.130646038, "source": "voice", "trick": "urinate"}
+{"type": "command", "t": 53222.517885317, "source": "close", "motion": "stop"}

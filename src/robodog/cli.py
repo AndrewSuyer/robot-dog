@@ -93,13 +93,37 @@ def _cmd_cam_probe(args: argparse.Namespace) -> int:
     return 0
 
 
+def _add_radio_args(s: argparse.ArgumentParser) -> None:
+    """Options for commands that broadcast to the real dog."""
+    s.add_argument(
+        "--no-reset-bluetooth",
+        action="store_true",
+        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
+    )
+    s.add_argument(
+        "--adv-interval",
+        type=int,
+        default=20,
+        metavar="MS",
+        help="real dog: repeat the packet every MS ms (20 = fastest, the default; the vendor "
+        "app uses 100, which made the dog walk in pulses)",
+    )
+
+
+def _radio(args: argparse.Namespace):
+    from robodog.dog.transports.bluez_adv import BlueZBroadcaster
+
+    return BlueZBroadcaster(
+        interval_ms=getattr(args, "adv_interval", 20),
+        reset_on_failure=not getattr(args, "no_reset_bluetooth", False),
+    )
+
+
 def _fengma(args: argparse.Namespace):
     """The real dog over the laptop's Bluetooth (see dog/transports/bluez_adv.py)."""
     from robodog.dog.fengma_dog import FengmaDog
-    from robodog.dog.transports.bluez_adv import BlueZBroadcaster
 
-    reset = not getattr(args, "no_reset_bluetooth", False)
-    return FengmaDog(broadcaster=BlueZBroadcaster(reset_on_failure=reset))
+    return FengmaDog(broadcaster=_radio(args))
 
 
 def _make_dog(args: argparse.Namespace):
@@ -249,6 +273,22 @@ def _dog_test_plans(dog) -> dict[str, list[tuple[str, object]]]:
             ),
             ("STOP", lambda: dog.stop()),  # in the app, Stop also deletes the program
         ],
+        # The pulsing walk (H30/H36): same 4 s forward walk at three packet rates. Which one
+        # walks smoothly tells us how fast the dog needs packets (bluez_adv.py docstring).
+        "smooth": [
+            *[
+                (
+                    f"forward 4 s, packet every {ms} ms{note}: smooth or pulsing?",
+                    (lambda ms=ms: _walk_at_rate(dog, ms)),
+                )
+                for ms, note in ((100, " (the vendor app's rate)"), (50, ""), (20, " (fastest)"))
+            ],
+            (
+                "turn left 4 s, packet every 20 ms: smooth or pulsing?",
+                lambda: _walk_at_rate(dog, 20, Motion.TURN_LEFT),
+            ),
+            ("STOP", lambda: dog.stop()),
+        ],
         "timing": [
             ("forward 2 s: measure how far it went (cm)", lambda: dog.move(Motion.FORWARD, 2.0)),
             ("forward 4 s: measure how far it went (cm)", lambda: dog.move(Motion.FORWARD, 4.0)),
@@ -269,6 +309,16 @@ def _dog_test_plans(dog) -> dict[str, list[tuple[str, object]]]:
             ("STOP", lambda: dog.stop()),
         ],
     }
+
+
+async def _walk_at_rate(dog, interval_ms: int, motion=None) -> None:
+    """Switch the packet repeat rate, then walk (default forward) for 4 s (`smooth` plan)."""
+    from robodog.dog.commands import Motion
+
+    name = await dog.set_repeat(interval_ms)
+    print(f"   (repeating every {name})")
+    dog.move(motion or Motion.FORWARD, 4.0)
+    await dog.clock.sleep(4.0)
 
 
 async def _speed_then_forward(dog, value: int) -> None:
@@ -502,12 +552,11 @@ def _cmd_ble_beacon(args: argparse.Namespace) -> int:
     """Broadcast the dog's idle packet so a phone (nRF Connect) can confirm the laptop sends."""
     from robodog.dog.fengma_dog import IDLE, load_or_create_app_id
     from robodog.dog.protocols import fengma as fm
-    from robodog.dog.transports.bluez_adv import BlueZBroadcaster
 
     payload = fm.command_payload(load_or_create_app_id(), IDLE)
 
     async def go() -> None:
-        radio = BlueZBroadcaster(reset_on_failure=not args.no_reset_bluetooth)
+        radio = _radio(args)
         await radio.start(fm.MANUFACTURER_ID, payload)
         try:
             print(f"Broadcasting for {args.seconds:.0f} s with profile '{radio.profile.name}'.")
@@ -738,36 +787,24 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--driver", choices=["sim", "fengma"], default="sim")
     s.add_argument("--pair", action="store_true", help="send the pairing code first (fengma)")
     s.add_argument("--no-record", action="store_true", help="don't record the session")
-    s.add_argument(
-        "--no-reset-bluetooth",
-        action="store_true",
-        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
-    )
+    _add_radio_args(s)
     s.set_defaults(func=_cmd_teleop)
 
     s = sub.add_parser("dog-pair", help="broadcast the FENG MA pairing code for 3 s")
-    s.add_argument(
-        "--no-reset-bluetooth",
-        action="store_true",
-        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
-    )
+    _add_radio_args(s)
     s.set_defaults(func=_cmd_dog_pair)
 
     s = sub.add_parser("dog-test", help="guided tests of the real dog, step by step")
     s.add_argument(
         "--plan",
-        choices=["first", "tricks", "legs", "timing", "program", "speed"],
+        choices=["first", "tricks", "legs", "timing", "program", "speed", "smooth"],
         default="first",
         help="first: basics; tricks: all tricks; legs: leg poses; timing: speed + release; "
         "program: record a sequence into the dog and play it; speed: speed/rotate values",
     )
     s.add_argument("--pair", action="store_true", help="send the pairing code first")
     s.add_argument("--no-record", action="store_true")
-    s.add_argument(
-        "--no-reset-bluetooth",
-        action="store_true",
-        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
-    )
+    _add_radio_args(s)
     s.set_defaults(func=_cmd_dog_test)
 
     s = sub.add_parser(
@@ -785,11 +822,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--wav", nargs="*", default=[], help="use 16 kHz mono WAV files instead")
     s.add_argument("--wake", help="require a wake word before commands, e.g. --wake atlas")
     s.add_argument("--no-record", action="store_true", help="don't record the session")
-    s.add_argument(
-        "--no-reset-bluetooth",
-        action="store_true",
-        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
-    )
+    _add_radio_args(s)
     s.set_defaults(func=_cmd_voice)
 
     s = sub.add_parser("show", help="demo: a short narrated routine for the dog (or the sim)")
@@ -798,11 +831,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--no-walk", action="store_true", help="tricks only (e.g. on a table)")
     s.add_argument("--step", action="store_true", help="press Enter before each step")
     s.add_argument("--no-record", action="store_true", help="don't record the session")
-    s.add_argument(
-        "--no-reset-bluetooth",
-        action="store_true",
-        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
-    )
+    _add_radio_args(s)
     s.set_defaults(func=_cmd_show)
 
     s = sub.add_parser(
@@ -861,7 +890,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     s = sub.add_parser("ble-beacon", help="broadcast the dog's idle packet (phone check)")
     s.add_argument("--seconds", type=float, default=60)
-    s.add_argument("--no-reset-bluetooth", action="store_true")
+    _add_radio_args(s)
     s.set_defaults(func=_cmd_ble_beacon)
 
     s = sub.add_parser("usb-watch", help="report USB devices as they appear; grab webcam video")
@@ -903,11 +932,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("--walls", help="X3 on the dog: wall markers JSON; the dog locates itself")
     s.add_argument("--x3-height", type=float, default=0.25, help="with --walls: lens height, m")
     _add_reframe_args(s)
-    s.add_argument(
-        "--no-reset-bluetooth",
-        action="store_true",
-        help="real dog: don't switch Bluetooth off/on if broadcasting fails",
-    )
+    _add_radio_args(s)
     s.set_defaults(func=_cmd_web)
     return p
 

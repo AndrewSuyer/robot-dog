@@ -1,0 +1,22 @@
+{"type": "meta", "utc": "2026-12-25T02:23:58.144936+00:00", "driver": "fengma", "command": "show"}
+{"type": "command", "t": 52679.3358247, "source": "connect", "motion": "stop"}
+{"type": "command", "t": 52682.338802166, "source": "show", "trick": "light"}
+{"type": "command", "t": 52684.841101913, "source": "show", "trick": "greet"}
+{"type": "command", "t": 52691.843039998, "source": "show", "motion": "forward", "hold": 2}
+{"type": "command", "t": 52693.863453689, "source": "deadman", "motion": "stop"}
+{"type": "command", "t": 52694.143799864, "source": "show", "motion": "stop"}
+{"type": "command", "t": 52695.145098504, "source": "show", "motion": "turn_left", "hold": 2}
+{"type": "command", "t": 52697.181348681, "source": "deadman", "motion": "stop"}
+{"type": "command", "t": 52697.446172641, "source": "show", "motion": "stop"}
+{"type": "command", "t": 52698.44654547, "source": "show", "motion": "forward", "hold": 2}
+{"type": "command", "t": 52700.452175501, "source": "deadman", "motion": "stop"}
+{"type": "command", "t": 52700.747155025, "source": "show", "motion": "stop"}
+{"type": "command", "t": 52701.74939881, "source": "show", "motion": "turn_right", "hold": 2}
+{"type": "command", "t": 52703.771960021, "source": "deadman", "motion": "stop"}
+{"type": "command", "t": 52704.050685947, "source": "show", "motion": "stop"}
+{"type": "command", "t": 52705.051916524, "source": "show", "trick": "sit_down"}
+{"type": "command", "t": 52712.053363132, "source": "show", "trick": "dance"}
+{"type": "command", "t": 52733.054258956, "source": "show", "trick": "push_up"}
+{"type": "command", "t": 52744.055714894, "source": "show", "trick": "light"}
+{"type": "command", "t": 52746.558192063, "source": "show", "motion": "stop"}
+{"type": "command", "t": 52746.558455192, "source": "close", "motion": "stop"}

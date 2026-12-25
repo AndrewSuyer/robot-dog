@@ -75,6 +75,10 @@ Ctrl-C on the laptop. If the phone loses the connection, the dog stops by itself
 - Anything awkward to press.
 
 **Answers:**
+The page loaded on phone and the arrows feel responsive. The response time on the page
+varies greatly, idling at around 10ms and moving between 10 and 100 ms. The actual robot
+dog moves in pulses while holding the arrows, not in a continuous movement (unlike with
+the simulation, which is smooth). That is something to fix.
 
 
 ## H37. Talk to the dog through the phone (10 minutes)
@@ -116,6 +120,8 @@ phone.)
   responding?
 
 **Answers:**
+Test voice on phone with simulation (ont real dog) and it worked, but only from the
+website. Saving the page as an app does not appear to work.
 
 
 ## H38. Do you have (or can you borrow) a Mac? For the native iPhone app (question + 30 minutes)
@@ -135,6 +141,7 @@ the bottom.
 - If you tried: did it build (paste any red errors from Xcode), and did the dog react?
 
 **Answers:**
+I don't have a Mac :(
 
 
 ## H39. Do you have an Android phone? (question + 30 minutes)
@@ -149,6 +156,7 @@ If yes: follow `apps/android/README.md`. Same test as H38.
 - Did it build, and did the dog react?
 
 **Answers:**
+I don't have an android phone.
 
 
 ---
@@ -233,6 +241,39 @@ side that's not in use, or stand it upright.
 unusual. Snapshots are saved automatically in `data/usb-probes/`.
 
 **Answers:**
+Ran USB test, saved to `data/usb-probes/20261225T024625Z-x3`. Showed moves `video0` and
+`video1`. Ran web in `video0` mode, which showed vertical split with camera facing me on
+top and forward facing camera on bottom. I tried running with `/dev/video1`, but that
+failed with an exception:
+```
+open http://127.0.0.1:8000/ in a browser (Ctrl-C to quit; the dog stops)
+ERROR:    Traceback (most recent call last):
+  File "/home/asuyer/Documents/robot-dog/.venv/lib/python3.13/site-packages/starlette/routing.py", line 675, in lifespan
+    async with self.lifespan_context(app) as maybe_state:
+               ~~~~~~~~~~~~~~~~~~~~~^^^^^
+  File "/nix/store/d9813i38ci56mx35701n6yhq5v19q2gz-python3-3.13.18/lib/python3.13/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asuyer/Documents/robot-dog/.venv/lib/python3.13/site-packages/fastapi/routing.py", line 265, in merged_lifespan
+    async with nested_context(app) as maybe_nested_state:
+               ~~~~~~~~~~~~~~^^^^^
+  File "/nix/store/d9813i38ci56mx35701n6yhq5v19q2gz-python3-3.13.18/lib/python3.13/contextlib.py", line 214, in __aenter__
+    return await anext(self.gen)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/home/asuyer/Documents/robot-dog/src/robodog/web/server.py", line 95, in lifespan
+    session = make_session()
+  File "/home/asuyer/Documents/robot-dog/src/robodog/cli.py", line 444, in <lambda>
+    app = create_app(lambda: _web_session(args), key=key, phone_link=link, cert=cert)
+                             ~~~~~~~~~~~~^^^^^^
+  File "/home/asuyer/Documents/robot-dog/src/robodog/cli.py", line 367, in _web_session
+    camera = OpenCVSource(target, size=size)
+  File "/home/asuyer/Documents/robot-dog/src/robodog/camera/source.py", line 52, in __init__
+    raise RuntimeError(f"cannot open camera source {target!r}")
+RuntimeError: cannot open camera source '/dev/video1'
+```
+
+After that, I could not get webcam to work anymore when plugging the camera in (see
+`20261225T025130Z-x3` session).
 
 
 ## H30. The demo show and smoother teleop (10 minutes, fun)
@@ -253,6 +294,11 @@ Steps:
 welcome but optional (please don't put videos in the repo: just tell me where it is).
 
 **Answers:**
+Ran `just show`, session saved in `20261225T022358Z.jsonl`. With `just teleop`, the dog
+still moves in pulses after choosing a direction, not in a smooth motion. This still needs
+to be fixed. The same issue happens in the web version and the phone web app, which makes
+me thing there is a problem with your software library. It does not pulse when using the
+remote controller.
 
 
 ## H22. How fast does the dog walk and turn? (15 minutes, needs a tape measure)
@@ -313,7 +359,9 @@ Steps:
 help), and from how far.
 
 **Answers:**
-
+I tested a bunch of words that were displayed and it was correct most of the time, given
+that I spoke loudly and clearly. It sometimes picked up on its own dialog/music and
+interpreted that as a new command.
 
 ## H31. Let the dog remember a routine (5 minutes)
 

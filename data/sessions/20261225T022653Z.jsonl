@@ -1,0 +1,4 @@
+{"type": "meta", "utc": "2026-12-25T02:26:53.041220+00:00", "driver": "fengma", "command": "web"}
+{"type": "command", "t": 52851.067110164, "source": "connect", "motion": "stop"}
+{"type": "command", "t": 52874.985860337, "source": "signal", "motion": "stop"}
+{"type": "command", "t": 52875.119416462, "source": "close", "motion": "stop"}

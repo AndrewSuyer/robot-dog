@@ -96,6 +96,14 @@ class FengmaDog(DogDriver):
     async def _open(self) -> None:
         await self.radio.start(fm.MANUFACTURER_ID, self._payload(IDLE))
         self._started = True
+        profile = getattr(self.radio, "profile", None)
+        if profile is not None:  # shown so a slow fallback (see bluez_adv.py) isn't silent
+            print(f"Bluetooth: repeating every {profile.name}", flush=True)
+
+    async def set_repeat(self, interval_ms: int) -> str:
+        """Change how often the packet repeats (for `dog-test --plan smooth`)."""
+        profile = await self.radio.set_interval(interval_ms)
+        return profile.name
 
     async def _close(self) -> None:
         if self._started:

@@ -1,0 +1,123 @@
+{"type": "meta", "utc": "2026-12-25T02:21:28.060788+00:00", "driver": "fengma", "command": "web"}
+{"type": "command", "t": 52526.098890997, "source": "connect", "motion": "stop"}
+{"type": "command", "t": 52532.974083111, "source": "web", "motion": "stop"}
+{"type": "command", "t": 52542.294420787, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52542.35459594, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52542.505993854, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52542.657392226, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52542.810099125, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52542.960256293, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52543.112525952, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52543.276771616, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52543.419055499, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52543.570988866, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52543.722216331, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52543.885332729, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52544.029018563, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52544.178746403, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52544.329229723, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52544.485766818, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52544.641097192, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52544.794931603, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52544.937233361, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52545.099464965, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52545.256169983, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52545.409363985, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52545.410696861, "source": "phone", "motion": "stop"}
+{"type": "command", "t": 52546.804311872, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52546.914086332, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52547.065672993, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52547.218155778, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52547.368842536, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52547.522220676, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52547.673697786, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52547.829360457, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52548.040383412, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52548.129724129, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52548.287766923, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52548.449431438, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52548.589849538, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52548.7374602, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52548.890778807, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52549.045262052, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52549.196975006, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52549.358867344, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52549.507799667, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52549.677213155, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52549.823296853, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52549.986698824, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52550.117676865, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52550.291322391, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52550.409618688, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52550.561758663, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52550.713699342, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52550.870484408, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52551.042314493, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52551.169634473, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52551.323492702, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52551.475334354, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52551.624957695, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52551.798245191, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52551.93009307, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52552.083100526, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52552.232922456, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52552.384887038, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52552.53744827, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52552.689348042, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52552.841301846, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52552.995954098, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52553.145696266, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52553.318101788, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52553.449488083, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52553.602886741, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52553.77541504, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52553.840405393, "source": "phone", "motion": "stop"}
+{"type": "command", "t": 52559.031728588, "source": "phone", "trick": "sit_down"}
+{"type": "command", "t": 52564.172167507, "source": "phone", "motion": "stop"}
+{"type": "command", "t": 52568.150267838, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52568.196925512, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52568.353459757, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52568.502291274, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52568.648679195, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52568.800481169, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52569.062367138, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52569.114987992, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52569.266294513, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52569.426569838, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52569.596370468, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52569.713288024, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52569.885087834, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52570.038276933, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52570.167413288, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52570.319432506, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52570.498407739, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52570.641897576, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52570.804860991, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52570.947966373, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52571.112042562, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52571.256525361, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52571.423647633, "source": "phone", "motion": "stop"}
+{"type": "command", "t": 52573.950377437, "source": "web", "motion": "stop"}
+{"type": "command", "t": 52575.23761271, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52575.417798335, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52575.598378784, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52575.781314403, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52575.958381935, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52576.137890659, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52576.318589727, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52576.497719613, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52576.679257836, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52576.8593355, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52577.047545516, "source": "phone", "motion": "forward", "hold": 0.7}
+{"type": "command", "t": 52577.163237918, "source": "phone", "motion": "stop"}
+{"type": "command", "t": 52579.074446814, "source": "phone", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 52579.198345909, "source": "phone", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 52579.380085833, "source": "phone", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 52579.557781936, "source": "phone", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 52579.738627449, "source": "phone", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 52579.922726261, "source": "phone", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 52580.097624726, "source": "phone", "motion": "turn_left", "hold": 0.7}
+{"type": "command", "t": 52580.167985446, "source": "phone", "motion": "stop"}
+{"type": "command", "t": 52610.901589017, "source": "web", "motion": "stop"}
+{"type": "command", "t": 52660.747628863, "source": "signal", "motion": "stop"}
+{"type": "command", "t": 52660.84863911, "source": "close", "motion": "stop"}

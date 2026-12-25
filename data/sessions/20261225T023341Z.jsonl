@@ -1,0 +1,7 @@
+{"type": "meta", "utc": "2026-12-25T02:33:41.773573+00:00", "driver": "fengma", "command": "web"}
+{"type": "command", "t": 53259.473595254, "source": "connect", "motion": "stop"}
+{"type": "command", "t": 53279.01020902, "source": "voice", "trick": "sit_down"}
+{"type": "command", "t": 53283.237155613, "source": "voice", "motion": "stop"}
+{"type": "command", "t": 53288.233418659, "source": "voice", "trick": "coquetry"}
+{"type": "command", "t": 53295.495479337, "source": "signal", "motion": "stop"}
+{"type": "command", "t": 53295.835548787, "source": "close", "motion": "stop"}
